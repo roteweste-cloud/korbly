@@ -1,0 +1,726 @@
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  closestCorners,
+  type CollisionDetection,
+  type DragEndEvent,
+  type DragStartEvent,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  GripVertical,
+  Mic,
+  MicOff,
+  Minus,
+  Plus,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { CATEGORY_COLORS } from '../data/defaultCategories';
+import { searchCatalog } from '../data/productCatalog';
+import { useVoiceInput } from '../hooks/useVoiceInput';
+import type { Category, GeminiConfig, RecentItem, ShoppingItem } from '../types/shopping';
+import { formatQuantityLabel, parseGermanVoiceInput } from '../utils/voiceParser';
+
+interface EditModeViewProps {
+  categories: Category[];
+  items: ShoppingItem[];
+  recentItems: RecentItem[];
+  customIcons: Record<string, string>;
+  geminiConfig: GeminiConfig;
+  onAddItem: (input: {
+    name: string;
+    quantity?: number;
+    unit?: string;
+    categoryId?: string;
+    icon?: string;
+  }) => void;
+  onAddParsedText: (text: string, useGeminiIfAvailable: boolean) => Promise<void>;
+  onUpdateItem: (itemId: string, patch: Partial<ShoppingItem>) => void;
+  onDeleteItem: (itemId: string) => void;
+  onEditItem: (item: ShoppingItem) => void;
+  onReorderCategories: (activeCatId: string, overCatId: string) => void;
+  onMoveCategoryStep: (catId: string, dir: 'up' | 'down') => void;
+  onMoveItem: (itemId: string, targetCategoryId: string, overItemId?: string) => void;
+  onAddCategory: (name: string, icon: string, color: string) => void;
+  onOpenGeminiModal: () => void;
+}
+
+interface SortableItemRowProps {
+  item: ShoppingItem;
+  onStepQty: (item: ShoppingItem, delta: number) => void;
+  onEdit: (item: ShoppingItem) => void;
+  onDelete: (itemId: string) => void;
+}
+
+function SortableItemRow({ item, onStepQty, onEdit, onDelete }: SortableItemRowProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: `item:${item.id}`,
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
+  const stepAmount = item.unit === 'g' || item.unit === 'ml' ? 50 : 1;
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-2 py-2 shadow-2xs transition dark:border-slate-800 dark:bg-slate-900 ${
+        isDragging ? 'z-20 opacity-40 ring-2 ring-indigo-500' : ''
+      }`}
+    >
+      {/* Touch-optimierter Drag-Handle */}
+      <button
+        type="button"
+        {...attributes}
+        {...listeners}
+        aria-label={`${item.name} verschieben`}
+        className="flex h-8 w-6 shrink-0 cursor-grab items-center justify-center rounded-md text-slate-400 touch-none hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing dark:hover:bg-slate-800"
+      >
+        <GripVertical className="h-4 w-4" />
+      </button>
+
+      {/* Symbol + Name (Antippen öffnet Detail-Sheet) */}
+      <button
+        type="button"
+        onClick={() => onEdit(item)}
+        className="flex min-w-0 flex-1 items-center gap-2 text-left"
+      >
+        <span className="text-2xl leading-none select-none">{item.icon}</span>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {item.name}
+          </div>
+          {item.note && (
+            <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+              {item.note}
+            </div>
+          )}
+        </div>
+      </button>
+
+      {/* Mengen-Stepper */}
+      <div className="flex shrink-0 items-center gap-1 rounded-xl bg-slate-100 p-0.5 dark:bg-slate-800">
+        <button
+          type="button"
+          onClick={() => onStepQty(item, -stepAmount)}
+          aria-label={`Menge von ${item.name} verringern`}
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 transition hover:bg-white active:scale-90 dark:text-slate-300 dark:hover:bg-slate-700"
+        >
+          <Minus className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => onEdit(item)}
+          className="min-w-[44px] px-1 text-center text-xs font-extrabold text-slate-800 dark:text-slate-100"
+        >
+          {formatQuantityLabel(item.quantity, item.unit)}
+        </button>
+        <button
+          type="button"
+          onClick={() => onStepQty(item, stepAmount)}
+          aria-label={`Menge von ${item.name} erhöhen`}
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 transition hover:bg-white active:scale-90 dark:text-slate-300 dark:hover:bg-slate-700"
+        >
+          <Plus className="h-3.5 w-3.5" />
+        </button>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onDelete(item.id)}
+        aria-label={`${item.name} löschen`}
+        className="flex h-8 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  );
+}
+
+interface SortableCategoryBlockProps {
+  category: Category;
+  items: ShoppingItem[];
+  sortCategoriesOnly: boolean;
+  isFirst: boolean;
+  isLast: boolean;
+  onStepQty: (item: ShoppingItem, delta: number) => void;
+  onEditItem: (item: ShoppingItem) => void;
+  onDeleteItem: (itemId: string) => void;
+  onMoveCategoryStep: (catId: string, dir: 'up' | 'down') => void;
+}
+
+function SortableCategoryBlock({
+  category,
+  items,
+  sortCategoriesOnly,
+  isFirst,
+  isLast,
+  onStepQty,
+  onEditItem,
+  onDeleteItem,
+  onMoveCategoryStep,
+}: SortableCategoryBlockProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: `cat:${category.id}`,
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
+  return (
+    <section
+      ref={setNodeRef}
+      style={style}
+      className={`rounded-2xl border border-slate-200/80 bg-slate-100/60 p-2 dark:border-slate-800 dark:bg-slate-900/50 ${
+        isDragging ? 'z-20 opacity-45 ring-2 ring-indigo-500' : ''
+      }`}
+    >
+      {/* Kategorie-Kopf mit Drag-Handle zum Verschieben der gesamten Kategorie */}
+      <div className="flex items-center justify-between gap-2 px-1 py-1">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <button
+            type="button"
+            {...attributes}
+            {...listeners}
+            aria-label={`Kategorie ${category.name} verschieben`}
+            className="flex h-7 w-6 shrink-0 cursor-grab items-center justify-center rounded-md text-slate-400 touch-none hover:bg-white hover:text-slate-700 active:cursor-grabbing dark:hover:bg-slate-800"
+          >
+            <GripVertical className="h-4 w-4" />
+          </button>
+          <span
+            className="h-2.5 w-2.5 shrink-0 rounded-full"
+            style={{ backgroundColor: category.color }}
+          />
+          <span className="text-sm leading-none">{category.icon}</span>
+          <h3 className="truncate text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            {category.name}
+          </h3>
+          <span className="rounded-full bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            {items.length}
+          </span>
+        </div>
+
+        {sortCategoriesOnly && (
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              disabled={isFirst}
+              onClick={() => onMoveCategoryStep(category.id, 'up')}
+              aria-label={`${category.name} nach oben`}
+              className="rounded-lg bg-white p-1.5 text-slate-600 shadow-2xs disabled:opacity-30 dark:bg-slate-800 dark:text-slate-300"
+            >
+              <ArrowUp className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              disabled={isLast}
+              onClick={() => onMoveCategoryStep(category.id, 'down')}
+              aria-label={`${category.name} nach unten`}
+              className="rounded-lg bg-white p-1.5 text-slate-600 shadow-2xs disabled:opacity-30 dark:bg-slate-800 dark:text-slate-300"
+            >
+              <ArrowDown className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Items innerhalb der Kategorie */}
+      {!sortCategoriesOnly && (
+        <SortableContext
+          items={items.map((it) => `item:${it.id}`)}
+          strategy={verticalListSortingStrategy}
+        >
+          <div className="mt-1 space-y-1.5">
+            {items.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-300/80 py-2 text-center text-[11px] text-slate-400 dark:border-slate-700">
+                Artikel hierher ziehen
+              </div>
+            ) : (
+              items.map((item) => (
+                <SortableItemRow
+                  key={item.id}
+                  item={item}
+                  onStepQty={onStepQty}
+                  onEdit={onEditItem}
+                  onDelete={onDeleteItem}
+                />
+              ))
+            )}
+          </div>
+        </SortableContext>
+      )}
+    </section>
+  );
+}
+
+export function EditModeView({
+  categories,
+  items,
+  recentItems,
+  customIcons,
+  geminiConfig,
+  onAddItem,
+  onAddParsedText,
+  onUpdateItem,
+  onDeleteItem,
+  onEditItem,
+  onReorderCategories,
+  onMoveCategoryStep,
+  onMoveItem,
+  onAddCategory,
+  onOpenGeminiModal,
+}: EditModeViewProps) {
+  const [query, setQuery] = useState('');
+  const [sortCategoriesOnly, setSortCategoriesOnly] = useState(false);
+  const [showNewCategory, setShowNewCategory] = useState(false);
+  const [newCatName, setNewCatName] = useState('');
+  const [newCatIcon, setNewCatIcon] = useState('🏷️');
+  const [newCatColor, setNewCatColor] = useState(CATEGORY_COLORS[0]);
+  const [activeDragId, setActiveDragId] = useState<string | null>(null);
+  const [voiceBusy, setVoiceBusy] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const voice = useVoiceInput(async (transcript) => {
+    setVoiceBusy(true);
+    try {
+      await onAddParsedText(transcript, geminiConfig.useForVoice && Boolean(geminiConfig.apiKey));
+    } finally {
+      setVoiceBusy(false);
+    }
+  });
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  // Saubere Trennung der Kollisionserkennung zwischen Kategorien & Artikeln
+  const customCollisionDetection: CollisionDetection = (args) => {
+    const activeId = String(args.active.id);
+    if (activeId.startsWith('cat:')) {
+      return closestCorners({
+        ...args,
+        droppableContainers: args.droppableContainers.filter((c) =>
+          String(c.id).startsWith('cat:'),
+        ),
+      });
+    }
+    return closestCorners(args);
+  };
+
+  const openItems = useMemo(
+    () => items.filter((i) => !i.deletedAt && !i.checked),
+    [items],
+  );
+
+  const orderedCategories = useMemo(
+    () => categories.filter((c) => !c.deletedAt).sort((a, b) => a.order - b.order),
+    [categories],
+  );
+
+  const suggestions = useMemo(
+    () => searchCatalog(query, recentItems, customIcons, 6),
+    [query, recentItems, customIcons],
+  );
+
+  const itemsByCategory = useMemo(() => {
+    const map = new Map<string, ShoppingItem[]>();
+    for (const item of openItems) {
+      const list = map.get(item.categoryId) ?? [];
+      list.push(item);
+      map.set(item.categoryId, list);
+    }
+    for (const [, arr] of map) {
+      arr.sort((a, b) => a.order - b.order);
+    }
+    return map;
+  }, [openItems]);
+
+  const visibleCategories = useMemo(() => {
+    if (sortCategoriesOnly || activeDragId?.startsWith('item:')) {
+      return orderedCategories;
+    }
+    return orderedCategories.filter((c) => (itemsByCategory.get(c.id)?.length ?? 0) > 0);
+  }, [orderedCategories, itemsByCategory, sortCategoriesOnly, activeDragId]);
+
+  const handleSubmitInput = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    const parsed = parseGermanVoiceInput(trimmed, customIcons);
+    if (parsed.length > 0) {
+      for (const p of parsed) {
+        onAddItem(p);
+      }
+    } else {
+      onAddItem({ name: trimmed });
+    }
+    setQuery('');
+    inputRef.current?.focus();
+  };
+
+  const handleStepQty = (item: ShoppingItem, delta: number) => {
+    const next = Math.max(0.5, Math.round((item.quantity + delta) * 100) / 100);
+    onUpdateItem(item.id, { quantity: next });
+  };
+
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveDragId(String(event.active.id));
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    setActiveDragId(null);
+    if (!over) return;
+
+    const activeId = String(active.id);
+    const overId = String(over.id);
+    if (activeId === overId) return;
+
+    if (activeId.startsWith('cat:') && overId.startsWith('cat:')) {
+      onReorderCategories(activeId.slice(4), overId.slice(4));
+      return;
+    }
+
+    if (activeId.startsWith('item:')) {
+      const movingItemId = activeId.slice(5);
+      if (overId.startsWith('item:')) {
+        const overItemId = overId.slice(5);
+        const overItem = openItems.find((it) => it.id === overItemId);
+        if (overItem) {
+          onMoveItem(movingItemId, overItem.categoryId, overItem.id);
+        }
+      } else if (overId.startsWith('cat:')) {
+        onMoveItem(movingItemId, overId.slice(4));
+      }
+    }
+  };
+
+  const draggedItem =
+    activeDragId?.startsWith('item:')
+      ? openItems.find((i) => i.id === activeDragId.slice(5))
+      : null;
+  const draggedCategory =
+    activeDragId?.startsWith('cat:')
+      ? orderedCategories.find((c) => c.id === activeDragId.slice(4))
+      : null;
+
+  const openNames = new Set(openItems.map((i) => i.name.toLowerCase()));
+  const quickRecent = recentItems.filter((r) => !openNames.has(r.name.toLowerCase())).slice(0, 8);
+
+  return (
+    <div className="mx-auto max-w-2xl px-3 pb-24 pt-2.5">
+      {/* Eingabeleiste: Text + Autocomplete + Mikrofon + Gemini */}
+      <div className="relative z-20 mb-2.5">
+        <form
+          onSubmit={handleSubmitInput}
+          className="flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900"
+        >
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Artikel oder z. B. 2 kg Kartoffeln..."
+            className="min-w-0 flex-1 bg-transparent px-2.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none dark:text-slate-100"
+          />
+
+          {query.trim() && (
+            <button
+              type="submit"
+              aria-label="Hinzufügen"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs transition active:scale-95"
+            >
+              <Plus className="h-4.5 w-4.5" />
+            </button>
+          )}
+
+          {/* Spracheingabe */}
+          <button
+            type="button"
+            onClick={() => (voice.isListening ? voice.stop() : voice.start())}
+            aria-label={voice.isListening ? 'Spracheingabe stoppen' : 'Spracheingabe starten'}
+            title={
+              voice.isSupported
+                ? 'Artikel einsprechen (z. B. "2 Kilo Kartoffeln und 6 Äpfel")'
+                : 'Spracherkennung in diesem Browser nicht verfügbar'
+            }
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition active:scale-95 ${
+              voice.isListening
+                ? 'animate-pulse bg-rose-600 text-white shadow-sm'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+            }`}
+          >
+            {voice.isListening ? <MicOff className="h-4.5 w-4.5" /> : <Mic className="h-4.5 w-4.5" />}
+          </button>
+
+          {/* Gemini KI-Assistent */}
+          <button
+            type="button"
+            onClick={onOpenGeminiModal}
+            aria-label="Mit Gemini hinzufügen"
+            title="Rezept oder Text mit Gemini hinzufügen"
+            className="flex h-9 shrink-0 items-center gap-1 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 px-2.5 text-xs font-bold text-white shadow-xs transition active:scale-95"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span className="hidden xs:inline sm:inline">Gemini</span>
+          </button>
+        </form>
+
+        {/* Live-Vorschau während Spracheingabe */}
+        {(voice.isListening || voiceBusy) && (
+          <div className="mt-1.5 flex items-center justify-between rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
+            <span className="truncate">
+              {voiceBusy
+                ? 'Wird verarbeitet...'
+                : voice.interimTranscript || 'Ich höre zu — einfach lostippen oder sprechen...'}
+            </span>
+          </div>
+        )}
+
+        {voice.error && (
+          <div className="mt-1.5 flex items-center justify-between rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
+            <span>{voice.error}</span>
+            <button
+              type="button"
+              onClick={voice.clearError}
+              className="ml-2 font-bold underline"
+            >
+              OK
+            </button>
+          </div>
+        )}
+
+        {/* Autocomplete-Vorschläge */}
+        {suggestions.length > 0 && (
+          <div className="absolute inset-x-0 top-full mt-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
+            {suggestions.map((sug) => {
+              const cat = categories.find((c) => c.id === sug.categoryId);
+              return (
+                <button
+                  key={sug.name}
+                  type="button"
+                  onClick={() => {
+                    onAddItem({
+                      name: sug.name,
+                      quantity: 1,
+                      unit: sug.defaultUnit,
+                      categoryId: sug.categoryId,
+                      icon: sug.icon,
+                    });
+                    setQuery('');
+                    inputRef.current?.focus();
+                  }}
+                  className="flex w-full items-center justify-between gap-2 border-b border-slate-100 px-3 py-2 text-left transition last:border-b-0 hover:bg-indigo-50/70 dark:border-slate-800 dark:hover:bg-indigo-950/40"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="text-xl leading-none">{sug.icon}</span>
+                    <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      {sug.name}
+                    </span>
+                    {sug.isRecent && (
+                      <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                        Oft
+                      </span>
+                    )}
+                  </div>
+                  <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                    {cat?.name ?? 'Sonstiges'}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Zuletzt gekauft Schnell-Chips */}
+      {quickRecent.length > 0 && (
+        <div className="mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+          <span className="shrink-0 text-[11px] font-bold text-slate-400">Schnell:</span>
+          {quickRecent.map((r) => (
+            <button
+              key={r.name}
+              type="button"
+              onClick={() =>
+                onAddItem({
+                  name: r.name,
+                  quantity: 1,
+                  unit: r.defaultUnit,
+                  categoryId: r.categoryId,
+                  icon: r.icon,
+                })
+              }
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs transition active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            >
+              <span>{r.icon}</span>
+              <span>+ {r.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Laufweg-/Kategorie-Werkzeugleiste */}
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setSortCategoriesOnly((v) => !v)}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+            sortCategoriesOnly
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'bg-white text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'
+          }`}
+        >
+          <ArrowUpDown className="h-3.5 w-3.5" />
+          {sortCategoriesOnly ? 'Laufweg fertig' : 'Laufweg / Kategorien sortieren'}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowNewCategory((v) => !v)}
+          className="inline-flex items-center gap-1 rounded-xl bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Kategorie
+        </button>
+      </div>
+
+      {/* Neue Kategorie Formular */}
+      {showNewCategory && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!newCatName.trim()) return;
+            onAddCategory(newCatName.trim(), newCatIcon || '🏷️', newCatColor);
+            setNewCatName('');
+            setShowNewCategory(false);
+          }}
+          className="mb-3 rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3 dark:border-indigo-900 dark:bg-indigo-950/30"
+        >
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={newCatIcon}
+              onChange={(e) => setNewCatIcon(e.target.value)}
+              className="w-12 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-center text-lg dark:border-slate-700 dark:bg-slate-900"
+              maxLength={4}
+              aria-label="Kategorie-Symbol"
+            />
+            <input
+              type="text"
+              value={newCatName}
+              onChange={(e) => setNewCatName(e.target.value)}
+              placeholder="z. B. Feinkost oder Baumarkt"
+              className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
+              required
+            />
+            <button
+              type="submit"
+              className="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white"
+            >
+              Anlegen
+            </button>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {CATEGORY_COLORS.map((col) => (
+              <button
+                key={col}
+                type="button"
+                onClick={() => setNewCatColor(col)}
+                className={`h-5 w-5 rounded-full transition ${
+                  newCatColor === col ? 'ring-2 ring-slate-900 ring-offset-1 dark:ring-white' : ''
+                }`}
+                style={{ backgroundColor: col }}
+              />
+            ))}
+          </div>
+        </form>
+      )}
+
+      {/* Drag-and-Drop Bereich für Kategorien & Artikel */}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={customCollisionDetection}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext
+          items={visibleCategories.map((c) => `cat:${c.id}`)}
+          strategy={verticalListSortingStrategy}
+        >
+          <div className="space-y-2.5">
+            {visibleCategories.length === 0 ? (
+              <div className="rounded-3xl border border-dashed border-slate-300 bg-white/60 px-6 py-10 text-center dark:border-slate-700 dark:bg-slate-900/40">
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                  Noch keine offenen Artikel in dieser Liste.
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Tippe oben einen Artikel ein, nutze das Mikrofon 🎙️ oder ✨ Gemini!
+                </p>
+              </div>
+            ) : (
+              visibleCategories.map((cat, index) => (
+                <SortableCategoryBlock
+                  key={cat.id}
+                  category={cat}
+                  items={itemsByCategory.get(cat.id) ?? []}
+                  sortCategoriesOnly={sortCategoriesOnly}
+                  isFirst={index === 0}
+                  isLast={index === visibleCategories.length - 1}
+                  onStepQty={handleStepQty}
+                  onEditItem={onEditItem}
+                  onDeleteItem={onDeleteItem}
+                  onMoveCategoryStep={onMoveCategoryStep}
+                />
+              ))
+            )}
+          </div>
+        </SortableContext>
+
+        <DragOverlay>
+          {draggedItem ? (
+            <div className="flex items-center gap-2 rounded-xl border border-indigo-400 bg-white px-3 py-2 shadow-xl dark:bg-slate-900">
+              <span className="text-2xl">{draggedItem.icon}</span>
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                {draggedItem.name}
+              </span>
+              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-700">
+                {formatQuantityLabel(draggedItem.quantity, draggedItem.unit)}
+              </span>
+            </div>
+          ) : draggedCategory ? (
+            <div className="flex items-center gap-2 rounded-xl border border-indigo-400 bg-white px-3 py-2 shadow-xl dark:bg-slate-900">
+              <span>{draggedCategory.icon}</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
+                {draggedCategory.name}
+              </span>
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
+    </div>
+  );
+}

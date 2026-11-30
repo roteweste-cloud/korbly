@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS rooms (
+  code TEXT PRIMARY KEY,
+  token_hash TEXT NOT NULL,
+  version INTEGER NOT NULL DEFAULT 1,
+  data_json TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);

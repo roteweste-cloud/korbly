@@ -1,0 +1,8 @@
+name = "korbly-sync"
+main = "src/index.ts"
+compatibility_date = "2025-02-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "korbly-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

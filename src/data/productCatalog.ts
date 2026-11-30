@@ -1,0 +1,350 @@
+import { DEFAULT_CATEGORY_TEMPLATES } from './defaultCategories';
+import { normalizeItemName, resolveItemIcon } from './itemIcons';
+import type { RecentItem } from '../types/shopping';
+
+export interface CatalogEntry {
+  name: string;
+  categoryId: string;
+  defaultUnit: string;
+  aliases?: string[];
+}
+
+export const PRODUCT_CATALOG: CatalogEntry[] = [
+  // Obst & Gemüse (produce)
+  { name: 'Äpfel', categoryId: 'produce', defaultUnit: '×', aliases: ['apfel', 'elstar', 'braeburn'] },
+  { name: 'Bananen', categoryId: 'produce', defaultUnit: '×', aliases: ['banane'] },
+  { name: 'Birnen', categoryId: 'produce', defaultUnit: '×', aliases: ['birne'] },
+  { name: 'Orangen', categoryId: 'produce', defaultUnit: '×', aliases: ['apfelsinen'] },
+  { name: 'Mandarinen', categoryId: 'produce', defaultUnit: 'Netz', aliases: ['clementinen'] },
+  { name: 'Zitronen', categoryId: 'produce', defaultUnit: '×', aliases: ['zitrone'] },
+  { name: 'Limetten', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Weintrauben', categoryId: 'produce', defaultUnit: 'g', aliases: ['trauben'] },
+  { name: 'Erdbeeren', categoryId: 'produce', defaultUnit: 'g' },
+  { name: 'Heidelbeeren', categoryId: 'produce', defaultUnit: 'g', aliases: ['blaubeeren'] },
+  { name: 'Himbeeren', categoryId: 'produce', defaultUnit: 'g' },
+  { name: 'Kiwi', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Mango', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Ananas', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Wassermelone', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Avocado', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Kartoffeln', categoryId: 'produce', defaultUnit: 'kg', aliases: ['drillinge', 'speisekartoffeln'] },
+  { name: 'Süßkartoffeln', categoryId: 'produce', defaultUnit: 'g' },
+  { name: 'Tomaten', categoryId: 'produce', defaultUnit: 'g', aliases: ['rispentomaten'] },
+  { name: 'Kirschtomaten', categoryId: 'produce', defaultUnit: 'g', aliases: ['cherrytomaten'] },
+  { name: 'Gurke', categoryId: 'produce', defaultUnit: '×', aliases: ['salatgurke'] },
+  { name: 'Paprika', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Karotten', categoryId: 'produce', defaultUnit: 'kg', aliases: ['möhren', 'mohrrüben'] },
+  { name: 'Zwiebeln', categoryId: 'produce', defaultUnit: 'kg', aliases: ['zwiebel'] },
+  { name: 'Rote Zwiebeln', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Frühlingszwiebeln', categoryId: 'produce', defaultUnit: 'Bund', aliases: ['lauchzwiebeln'] },
+  { name: 'Knoblauch', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Brokkoli', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Blumenkohl', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Zucchini', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Aubergine', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Champignons', categoryId: 'produce', defaultUnit: 'g', aliases: ['pilze'] },
+  { name: 'Eisbergsalat', categoryId: 'produce', defaultUnit: '×', aliases: ['salat'] },
+  { name: 'Feldsalat', categoryId: 'produce', defaultUnit: 'g' },
+  { name: 'Rucola', categoryId: 'produce', defaultUnit: 'g' },
+  { name: 'Babyspinat', categoryId: 'produce', defaultUnit: 'g', aliases: ['spinat'] },
+  { name: 'Lauch', categoryId: 'produce', defaultUnit: '×', aliases: ['porree'] },
+  { name: 'Kohlrabi', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Radieschen', categoryId: 'produce', defaultUnit: 'Bund' },
+  { name: 'Rote Bete', categoryId: 'produce', defaultUnit: 'g' },
+  { name: 'Hokkaido-Kürbis', categoryId: 'produce', defaultUnit: '×', aliases: ['kürbis'] },
+  { name: 'Ingwer', categoryId: 'produce', defaultUnit: 'g' },
+  { name: 'Basilikum', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Petersilie', categoryId: 'produce', defaultUnit: 'Bund' },
+  { name: 'Schnittlauch', categoryId: 'produce', defaultUnit: 'Bund' },
+
+  // Backwaren (bakery)
+  { name: 'Vollkornbrot', categoryId: 'bakery', defaultUnit: '×', aliases: ['brot'] },
+  { name: 'Mischbrot', categoryId: 'bakery', defaultUnit: '×' },
+  { name: 'Toastbrot', categoryId: 'bakery', defaultUnit: 'Pkg', aliases: ['toast'] },
+  { name: 'Baguette', categoryId: 'bakery', defaultUnit: '×' },
+  { name: 'Ciabatta', categoryId: 'bakery', defaultUnit: '×' },
+  { name: 'Brötchen', categoryId: 'bakery', defaultUnit: '×', aliases: ['semmeln'] },
+  { name: 'Croissants', categoryId: 'bakery', defaultUnit: '×' },
+  { name: 'Laugenbrezeln', categoryId: 'bakery', defaultUnit: '×', aliases: ['brezel'] },
+  { name: 'Wraps', categoryId: 'bakery', defaultUnit: 'Pkg', aliases: ['tortilla'] },
+  { name: 'Knäckebrot', categoryId: 'bakery', defaultUnit: 'Pkg' },
+
+  // Milch & Kühlregal (dairy)
+  { name: 'Vollmilch', categoryId: 'dairy', defaultUnit: 'L', aliases: ['milch'] },
+  { name: 'Hafermilch', categoryId: 'dairy', defaultUnit: 'L', aliases: ['haferdrink'] },
+  { name: 'Mandelmilch', categoryId: 'dairy', defaultUnit: 'L' },
+  { name: 'Butter', categoryId: 'dairy', defaultUnit: 'Pkg' },
+  { name: 'Margarine', categoryId: 'dairy', defaultUnit: 'Becher' },
+  { name: 'Eier', categoryId: 'dairy', defaultUnit: '×', aliases: ['ei'] },
+  { name: 'Gouda', categoryId: 'dairy', defaultUnit: 'g', aliases: ['käse'] },
+  { name: 'Emmentaler', categoryId: 'dairy', defaultUnit: 'g' },
+  { name: 'Mozzarella', categoryId: 'dairy', defaultUnit: 'Pkg' },
+  { name: 'Feta', categoryId: 'dairy', defaultUnit: 'Pkg', aliases: ['hirtenkäse', 'schafskäse'] },
+  { name: 'Parmesan', categoryId: 'dairy', defaultUnit: 'g' },
+  { name: 'Frischkäse', categoryId: 'dairy', defaultUnit: 'Becher' },
+  { name: 'Körniger Frischkäse', categoryId: 'dairy', defaultUnit: 'Becher' },
+  { name: 'Camembert', categoryId: 'dairy', defaultUnit: 'Pkg' },
+  { name: 'Naturjoghurt', categoryId: 'dairy', defaultUnit: 'Becher', aliases: ['joghurt'] },
+  { name: 'Skyr', categoryId: 'dairy', defaultUnit: 'Becher' },
+  { name: 'Speisequark', categoryId: 'dairy', defaultUnit: 'Becher', aliases: ['quark'] },
+  { name: 'Schlagsahne', categoryId: 'dairy', defaultUnit: 'Becher', aliases: ['sahne'] },
+  { name: 'Crème fraîche', categoryId: 'dairy', defaultUnit: 'Becher', aliases: ['schmand'] },
+  { name: 'Tofu', categoryId: 'dairy', defaultUnit: 'Pkg' },
+  { name: 'Hummus', categoryId: 'dairy', defaultUnit: 'Becher' },
+  { name: 'Pizzateig', categoryId: 'dairy', defaultUnit: 'Pkg' },
+  { name: 'Blätterteig', categoryId: 'dairy', defaultUnit: 'Pkg' },
+  { name: 'Frischhefe', categoryId: 'dairy', defaultUnit: '×', aliases: ['hefe'] },
+
+  // Wurst & Fleisch (meat)
+  { name: 'Hackfleisch gemischt', categoryId: 'meat', defaultUnit: 'g', aliases: ['hackfleisch'] },
+  { name: 'Rinderhackfleisch', categoryId: 'meat', defaultUnit: 'g', aliases: ['rinderhack'] },
+  { name: 'Hähnchenbrust', categoryId: 'meat', defaultUnit: 'g', aliases: ['hähnchen'] },
+  { name: 'Putenbrust', categoryId: 'meat', defaultUnit: 'g', aliases: ['pute'] },
+  { name: 'Schnitzel', categoryId: 'meat', defaultUnit: 'g' },
+  { name: 'Rindersteak', categoryId: 'meat', defaultUnit: '×', aliases: ['steak'] },
+  { name: 'Kochschinken', categoryId: 'meat', defaultUnit: 'Pkg', aliases: ['schinken'] },
+  { name: 'Salami', categoryId: 'meat', defaultUnit: 'Pkg' },
+  { name: 'Bratwurst', categoryId: 'meat', defaultUnit: 'Pkg' },
+  { name: 'Wiener Würstchen', categoryId: 'meat', defaultUnit: 'Pkg', aliases: ['wiener'] },
+  { name: 'Speckwürfel', categoryId: 'meat', defaultUnit: 'Pkg', aliases: ['bacon', 'speck'] },
+  { name: 'Leberwurst', categoryId: 'meat', defaultUnit: 'Pkg' },
+
+  // Fisch & Meer (fish)
+  { name: 'Lachsfilet', categoryId: 'fish', defaultUnit: 'g', aliases: ['lachs'] },
+  { name: 'Räucherlachs', categoryId: 'fish', defaultUnit: 'Pkg' },
+  { name: 'Thunfisch', categoryId: 'fish', defaultUnit: 'Dose' },
+  { name: 'Garnelen', categoryId: 'fish', defaultUnit: 'g', aliases: ['shrimps'] },
+
+  // Vorrat & Nudeln (pantry)
+  { name: 'Spaghetti', categoryId: 'pantry', defaultUnit: 'Pkg', aliases: ['nudeln', 'pasta'] },
+  { name: 'Penne', categoryId: 'pantry', defaultUnit: 'Pkg' },
+  { name: 'Fusilli', categoryId: 'pantry', defaultUnit: 'Pkg' },
+  { name: 'Basmatireis', categoryId: 'pantry', defaultUnit: 'Pkg', aliases: ['reis'] },
+  { name: 'Haferflocken', categoryId: 'pantry', defaultUnit: 'Pkg' },
+  { name: 'Müsli', categoryId: 'pantry', defaultUnit: 'Pkg' },
+  { name: 'Passierte Tomaten', categoryId: 'pantry', defaultUnit: 'Pkg' },
+  { name: 'Dosentomaten', categoryId: 'pantry', defaultUnit: 'Dose' },
+  { name: 'Tomatenmark', categoryId: 'pantry', defaultUnit: '×' },
+  { name: 'Pesto Verde', categoryId: 'pantry', defaultUnit: 'Glas', aliases: ['pesto'] },
+  { name: 'Olivenöl', categoryId: 'pantry', defaultUnit: 'Fl' },
+  { name: 'Rapsöl', categoryId: 'pantry', defaultUnit: 'Fl' },
+  { name: 'Balsamico-Essig', categoryId: 'pantry', defaultUnit: 'Fl', aliases: ['essig'] },
+  { name: 'Kokosmilch', categoryId: 'pantry', defaultUnit: 'Dose' },
+  { name: 'Kichererbsen', categoryId: 'pantry', defaultUnit: 'Dose' },
+  { name: 'Kidneybohnen', categoryId: 'pantry', defaultUnit: 'Dose' },
+  { name: 'Linsen', categoryId: 'pantry', defaultUnit: 'Pkg' },
+  { name: 'Honig', categoryId: 'pantry', defaultUnit: 'Glas' },
+  { name: 'Erdbeermarmelade', categoryId: 'pantry', defaultUnit: 'Glas', aliases: ['marmelade', 'konfitüre'] },
+  { name: 'Nuss-Nougat-Creme', categoryId: 'pantry', defaultUnit: 'Glas', aliases: ['nutella'] },
+  { name: 'Erdnussbutter', categoryId: 'pantry', defaultUnit: 'Glas' },
+  { name: 'Ketchup', categoryId: 'pantry', defaultUnit: 'Fl' },
+  { name: 'Senf', categoryId: 'pantry', defaultUnit: 'Glas' },
+  { name: 'Sojasauce', categoryId: 'pantry', defaultUnit: 'Fl' },
+
+  // Backen & Gewürze (baking)
+  { name: 'Weizenmehl', categoryId: 'baking', defaultUnit: 'kg', aliases: ['mehl'] },
+  { name: 'Zucker', categoryId: 'baking', defaultUnit: 'kg' },
+  { name: 'Salz', categoryId: 'baking', defaultUnit: 'Pkg' },
+  { name: 'Pfeffer', categoryId: 'baking', defaultUnit: '×' },
+  { name: 'Gemüsebrühe', categoryId: 'baking', defaultUnit: 'Glas', aliases: ['brühe'] },
+  { name: 'Backpulver', categoryId: 'baking', defaultUnit: 'Pkg' },
+  { name: 'Vanillezucker', categoryId: 'baking', defaultUnit: 'Pkg' },
+  { name: 'Zimt', categoryId: 'baking', defaultUnit: '×' },
+  { name: 'Paprikapulver', categoryId: 'baking', defaultUnit: '×' },
+  { name: 'Currypulver', categoryId: 'baking', defaultUnit: '×' },
+
+  // Tiefkühl (frozen)
+  { name: 'Tiefkühlpizza', categoryId: 'frozen', defaultUnit: '×', aliases: ['pizza'] },
+  { name: 'Pommes frites', categoryId: 'frozen', defaultUnit: 'Pkg', aliases: ['pommes'] },
+  { name: 'TK-Erbsen', categoryId: 'frozen', defaultUnit: 'Pkg' },
+  { name: 'TK-Beeren', categoryId: 'frozen', defaultUnit: 'Pkg' },
+  { name: 'Fischstäbchen', categoryId: 'frozen', defaultUnit: 'Pkg' },
+  { name: 'Eiscreme', categoryId: 'frozen', defaultUnit: 'Pkg', aliases: ['eis'] },
+
+  // Snacks & Süßes (snacks)
+  { name: 'Schokolade', categoryId: 'snacks', defaultUnit: '×' },
+  { name: 'Kekse', categoryId: 'snacks', defaultUnit: 'Pkg', aliases: ['cookies'] },
+  { name: 'Kartoffelchips', categoryId: 'snacks', defaultUnit: 'Btl', aliases: ['chips'] },
+  { name: 'Gummibärchen', categoryId: 'snacks', defaultUnit: 'Btl' },
+  { name: 'Walnüsse', categoryId: 'snacks', defaultUnit: 'Pkg' },
+  { name: 'Mandeln', categoryId: 'snacks', defaultUnit: 'Pkg' },
+  { name: 'Cashewkerne', categoryId: 'snacks', defaultUnit: 'Pkg', aliases: ['cashews'] },
+  { name: 'Studentenfutter', categoryId: 'snacks', defaultUnit: 'Pkg' },
+  { name: 'Popcorn', categoryId: 'snacks', defaultUnit: 'Pkg' },
+
+  // Getränke (drinks)
+  { name: 'Mineralwasser', categoryId: 'drinks', defaultUnit: 'Fl', aliases: ['wasser', 'sprudel'] },
+  { name: 'Apfelsaft', categoryId: 'drinks', defaultUnit: 'L', aliases: ['saft'] },
+  { name: 'Orangensaft', categoryId: 'drinks', defaultUnit: 'L' },
+  { name: 'Apfelschorle', categoryId: 'drinks', defaultUnit: 'Fl' },
+  { name: 'Cola', categoryId: 'drinks', defaultUnit: 'Fl' },
+  { name: 'Kaffeebohnen', categoryId: 'drinks', defaultUnit: 'Pkg', aliases: ['kaffee'] },
+  { name: 'Grüner Tee', categoryId: 'drinks', defaultUnit: 'Pkg', aliases: ['tee'] },
+  { name: 'Kräutertee', categoryId: 'drinks', defaultUnit: 'Pkg' },
+  { name: 'Bier', categoryId: 'drinks', defaultUnit: 'Fl' },
+  { name: 'Rotwein', categoryId: 'drinks', defaultUnit: 'Fl', aliases: ['wein'] },
+
+  // Haushalt & Drogerie (household)
+  { name: 'Toilettenpapier', categoryId: 'household', defaultUnit: 'Pkg', aliases: ['klopapier'] },
+  { name: 'Küchenrolle', categoryId: 'household', defaultUnit: 'Pkg', aliases: ['zewa'] },
+  { name: 'Taschentücher', categoryId: 'household', defaultUnit: 'Pkg' },
+  { name: 'Spülmittel', categoryId: 'household', defaultUnit: 'Fl', aliases: ['spüli'] },
+  { name: 'Spülmaschinentabs', categoryId: 'household', defaultUnit: 'Pkg' },
+  { name: 'Waschmittel', categoryId: 'household', defaultUnit: 'Pkg' },
+  { name: 'Müllbeutel', categoryId: 'household', defaultUnit: 'Rolle' },
+  { name: 'Backpapier', categoryId: 'household', defaultUnit: 'Rolle' },
+  { name: 'Handseife', categoryId: 'household', defaultUnit: 'Fl', aliases: ['seife'] },
+  { name: 'Duschgel', categoryId: 'household', defaultUnit: 'Fl' },
+  { name: 'Shampoo', categoryId: 'household', defaultUnit: 'Fl' },
+  { name: 'Zahnpasta', categoryId: 'household', defaultUnit: '×' },
+  { name: 'Zahnbürste', categoryId: 'household', defaultUnit: '×' },
+  { name: 'Deo', categoryId: 'household', defaultUnit: '×' },
+  { name: 'Katzenstreu', categoryId: 'household', defaultUnit: 'Pkg' },
+  { name: 'Katzenfutter', categoryId: 'household', defaultUnit: 'Dose' },
+  { name: 'Hundefutter', categoryId: 'household', defaultUnit: 'Dose' },
+];
+
+const CATEGORY_FALLBACK_ICON = new Map<string, string>(
+  DEFAULT_CATEGORY_TEMPLATES.map((c) => [c.id, c.icon]),
+);
+
+const KEYWORD_CATEGORY_RULES: Array<{ categoryId: string; keywords: string[] }> = [
+  {
+    categoryId: 'produce',
+    keywords: [
+      'apfel', 'äpfel', 'birne', 'banane', 'orange', 'mandarine', 'zitrone', 'limette', 'traube',
+      'beere', 'kirsche', 'pfirsich', 'pflaume', 'mango', 'ananas', 'kiwi', 'melone', 'avocado',
+      'kartoffel', 'tomate', 'gurke', 'paprika', 'zwiebel', 'knoblauch', 'karotte', 'möhre',
+      'brokkoli', 'blumenkohl', 'salat', 'spinat', 'rucola', 'kohl', 'zucchini', 'aubergine',
+      'kürbis', 'pilz', 'champignon', 'spargel', 'lauch', 'porree', 'ingwer', 'basilikum',
+      'petersilie', 'schnittlauch', 'koriander', 'kräuter', 'radieschen', 'fenchel', 'sellerie',
+    ],
+  },
+  {
+    categoryId: 'bakery',
+    keywords: ['brot', 'brötchen', 'semmel', 'toast', 'baguette', 'ciabatta', 'croissant', 'brezel', 'wrap', 'tortilla', 'kuchen', 'muffin'],
+  },
+  {
+    categoryId: 'dairy',
+    keywords: ['milch', 'butter', 'margarine', 'käse', 'gouda', 'mozzarella', 'feta', 'parmesan', 'frischkäse', 'joghurt', 'skyr', 'quark', 'sahne', 'schmand', 'crème', 'creme fraiche', 'eier', 'ei', 'tofu', 'hummus', 'hefe', 'teig'],
+  },
+  {
+    categoryId: 'meat',
+    keywords: ['fleisch', 'hack', 'hähnchen', 'hühnchen', 'pute', 'steak', 'schnitzel', 'wurst', 'würstchen', 'salami', 'schinken', 'speck', 'bacon', 'braten', 'gulasch'],
+  },
+  {
+    categoryId: 'fish',
+    keywords: ['fisch', 'lachs', 'thunfisch', 'forelle', 'garnele', 'shrimp', 'matjes', 'hering', 'kabeljau'],
+  },
+  {
+    categoryId: 'frozen',
+    keywords: ['tiefkühl', 'tk-', 'tk ', 'pizza', 'pommes', 'eiscreme', 'stieleis', 'fischstäbchen', 'kroketten'],
+  },
+  {
+    categoryId: 'drinks',
+    keywords: ['wasser', 'sprudel', 'saft', 'schorle', 'limo', 'cola', 'fanta', 'sprite', 'eistee', 'kaffee', 'espresso', 'tee', 'bier', 'wein', 'sekt', 'prosecco'],
+  },
+  {
+    categoryId: 'snacks',
+    keywords: ['schokolade', 'schoko', 'keks', 'cookie', 'chips', 'flips', 'gummibär', 'bonbon', 'popcorn', 'nuss', 'nüsse', 'mandel', 'cashew', 'walnuss', 'studentenfutter', 'riegel'],
+  },
+  {
+    categoryId: 'baking',
+    keywords: ['mehl', 'zucker', 'salz', 'pfeffer', 'zimt', 'curry', 'backpulver', 'vanille', 'brühe', 'gewürz', 'oregano', 'paprikapulver'],
+  },
+  {
+    categoryId: 'pantry',
+    keywords: ['nudel', 'spaghetti', 'penne', 'fusilli', 'pasta', 'reis', 'haferflocken', 'müsli', 'öl', 'essig', 'pesto', 'tomatenmark', 'passierte', 'ketchup', 'senf', 'mayo', 'honig', 'marmelade', 'nutella', 'bohne', 'linse', 'kichererbse', 'kokosmilch'],
+  },
+  {
+    categoryId: 'household',
+    keywords: ['klopapier', 'toilettenpapier', 'küchenrolle', 'zewa', 'taschentuch', 'seife', 'duschgel', 'shampoo', 'zahnpasta', 'zahnbürste', 'deo', 'spülmittel', 'waschmittel', 'reiniger', 'müllbeutel', 'backpapier', 'alufolie', 'windel', 'katzen', 'hunde', 'batterie', 'kerze'],
+  },
+];
+
+export function guessCategoryForItem(itemName: string): string {
+  const norm = normalizeItemName(itemName);
+  if (!norm) return 'other';
+
+  for (const entry of PRODUCT_CATALOG) {
+    if (entry.name.toLowerCase() === norm || entry.aliases?.some((a) => a === norm)) {
+      return entry.categoryId;
+    }
+  }
+
+  for (const rule of KEYWORD_CATEGORY_RULES) {
+    if (rule.keywords.some((kw) => norm.includes(kw))) {
+      return rule.categoryId;
+    }
+  }
+
+  return 'other';
+}
+
+export function guessDefaultUnitForItem(itemName: string): string {
+  const norm = normalizeItemName(itemName);
+  const found = PRODUCT_CATALOG.find(
+    (e) => e.name.toLowerCase() === norm || e.aliases?.some((a) => a === norm),
+  );
+  return found?.defaultUnit ?? '×';
+}
+
+export interface CatalogSuggestion {
+  name: string;
+  categoryId: string;
+  defaultUnit: string;
+  icon: string;
+  isRecent: boolean;
+}
+
+export function searchCatalog(
+  query: string,
+  recentItems: RecentItem[] = [],
+  customOverrides?: Record<string, string>,
+  limit = 7,
+): CatalogSuggestion[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+
+  const seen = new Set<string>();
+  const results: Array<CatalogSuggestion & { score: number }> = [];
+
+  for (const r of recentItems) {
+    const key = r.name.toLowerCase();
+    if (key.includes(q)) {
+      seen.add(key);
+      results.push({
+        name: r.name,
+        categoryId: r.categoryId,
+        defaultUnit: r.defaultUnit,
+        icon: resolveItemIcon(r.name, CATEGORY_FALLBACK_ICON.get(r.categoryId) ?? '📦', customOverrides),
+        isRecent: true,
+        score: (key.startsWith(q) ? 100 : 50) + Math.min(r.useCount, 20),
+      });
+    }
+  }
+
+  for (const entry of PRODUCT_CATALOG) {
+    const key = entry.name.toLowerCase();
+    if (seen.has(key)) continue;
+    const matchesName = key.includes(q);
+    const matchesAlias = entry.aliases?.some((a) => a.includes(q)) ?? false;
+    if (matchesName || matchesAlias) {
+      seen.add(key);
+      const fallback = CATEGORY_FALLBACK_ICON.get(entry.categoryId) ?? '📦';
+      results.push({
+        name: entry.name,
+        categoryId: entry.categoryId,
+        defaultUnit: entry.defaultUnit,
+        icon: resolveItemIcon(entry.name, fallback, customOverrides),
+        isRecent: false,
+        score: key.startsWith(q) ? 80 : matchesName ? 40 : 30,
+      });
+    }
+  }
+
+  return results
+    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'de'))
+    .slice(0, limit)
+    .map(({ score: _score, ...item }) => item);
+}
