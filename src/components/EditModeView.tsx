@@ -300,16 +300,30 @@ export function EditModeView({
   const [newCatColor, setNewCatColor] = useState(CATEGORY_COLORS[0]);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [voiceBusy, setVoiceBusy] = useState(false);
+  const [voiceFeedback, setVoiceFeedback] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const voice = useVoiceInput(async (transcript) => {
     setVoiceBusy(true);
     try {
+      const preview = parseGermanVoiceInput(transcript, customIcons);
       await onAddParsedText(transcript, geminiConfig.useForVoice && Boolean(geminiConfig.apiKey));
+      if (preview.length > 0) {
+        const names = preview.map((p) => p.name).join(', ');
+        setVoiceFeedback(`${preview.length} Artikel hinzugefügt: ${names}`);
+      } else if (transcript.trim()) {
+        setVoiceFeedback(`Hinzugefügt: ${transcript.trim()}`);
+      }
+      window.setTimeout(() => setVoiceFeedback(null), 3500);
     } finally {
       setVoiceBusy(false);
     }
   });
+
+  const liveVoicePreview = useMemo(() => {
+    if (!voice.interimTranscript.trim()) return [];
+    return parseGermanVoiceInput(voice.interimTranscript, customIcons);
+  }, [voice.interimTranscript, customIcons]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -492,12 +506,47 @@ export function EditModeView({
 
         {/* Live-Vorschau während Spracheingabe */}
         {(voice.isListening || voiceBusy) && (
-          <div className="mt-1.5 flex items-center justify-between rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
-            <span className="truncate">
-              {voiceBusy
-                ? 'Wird verarbeitet...'
-                : voice.interimTranscript || 'Ich höre zu — einfach lostippen oder sprechen...'}
-            </span>
+          <div className="mt-2 rounded-2xl border border-rose-200 bg-rose-50/90 p-3 text-xs dark:border-rose-900 dark:bg-rose-950/50">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <div className="font-bold text-rose-700 dark:text-rose-300">
+                  {voiceBusy ? 'Wird hinzugefügt...' : '🎙️ Sprich jetzt (z. B. „3 Kartoffeln, 5 Bananen, 500g Mehl“)'}
+                </div>
+                <div className="mt-0.5 truncate text-slate-700 dark:text-slate-200">
+                  {voice.interimTranscript || 'Ich höre zu...'}
+                </div>
+              </div>
+              {voice.isListening && (
+                <button
+                  type="button"
+                  onClick={voice.stop}
+                  className="shrink-0 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs active:scale-95"
+                >
+                  Fertig & Hinzufügen
+                </button>
+              )}
+            </div>
+
+            {liveVoicePreview.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {liveVoicePreview.map((p, idx) => (
+                  <span
+                    key={`${p.name}-${idx}`}
+                    className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-slate-800 shadow-2xs dark:bg-slate-800 dark:text-slate-100"
+                  >
+                    <span>{p.icon}</span>
+                    <span>{formatQuantityLabel(p.quantity, p.unit)}</span>
+                    <span>{p.name}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {voiceFeedback && !voice.isListening && (
+          <div className="mt-1.5 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
+            ✓ {voiceFeedback}
           </div>
         )}
 

@@ -3,6 +3,22 @@ import type { D1DatabaseLike, RoomRow, ShoppingItem, ShoppingList } from './type
 
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
+let schemaReady = false;
+
+export async function ensureSchema(db: D1DatabaseLike): Promise<void> {
+  if (schemaReady) return;
+  try {
+    await db
+      .prepare(
+        'CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, token_hash TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, data_json TEXT NOT NULL, updated_at INTEGER NOT NULL)',
+      )
+      .run();
+    schemaReady = true;
+  } catch {
+    // Bei eingeschränktem D1-Mock oder bereits vorhandener Tabelle weiterlaufen
+  }
+}
+
 export async function sha256Hex(input: string): Promise<string> {
   const data = new TextEncoder().encode(input);
   const digest = await crypto.subtle.digest('SHA-256', data);
@@ -44,6 +60,7 @@ export async function verifyRoomAccess(
   token: string | null,
 ): Promise<RoomRow | null> {
   if (!token) return null;
+  await ensureSchema(db);
   const cleanCode = code.trim().toUpperCase();
   const row = await db
     .prepare('SELECT code, token_hash, version, data_json, updated_at FROM rooms WHERE code = ?')
@@ -62,6 +79,7 @@ export async function createRoom(
   db: D1DatabaseLike,
   initialLists: ShoppingList[] = [],
 ): Promise<{ code: string; token: string; version: number }> {
+  await ensureSchema(db);
   const code = generateRoomCode();
   const secret = generateSecret();
   const token = `${code}.${secret}`;

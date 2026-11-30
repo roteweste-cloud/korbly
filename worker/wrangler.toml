@@ -5,4 +5,4 @@ compatibility_date = "2025-02-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "korbly-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "1d881f57-4397-4f63-ba5b-fc2861bf7bac"

@@ -1,0 +1,112 @@
+name: Android APK & GitHub Release bauen
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optionaler Release-Tag (z. B. v1.1.0)'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Java 21 einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Abhängigkeiten installieren & Web-App prüfen
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npm test -- --run
+
+      - name: Web-Bundle für Capacitor bauen
+        env:
+          VITE_BASE_PATH: ./
+        run: npm run build
+
+      - name: Capacitor Android synchronisieren
+        run: npx cap sync android
+
+      - name: Version bestimmen
+        id: version
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          elif [ -n "${{ inputs.tag }}" ]; then
+            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=dev-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Keystore vorbereiten (falls Secret hinterlegt)
+        id: keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > android/app/release.keystore
+            echo "has_keystore=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_keystore=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Android APK kompilieren
+        env:
+          ANDROID_KEYSTORE_PATH: release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ "${{ steps.keystore.outputs.has_keystore }}" = "true" ]; then
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk "../Korbly-${{ steps.version.outputs.tag }}.apk"
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "../Korbly-${{ steps.version.outputs.tag }}.apk"
+          fi
+
+      - name: APK als Workflow-Artefakt speichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: Korbly-${{ steps.version.outputs.tag }}.apk
+          path: Korbly-${{ steps.version.outputs.tag }}.apk
+
+      - name: GitHub Release mit APK veröffentlichen
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "${{ steps.version.outputs.tag }} — Korbly (PWA & Android APK)"
+          body: |
+            **Live-Web-App (PWA):** https://roteweste-cloud.github.io/korbly/
+            **Android-App:** Lade unten **`Korbly-${{ steps.version.outputs.tag }}.apk`** direkt herunter und installiere sie auf deinem Android-Smartphone.
+
+            ### Neu in ${{ steps.version.outputs.tag }}
+            - **Spracheingabe komplett überarbeitet:**
+              - Natives Android-Spracherkennungs-Plugin (`@capacitor-community/speech-recognition`) in der APK + robusterer Web-Speech-Hook.
+              - Zerlegt auch **kommalose Diktate** wie *„3 Kartoffeln 5 Bananen 7 Kiwis 500g Mehl“* zuverlässig in einzelne Artikel mit Symbolen und Mengen.
+              - Live-Vorschau der erkannten Artikel-Chips direkt beim Sprechen.
+            - **Cloudflare-Worker-Synchronisation:** Live-Backend-URL direkt vorkonfiguriert — einfach unter *Einstellungen → Sync & MCP* auf **„Neuen Sync-Raum starten“** tippen.
+            - **Offizielle Android-APK:** Automatisch gebaut und direkt hier im Release angehängt.
+          files: Korbly-${{ steps.version.outputs.tag }}.apk
+          make_latest: true

@@ -237,7 +237,7 @@ export const useShoppingStore = create<ShoppingState>()(
       },
       syncConfig: {
         enabled: false,
-        workerUrl: '',
+        workerUrl: APP_CONFIG.defaultWorkerUrl,
         roomCode: '',
         token: '',
       },
@@ -875,7 +875,12 @@ export const useShoppingStore = create<ShoppingState>()(
         syncConfig: state.syncConfig,
       }),
       onRehydrateStorage: () => (state) => {
-        state?.setHasHydrated(true);
+        if (state) {
+          if (!state.syncConfig.workerUrl.trim()) {
+            state.setSyncConfig({ workerUrl: APP_CONFIG.defaultWorkerUrl });
+          }
+          state.setHasHydrated(true);
+        }
       },
     },
   ),

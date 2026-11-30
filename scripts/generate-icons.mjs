@@ -176,3 +176,25 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
 `;
 fs.writeFileSync(path.join(outDir, 'favicon.svg'), svg, 'utf8');
 console.log('Generated favicon.svg');
+
+// Optional Android Launcher-Icons erzeugen, falls Capacitor Android-Projekt existiert
+const androidResDir = path.resolve(process.cwd(), 'android', 'app', 'src', 'main', 'res');
+if (fs.existsSync(androidResDir)) {
+  const mipmaps = [
+    { dir: 'mipmap-mdpi', size: 48 },
+    { dir: 'mipmap-hdpi', size: 72 },
+    { dir: 'mipmap-xhdpi', size: 96 },
+    { dir: 'mipmap-xxhdpi', size: 144 },
+    { dir: 'mipmap-xxxhdpi', size: 192 },
+  ];
+  for (const mm of mipmaps) {
+    const mmDir = path.join(androidResDir, mm.dir);
+    fs.mkdirSync(mmDir, { recursive: true });
+    const squarePng = renderIcon(mm.size, true);
+    const roundPng = renderIcon(mm.size, false);
+    fs.writeFileSync(path.join(mmDir, 'ic_launcher.png'), roundPng);
+    fs.writeFileSync(path.join(mmDir, 'ic_launcher_round.png'), roundPng);
+    fs.writeFileSync(path.join(mmDir, 'ic_launcher_foreground.png'), squarePng);
+    console.log(`Generated Android ${mm.dir} icons (${mm.size}px)`);
+  }
+}

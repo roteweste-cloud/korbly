@@ -4,6 +4,7 @@ import { resolveItemIcon } from '../data/itemIcons';
 describe('resolveItemIcon', () => {
   it('findet exakte und Plural-Treffer inkl. Sorten/Füllwörter', () => {
     expect(resolveItemIcon('Äpfel', '🥬')).toBe('🍎');
+    expect(resolveItemIcon('Kiwis', '🥬')).toBe('🥝');
     expect(resolveItemIcon('Bio-Äpfel Elstar', '🥬')).toBe('🍎');
     expect(resolveItemIcon('Elstar Äpfel', '🥬')).toBe('🍎');
     expect(resolveItemIcon('Kartoffeln', '🥬')).toBe('🥔');
