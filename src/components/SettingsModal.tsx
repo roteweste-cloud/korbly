@@ -17,6 +17,7 @@ import {
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { APP_CONFIG } from '../config/app';
+import type { AppUpdaterState } from '../hooks/useAppUpdater';
 import type { JoinRoomResult, SyncStatus } from '../hooks/useAutoSync';
 import { createSyncRoom } from '../services/sync/cloudflareSync';
 import type {
@@ -34,6 +35,8 @@ interface SettingsModalProps {
   theme: ThemeMode;
   shopLayout: ShopLayout;
   wakeLockEnabled: boolean;
+  autoUpdateEnabled: boolean;
+  updater: AppUpdaterState;
   customPantryStaples: string[];
   geminiConfig: GeminiConfig;
   syncConfig: SyncConfig;
@@ -43,6 +46,7 @@ interface SettingsModalProps {
   onSetTheme: (theme: ThemeMode) => void;
   onSetShopLayout: (layout: ShopLayout) => void;
   onSetWakeLock: (val: boolean) => void;
+  onSetAutoUpdate: (val: boolean) => void;
   onAddPantryStaple: (name: string) => void;
   onRemovePantryStaple: (name: string) => void;
   onSetGeminiConfig: (patch: Partial<GeminiConfig>) => void;
@@ -59,6 +63,8 @@ export function SettingsModal({
   theme,
   shopLayout,
   wakeLockEnabled,
+  autoUpdateEnabled,
+  updater,
   customPantryStaples,
   geminiConfig,
   syncConfig,
@@ -68,6 +74,7 @@ export function SettingsModal({
   onSetTheme,
   onSetShopLayout,
   onSetWakeLock,
+  onSetAutoUpdate,
   onAddPantryStaple,
   onRemovePantryStaple,
   onSetGeminiConfig,
@@ -417,6 +424,92 @@ Dabei ist <URL_ENCODED_LIST> eine kommagetrennte deutsche Liste (z. B. "500 g Ha
                   className="hidden"
                 />
               </label>
+            </div>
+
+            {/* App-Version & Automatische GitHub-Updates */}
+            <div className="rounded-2xl border border-slate-200 p-3 dark:border-slate-800">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    App-Version & Automatische Updates
+                  </div>
+                  <div className="text-[11px] text-slate-500">
+                    Installiert: <strong className="text-emerald-700 dark:text-emerald-400">v{updater.currentVersion}</strong>
+                    {updater.lastCheckedAt
+                      ? ` · Geprüft: ${new Date(updater.lastCheckedAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`
+                      : ''}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={updater.status === 'checking' || updater.status === 'downloading'}
+                  onClick={() => void updater.checkForUpdates({ manual: true })}
+                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition active:scale-95 disabled:opacity-50"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${updater.status === 'checking' ? 'animate-spin' : ''}`}
+                  />
+                  Nach Updates suchen
+                </button>
+              </div>
+
+              <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl bg-slate-50 px-2.5 py-2 dark:bg-slate-800/60">
+                <div>
+                  <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                    Automatisch über GitHub Releases aktualisieren
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    Lädt neue Versionen automatisch herunter & spielt Web-Updates sofort ein
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={autoUpdateEnabled}
+                  onChange={(e) => onSetAutoUpdate(e.target.checked)}
+                  className="h-4 w-4 shrink-0 accent-emerald-600"
+                />
+              </label>
+
+              {updater.status !== 'idle' && (
+                <div className="mt-2 flex items-center justify-between gap-2 text-[11px] font-semibold">
+                  <span
+                    className={
+                      updater.status === 'error'
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : 'text-emerald-700 dark:text-emerald-400'
+                    }
+                  >
+                    {updater.status === 'checking' && 'Prüfe GitHub Releases...'}
+                    {updater.status === 'up-to-date' && `Korbly v${updater.currentVersion} ist auf dem neuesten Stand.`}
+                    {updater.status === 'available' && `Neue Version v${updater.latestVersion} verfügbar!`}
+                    {updater.status === 'downloading' && `Lade v${updater.latestVersion} (${updater.progressPercent} %)...`}
+                    {updater.status === 'applying' && 'Update wird aktiviert...'}
+                    {updater.status === 'ready-apk' && `APK v${updater.latestVersion} bereit zur Installation.`}
+                    {updater.status === 'permission-required' && 'Bitte „Apps aus dieser Quelle“ erlauben.'}
+                    {updater.status === 'pwa-updating' && 'Neue Web-App-Version bereit.'}
+                    {updater.status === 'error' && (updater.error ?? 'Update-Prüfung fehlgeschlagen')}
+                  </span>
+
+                  {(updater.status === 'available' || updater.status === 'ready-apk' || updater.status === 'pwa-updating') && (
+                    <button
+                      type="button"
+                      onClick={() => void updater.triggerInstall()}
+                      className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white"
+                    >
+                      Installieren
+                    </button>
+                  )}
+                  {updater.status === 'permission-required' && (
+                    <button
+                      type="button"
+                      onClick={() => void updater.openInstallSettings()}
+                      className="rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-bold text-white"
+                    >
+                      Erlauben
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         )}

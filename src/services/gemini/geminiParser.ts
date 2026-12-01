@@ -1,4 +1,5 @@
 import { resolveItemIcon } from '../../data/itemIcons';
+import { isPantryStaple } from '../../data/pantryStaples';
 import { guessCategoryForItem } from '../../data/productCatalog';
 import type { Category, GeminiConfig, ParsedItem } from '../../types/shopping';
 
@@ -15,6 +16,8 @@ export async function parseWithGemini(
   categories: Category[],
   config: GeminiConfig,
   customOverrides?: Record<string, string>,
+  customPantryStaples: string[] = [],
+  customCategories?: Record<string, string>,
 ): Promise<ParsedItem[]> {
   const apiKey = config.apiKey.trim();
   if (!apiKey) {
@@ -31,7 +34,9 @@ export async function parseWithGemini(
   const systemPrompt = [
     'Du bist ein präziser Einkaufslisten-Assistent für deutsche Supermärkte.',
     'Extrahiere aus der Eingabe (gesprochener Text, Notiz oder Rezeptwunsch) alle benötigten Einkaufsartikel.',
-    'Wenn ein Gericht oder Rezept gewünscht wird (z. B. "Curry für 4 Personen"), generiere die typischen Zutaten in passenden Haushaltsmengen.',
+    'Wenn ein Gericht oder Rezept gewünscht wird (z. B. "Curry für 4 Personen"), generiere die typischen Zutaten.',
+    'WICHTIG: Runde Rezeptmengen immer auf reale deutsche Supermarkt-Packungsgrößen auf (z. B. 80 ml Milch -> 1 L Milch, 100 g Hackfleisch -> 500 g Hackfleisch, 40 g Butter -> 250 g Butter, 2 Eier -> 6 × Eier).',
+    'Lasse alltägliche Vorrats-Basics wie Leitungswasser, Salz, Pfeffer, Standard-Gewürze, Brühe, Öl und Essig weg, sofern nicht ausdrücklich als Einkaufsartikel gewünscht.',
     `Verwende für categoryId ausschließlich eine dieser IDs: ${catDescriptions}.`,
     'Verwende kurze deutsche Produktnamen (z. B. "Kartoffeln", "Hafermilch", "Hähnchenbrust") und Standard-Einheiten aus: ×, g, kg, Pkg, L, ml, Fl, Becher, Dose, Glas, Bund, Netz, Btl, Rolle.',
   ].join(' ');
@@ -105,8 +110,10 @@ export async function parseWithGemini(
     .filter((r) => typeof r.name === 'string' && r.name.trim().length > 0)
     .map((r) => {
       const name = r.name!.trim();
+      const learnedCat = guessCategoryForItem(name, customCategories);
       const catId =
-        r.categoryId && validIds.has(r.categoryId) ? r.categoryId : guessCategoryForItem(name);
+        customCategories?.[name.toLowerCase()] ||
+        (r.categoryId && validIds.has(r.categoryId) ? r.categoryId : learnedCat);
       const cat = activeCats.find((c) => c.id === catId);
       const quantity =
         typeof r.quantity === 'number' && Number.isFinite(r.quantity) && r.quantity > 0
@@ -115,7 +122,8 @@ export async function parseWithGemini(
       const unit = r.unit?.trim() || '×';
       const icon = resolveItemIcon(name, cat?.icon ?? '📦', customOverrides);
       const note = r.note?.trim() || undefined;
+      const staple = isPantryStaple(name, note ? `${name} (${note})` : name, customPantryStaples, quantity, unit);
 
-      return { name, quantity, unit, categoryId: catId, icon, note };
+      return { name, quantity, unit, categoryId: catId, icon, note, isPantryStaple: staple };
     });
 }

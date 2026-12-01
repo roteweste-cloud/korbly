@@ -95,17 +95,30 @@ describe('useShoppingStore', () => {
     expect(state.activeListId).toBe('remote_list_1');
   });
 
-  it('addiert gleiche offene Artikel intelligent auf statt Duplikate anzulegen', () => {
+  it('addiert gleiche offene Artikel intelligent auf (inkl. Einheitenumrechnung & Singular/Plural)', () => {
     const store = useShoppingStore.getState();
     store.addItem({ name: 'Bananen', quantity: 3, unit: '×', categoryId: 'produce' });
-    store.addItem({ name: 'Bananen', quantity: 2, unit: '×', categoryId: 'produce' });
+    store.addItem({ name: 'Banane', quantity: 2, unit: '×', categoryId: 'produce' });
+    store.addItem({ name: 'Milch', quantity: 2, unit: 'L', categoryId: 'dairy' });
+    store.addItem({ name: 'Vollmilch', quantity: 1, unit: 'L', categoryId: 'dairy' });
+    store.addItem({ name: 'Hackfleisch', quantity: 500, unit: 'g', categoryId: 'meat' });
+    store.addItem({ name: 'Hackfleisch', quantity: 500, unit: 'g', categoryId: 'meat' });
 
     const list = useShoppingStore
       .getState()
       .lists.find((l) => l.id === useShoppingStore.getState().activeListId)!;
+
     const bananas = list.items.filter((i) => !i.deletedAt && i.name === 'Bananen');
     expect(bananas).toHaveLength(1);
     expect(bananas[0].quantity).toBe(5);
+
+    const milk = list.items.filter((i) => !i.deletedAt && i.name === 'Milch');
+    expect(milk).toHaveLength(1);
+    expect(milk[0]).toMatchObject({ quantity: 3, unit: 'L' });
+
+    const meat = list.items.filter((i) => !i.deletedAt && i.name === 'Hackfleisch');
+    expect(meat).toHaveLength(1);
+    expect(meat[0]).toMatchObject({ quantity: 1, unit: 'kg' });
   });
 
   it('unterstützt 1-Tap-Abhaken mit Undo sowie getrennte Listen', () => {

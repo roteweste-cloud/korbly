@@ -39,6 +39,7 @@ import { searchCatalog } from '../data/productCatalog';
 import { useVoiceInput } from '../hooks/useVoiceInput';
 import type { Category, GeminiConfig, RecentItem, ShoppingItem } from '../types/shopping';
 import { formatQuantityLabel, parseGermanVoiceInput } from '../utils/voiceParser';
+import { QuantityBadge } from './QuantityBadge';
 
 interface EditModeViewProps {
   categories: Category[];
@@ -125,19 +126,19 @@ function SortableItemRow({ item, onStepQty, onEdit, onDelete }: SortableItemRowP
       </button>
 
       {/* Mengen-Stepper */}
-      <div className="flex shrink-0 items-center gap-1 rounded-xl bg-slate-100 p-0.5 dark:bg-slate-800">
+      <div className="flex shrink-0 items-center gap-1 rounded-xl bg-emerald-50/90 p-0.5 ring-1 ring-emerald-200/80 dark:bg-emerald-950/40 dark:ring-emerald-800/70">
         <button
           type="button"
           onClick={() => onStepQty(item, -stepAmount)}
           aria-label={`Menge von ${item.name} verringern`}
-          className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 transition hover:bg-white active:scale-90 dark:text-slate-300 dark:hover:bg-slate-700"
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-emerald-800 transition hover:bg-white active:scale-90 dark:text-emerald-200 dark:hover:bg-emerald-900/60"
         >
           <Minus className="h-3.5 w-3.5" />
         </button>
         <button
           type="button"
           onClick={() => onEdit(item)}
-          className="min-w-[44px] px-1 text-center text-xs font-extrabold text-slate-800 dark:text-slate-100"
+          className="min-w-[44px] rounded-lg bg-emerald-600 px-2 py-1 text-center text-xs font-extrabold text-white tabular-nums shadow-xs dark:bg-emerald-500"
         >
           {formatQuantityLabel(item.quantity, item.unit)}
         </button>
@@ -145,7 +146,7 @@ function SortableItemRow({ item, onStepQty, onEdit, onDelete }: SortableItemRowP
           type="button"
           onClick={() => onStepQty(item, stepAmount)}
           aria-label={`Menge von ${item.name} erhöhen`}
-          className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 transition hover:bg-white active:scale-90 dark:text-slate-300 dark:hover:bg-slate-700"
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-emerald-800 transition hover:bg-white active:scale-90 dark:text-emerald-200 dark:hover:bg-emerald-900/60"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
@@ -598,10 +599,10 @@ export function EditModeView({
                 {liveVoicePreview.map((p, idx) => (
                   <span
                     key={`${p.name}-${idx}`}
-                    className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-slate-800 shadow-2xs dark:bg-slate-800 dark:text-slate-100"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-slate-800 shadow-2xs dark:bg-slate-800 dark:text-slate-100"
                   >
                     <span>{p.icon}</span>
-                    <span>{formatQuantityLabel(p.quantity, p.unit)}</span>
+                    <QuantityBadge quantity={p.quantity} unit={p.unit} size="xs" />
                     <span>{p.name}</span>
                   </span>
                 ))}
@@ -835,9 +836,7 @@ export function EditModeView({
               <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 {draggedItem.name}
               </span>
-              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-700">
-                {formatQuantityLabel(draggedItem.quantity, draggedItem.unit)}
-              </span>
+              <QuantityBadge quantity={draggedItem.quantity} unit={draggedItem.unit} size="sm" />
             </div>
           ) : draggedCategory ? (
             <div className="flex items-center gap-2 rounded-xl border border-indigo-400 bg-white px-3 py-2 shadow-xl dark:bg-slate-900">

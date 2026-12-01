@@ -12,8 +12,8 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { Category, ShopLayout, ShoppingItem } from '../types/shopping';
-import { formatQuantityLabel } from '../utils/voiceParser';
 import { ItemTile } from './ItemTile';
+import { QuantityBadge } from './QuantityBadge';
 
 interface ShopModeViewProps {
   categories: Category[];
@@ -276,9 +276,12 @@ export function ShopModeView({
                   <span className="min-w-0 flex-1 truncate text-xs text-slate-600 line-through dark:text-slate-300">
                     {item.name}
                   </span>
-                  <span className="text-[10px] font-semibold text-slate-400">
-                    {formatQuantityLabel(item.quantity, item.unit)}
-                  </span>
+                  <QuantityBadge
+                    quantity={item.quantity}
+                    unit={item.unit}
+                    size="xs"
+                    variant="checked"
+                  />
                 </button>
               ))}
             </div>

@@ -5,6 +5,7 @@ import { APP_CONFIG } from '../config/app';
 import { createDefaultCategories } from '../data/defaultCategories';
 import { normalizeItemName, resolveItemIcon } from '../data/itemIcons';
 import { guessCategoryForItem } from '../data/productCatalog';
+import { findMergeableOpenItemIndex, normalizeUnitCanonical } from '../utils/quantityMerge';
 import type {
   AppMode,
   Category,
@@ -143,6 +144,7 @@ export interface ShoppingState {
   shopLayout: ShopLayout;
   theme: ThemeMode;
   wakeLockEnabled: boolean;
+  autoUpdateEnabled: boolean;
   customIcons: Record<string, string>;
   customCategories: Record<string, string>;
   customPantryStaples: string[];
@@ -156,6 +158,7 @@ export interface ShoppingState {
   setShopLayout: (layout: ShopLayout) => void;
   setTheme: (theme: ThemeMode) => void;
   setWakeLockEnabled: (enabled: boolean) => void;
+  setAutoUpdateEnabled: (enabled: boolean) => void;
   setGeminiConfig: (patch: Partial<GeminiConfig>) => void;
   setSyncConfig: (patch: Partial<SyncConfig>) => void;
 
@@ -245,6 +248,7 @@ export const useShoppingStore = create<ShoppingState>()(
       shopLayout: 'grid-3',
       theme: 'system',
       wakeLockEnabled: true,
+      autoUpdateEnabled: true,
       customIcons: {},
       customCategories: {},
       customPantryStaples: [],
@@ -267,6 +271,7 @@ export const useShoppingStore = create<ShoppingState>()(
       setShopLayout: (shopLayout) => setState({ shopLayout }),
       setTheme: (theme) => setState({ theme }),
       setWakeLockEnabled: (wakeLockEnabled) => setState({ wakeLockEnabled }),
+      setAutoUpdateEnabled: (autoUpdateEnabled) => setState({ autoUpdateEnabled }),
       setGeminiConfig: (patch) =>
         setState((s) => ({ geminiConfig: { ...s.geminiConfig, ...patch } })),
       setSyncConfig: (patch) =>
@@ -378,7 +383,7 @@ export const useShoppingStore = create<ShoppingState>()(
         const categoryExists = list.categories.some((c) => c.id === categoryId && !c.deletedAt);
         const finalCatId = categoryExists ? categoryId : 'other';
         const cat = list.categories.find((c) => c.id === finalCatId);
-        const unit = (input.unit || '×').trim() || '×';
+        const unit = normalizeUnitCanonical(input.unit);
         const quantity =
           typeof input.quantity === 'number' && Number.isFinite(input.quantity) && input.quantity > 0
             ? input.quantity
@@ -388,22 +393,21 @@ export const useShoppingStore = create<ShoppingState>()(
 
         setState((s) => ({
           lists: updateActiveList(s.lists, targetId, (curList) => {
-            // Smart-Zusammenführung: Existierender offener Artikel mit gleichem Namen & Einheit wird aufaddiert
-            const existingIdx = curList.items.findIndex(
-              (it) =>
-                !it.deletedAt &&
-                !it.checked &&
-                it.name.toLowerCase() === cleanName.toLowerCase() &&
-                it.unit === unit,
-            );
+            // Smart-Zusammenführung: Existierender offener Artikel wird über Einheiten & Singular/Plural hinweg aufaddiert
+            const mergeMatch = findMergeableOpenItemIndex(curList.items, {
+              name: cleanName,
+              quantity,
+              unit,
+            });
 
             let nextItems: ShoppingItem[];
-            if (existingIdx >= 0) {
+            if (mergeMatch) {
               nextItems = curList.items.map((it, idx) =>
-                idx === existingIdx
+                idx === mergeMatch.index
                   ? {
                       ...it,
-                      quantity: Math.round((it.quantity + quantity) * 100) / 100,
+                      quantity: mergeMatch.merged.quantity,
+                      unit: mergeMatch.merged.unit,
                       note: input.note ? input.note : it.note,
                       updatedAt: now,
                     }
@@ -996,6 +1000,7 @@ export const useShoppingStore = create<ShoppingState>()(
         shopLayout: state.shopLayout,
         theme: state.theme,
         wakeLockEnabled: state.wakeLockEnabled,
+        autoUpdateEnabled: state.autoUpdateEnabled,
         customIcons: state.customIcons,
         customCategories: state.customCategories,
         customPantryStaples: state.customPantryStaples,

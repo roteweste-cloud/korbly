@@ -61,13 +61,15 @@ function resolveParseOptions(
   return { customIcons: arg as Record<string, string> };
 }
 
-export function parseSharedText(
-  rawText: string,
-  overridesOrOptions?: Record<string, string> | ParseOptions,
-): ParsedItem[] {
-  const options = resolveParseOptions(overridesOrOptions);
+const SECTION_HEADING_RE =
+  /^(?:zutaten(?:\s+für.*)?|einkaufsliste|für\s+\d+\s+personen?|für\s+(?:den|die|das)\s+[a-zäöüß\s-]+|zum\s+(?:servieren|garnieren|anrichten|bestreuen|braten|überbacken)|außerdem|optional|beilage|topping|zubereitung|hinweis):?$/i;
 
-  const lines = rawText
+// Zeile, die beim Copy-Paste aus Chefkoch/Rezepttabellen nur die Menge/Einheit enthält
+const STANDALONE_QTY_ONLY_RE =
+  /^(?:ca\.?\s+|etwa\s+|circa\s+|evtl\.?\s+)?(?:[\d½¼¾⅓⅔]+(?:[.,/-][\d½¼¾⅓⅔]+)?(?:\s*[-–bis]+\s*\d+(?:[.,]\d+)?)?\s*(?:kg|kilo|kilogramm|g|gr|gramm|pfund|pfd|l|liter|ltr|ml|milliliter|pkg|pck\.?|pk\.?|packung(?:en)?|paket(?:e)?|pack|fl|flaschen?|dosen?|gläser|glas|becher|bund|bünde|netze?|beutel|tüten?|btl|kasten|kästen|scheiben?|tafeln?|rollen?|el|esslöffel|tl|teelöffel|tassen?|prisen?|msp\.?|messerspitze|zehen?|stangen?|zweige?|köpfe|kopf|würfel|knollen?|stück|stk|st|x|×)?|etwas|wenig|einige|n\.\s*b\.|nach\s+(?:belieben|bedarf|geschmack))$/i;
+
+function preprocessRecipeLines(rawText: string): string[] {
+  const cleanedLines = rawText
     .split(/\r?\n/)
     .map((line) =>
       line
@@ -77,30 +79,70 @@ export function parseSharedText(
         .replace(/^\d+[.)]\s*/, '')
         .replace(/\*\*/g, '')
         .replace(/__/g, '')
+        .replace(/\t+/g, ' ')
         .trim(),
     )
     .filter((line) => {
       if (!line) return false;
       if (/^#{1,6}\s/.test(line)) return false;
-      if (/^(zutaten|einkaufsliste|für \d+ personen?|zubereitung|hinweis):?$/i.test(line)) {
-        return false;
-      }
+      if (SECTION_HEADING_RE.test(line)) return false;
       return true;
     });
+
+  // Zweizeilige Copy-Paste-Tabellen (z. B. "80 ml\nMilch" oder "n. B.\nSalz und Pfeffer") zusammenführen
+  const mergedLines: string[] = [];
+  for (let i = 0; i < cleanedLines.length; i++) {
+    const cur = cleanedLines[i];
+    const next = cleanedLines[i + 1];
+    if (next && STANDALONE_QTY_ONLY_RE.test(cur) && !STANDALONE_QTY_ONLY_RE.test(next)) {
+      mergedLines.push(`${cur} ${next}`);
+      i++;
+      continue;
+    }
+    mergedLines.push(cur);
+  }
+  return mergedLines;
+}
+
+export function parseSharedText(
+  rawText: string,
+  overridesOrOptions?: Record<string, string> | ParseOptions,
+): ParsedItem[] {
+  const options = resolveParseOptions(overridesOrOptions);
+  const lines = preprocessRecipeLines(rawText);
 
   const result: ParsedItem[] = [];
   for (const line of lines) {
     let note: string | undefined;
     let mainPart = line;
-    const parenMatch = line.match(/\(([^)]+)\)\s*$/);
+
+    // Format "1 Dose (400 g) gehackte Tomaten" -> "1 Dose gehackte Tomaten"
+    mainPart = mainPart.replace(
+      /^(\d+(?:[.,]\d+)?\s*(?:dose|dosen|becher|glas|gläser|pkg|pck\.?|packung(?:en)?|btl|fl|flasche(?:n)?))\s*\(\s*\d+(?:[.,]\d+)?\s*(?:g|gr|gramm|kg|ml|l)\s*\)\s*/i,
+      '$1 ',
+    );
+
+    // Format "Milch: 80 ml" oder "Hackfleisch 100 g" (Menge am Zeilenende)
+    const trailingMatch = mainPart.match(
+      /^([a-zäöüß][a-zäöüß\s&-]{1,40}?)\s*[:–-]?\s+(\d+(?:[.,]\d+)?\s*(?:kg|kilo|g|gr|gramm|l|liter|ml|milliliter|pkg|pck\.?|dose|dosen|glas|becher|bund|el|tl|stück|stk|×))$/i,
+    );
+    if (trailingMatch && !/^\d/.test(mainPart)) {
+      mainPart = `${trailingMatch[2]} ${trailingMatch[1]}`;
+    }
+
+    const parenMatch = mainPart.match(/\(([^)]+)\)\s*$/);
     if (parenMatch) {
       const inside = parenMatch[1].trim();
-      const withoutParen = line.slice(0, parenMatch.index).trim();
+      const withoutParen = mainPart.slice(0, parenMatch.index).trim();
       if (/^\d+(?:[.,]\d+)?\s*(kg|g|l|ml|pkg|dose|glas|fl|bund|stück|stk|×)?$/i.test(inside)) {
         mainPart = `${inside} ${withoutParen}`;
       } else {
         mainPart = withoutParen;
-        note = inside;
+        // Wenn innerhalb der Klammer ein Gewürz-/Vorratshinweis steht (z. B. "(edelsüß)"),
+        // bleibt die Originalzeile im rawLineContext erhalten, während Note leer bleiben kann
+        if (!/^(?:edelsüß|rosenscharf|geräuchert|gemahlen|getrocknet|nach\s+belieben|nach\s+geschmack|zum\s+braten)$/i.test(inside)) {
+          note = inside;
+        }
       }
     }
 
@@ -171,7 +213,7 @@ function mapRawObjects(
     const fallbackIcon = CATEGORY_ICON_MAP.get(categoryId) ?? '📦';
     const icon = resolveItemIcon(name, fallbackIcon, options.customIcons);
     const note = raw.no || raw.note ? String(raw.no ?? raw.note).trim() : undefined;
-    const staple = isPantryStaple(name, undefined, options.customPantryStaples);
+    const staple = isPantryStaple(name, undefined, options.customPantryStaples, quantity, unit);
 
     items.push({ name, quantity, unit, categoryId, icon, note, isPantryStaple: staple });
   }

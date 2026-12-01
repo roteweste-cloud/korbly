@@ -131,6 +131,124 @@ export interface AddItemSpec {
   note?: string;
 }
 
+const WORKER_UNIT_MAP: Record<string, string> = {
+  l: 'L',
+  liter: 'L',
+  ltr: 'L',
+  ml: 'ml',
+  milliliter: 'ml',
+  g: 'g',
+  gr: 'g',
+  gramm: 'g',
+  kg: 'kg',
+  kilo: 'kg',
+  kilogramm: 'kg',
+  x: '×',
+  '×': '×',
+  stk: '×',
+  st: '×',
+  stück: '×',
+  stueck: '×',
+  pkg: 'Pkg',
+  pck: 'Pkg',
+  packung: 'Pkg',
+  paket: 'Pkg',
+  fl: 'Fl',
+  flasche: 'Fl',
+  flaschen: 'Fl',
+  dose: 'Dose',
+  dosen: 'Dose',
+  glas: 'Glas',
+  gläser: 'Glas',
+  becher: 'Becher',
+  bund: 'Bund',
+  netz: 'Netz',
+  btl: 'Btl',
+  beutel: 'Btl',
+  rolle: 'Rolle',
+};
+
+const WORKER_SYNONYMS: Record<string, string> = {
+  äpfel: 'apfel',
+  apfel: 'apfel',
+  zwiebeln: 'zwiebel',
+  zwiebel: 'zwiebel',
+  kartoffeln: 'kartoffel',
+  kartoffel: 'kartoffel',
+  bananen: 'banane',
+  banane: 'banane',
+  tomaten: 'tomate',
+  tomate: 'tomate',
+  eier: 'ei',
+  ei: 'ei',
+  karotten: 'karotte',
+  karotte: 'karotte',
+  möhren: 'karotte',
+  möhre: 'karotte',
+  milch: 'milch',
+  vollmilch: 'milch',
+  frischmilch: 'milch',
+  'h-milch': 'milch',
+  rinderhack: 'rinderhackfleisch',
+  rinderhackfleisch: 'rinderhackfleisch',
+  hackfleisch: 'hackfleisch gemischt',
+  'hackfleisch gemischt': 'hackfleisch gemischt',
+  sahne: 'schlagsahne',
+  schlagsahne: 'schlagsahne',
+  quark: 'speisequark',
+  speisequark: 'speisequark',
+  mehl: 'weizenmehl',
+  weizenmehl: 'weizenmehl',
+};
+
+function normalizeWorkerUnit(unit?: string): string {
+  const t = (unit ?? '').trim();
+  if (!t) return '×';
+  return WORKER_UNIT_MAP[t.toLowerCase()] ?? t;
+}
+
+function getWorkerCanonicalKey(name: string): string {
+  const lower = name.trim().toLowerCase().replace(/\s+/g, ' ');
+  return WORKER_SYNONYMS[lower] ?? lower;
+}
+
+function combineWorkerQuantities(
+  q1: number,
+  u1: string,
+  q2: number,
+  u2: string,
+  productKey: string,
+): { quantity: number; unit: string } | null {
+  const cu1 = normalizeWorkerUnit(u1);
+  const cu2 = normalizeWorkerUnit(u2);
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+
+  if ((cu1 === 'ml' || cu1 === 'L') && (cu2 === 'ml' || cu2 === 'L')) {
+    const ml = (cu1 === 'L' ? q1 * 1000 : q1) + (cu2 === 'L' ? q2 * 1000 : q2);
+    return ml >= 1000 ? { quantity: r2(ml / 1000), unit: 'L' } : { quantity: r2(ml), unit: 'ml' };
+  }
+  if ((cu1 === 'g' || cu1 === 'kg') && (cu2 === 'g' || cu2 === 'kg')) {
+    const g = (cu1 === 'kg' ? q1 * 1000 : q1) + (cu2 === 'kg' ? q2 * 1000 : q2);
+    return g >= 1000 ? { quantity: r2(g / 1000), unit: 'kg' } : { quantity: r2(g), unit: 'g' };
+  }
+  if (cu1 === cu2) {
+    return { quantity: r2(q1 + q2), unit: cu1 };
+  }
+  const container = new Set(['Fl', 'Pkg', 'Dose', 'Glas', 'Becher', 'Bund', 'Netz', 'Btl', 'Rolle']);
+  const literCompatible =
+    productKey === 'milch' ||
+    productKey.endsWith('milch') ||
+    productKey.endsWith('saft') ||
+    productKey.includes('wasser');
+  if (cu1 === '×' && (container.has(cu2) || (cu2 === 'L' && literCompatible))) {
+    return { quantity: r2(q1 + q2), unit: cu2 };
+  }
+  if (cu2 === '×' && (container.has(cu1) || (cu1 === 'L' && literCompatible))) {
+    return { quantity: r2(q1 + q2), unit: cu1 };
+  }
+  return null;
+}
+
 export async function appendItemsToRoom(
   db: D1DatabaseLike,
   row: RoomRow,
@@ -159,7 +277,7 @@ export async function appendItemsToRoom(
       typeof spec.quantity === 'number' && Number.isFinite(spec.quantity) && spec.quantity > 0
         ? spec.quantity
         : 1;
-    const unit = String(spec.unit ?? '×').trim() || '×';
+    const unit = normalizeWorkerUnit(spec.unit);
     const requestedCat = spec.category?.trim().toLowerCase();
     const matchedCat = requestedCat
       ? target.categories.find(
@@ -171,19 +289,23 @@ export async function appendItemsToRoom(
     const categoryId = matchedCat?.id ?? 'other';
     const icon = matchedCat?.icon ?? '📦';
 
-    const existing = target.items.find(
-      (it) =>
-        !it.deletedAt &&
-        !it.checked &&
-        it.name.toLowerCase() === name.toLowerCase() &&
-        it.unit === unit,
-    );
+    const incomingKey = getWorkerCanonicalKey(name);
+    let merged = false;
+    for (const existing of target.items) {
+      if (existing.deletedAt || existing.checked) continue;
+      if (getWorkerCanonicalKey(existing.name) !== incomingKey) continue;
+      const combined = combineWorkerQuantities(existing.quantity, existing.unit, qty, unit, incomingKey);
+      if (combined) {
+        existing.quantity = combined.quantity;
+        existing.unit = combined.unit;
+        existing.updatedAt = now;
+        if (spec.note) existing.note = spec.note;
+        merged = true;
+        break;
+      }
+    }
 
-    if (existing) {
-      existing.quantity = Math.round((existing.quantity + qty) * 100) / 100;
-      existing.updatedAt = now;
-      if (spec.note) existing.note = spec.note;
-    } else {
+    if (!merged) {
       const maxOrder = target.items
         .filter((it) => !it.deletedAt && it.categoryId === categoryId)
         .reduce((m, it) => Math.max(m, it.order), -1);

@@ -113,6 +113,9 @@ describe('Cloudflare Worker Sync & Remote MCP', () => {
         items: [
           { name: 'Kartoffeln', quantity: 2, unit: 'kg', category: 'produce' },
           { name: 'Tomaten', quantity: 500, unit: 'g', category: 'produce' },
+          { name: 'Milch', quantity: 2, unit: 'L', category: 'produce' },
+          { name: 'Milch', quantity: 1, unit: 'L', category: 'produce' },
+          { name: 'Tomaten', quantity: 500, unit: 'g', category: 'produce' },
         ],
       },
     });
@@ -121,6 +124,17 @@ describe('Cloudflare Worker Sync & Remote MCP', () => {
     const textPayload = (getRes.result.content as Array<{ text: string }>)[0].text;
     expect(textPayload).toContain('Kartoffeln');
     expect(textPayload).toContain('Tomaten');
+    const parsedGet = JSON.parse(textPayload) as {
+      items: Array<{ name: string; quantity: number; unit: string }>;
+    };
+    expect(parsedGet.items.find((i) => i.name === 'Milch')).toMatchObject({
+      quantity: 3,
+      unit: 'L',
+    });
+    expect(parsedGet.items.find((i) => i.name === 'Tomaten')).toMatchObject({
+      quantity: 1,
+      unit: 'kg',
+    });
 
     await mcpCall('tools/call', {
       name: 'check_items',

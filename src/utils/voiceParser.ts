@@ -47,7 +47,7 @@ const UNIT_ALIASES: Array<[RegExp, string]> = [
   [/^(pfund|pfd)$/i, 'pfund'],
   [/^(l|liter|ltr)$/i, 'L'],
   [/^(ml|milliliter)$/i, 'ml'],
-  [/^(pkg|pck|pack|packung|packungen|paket|pakete|päcke|päckchen)$/i, 'Pkg'],
+  [/^(pkg|pck\.?|pk\.?|pack|packung|packungen|paket|pakete|päcke|päckchen)$/i, 'Pkg'],
   [/^(fl|flasche|flaschen)$/i, 'Fl'],
   [/^(dose|dosen)$/i, 'Dose'],
   [/^(glas|gläser|glaeser)$/i, 'Glas'],
@@ -61,19 +61,19 @@ const UNIT_ALIASES: Array<[RegExp, string]> = [
   [/^(rolle|rollen)$/i, 'Rolle'],
   [/^(el|esslöffel|essloeffel)$/i, 'EL'],
   [/^(tl|teelöffel|teeloeffel)$/i, 'TL'],
-  [/^(prise|prisen|msp|messerspitze)$/i, 'Prise'],
+  [/^(prise|prisen|msp\.?|messerspitze)$/i, 'Prise'],
+  [/^(tasse|tassen)$/i, 'Tasse'],
   [/^(zehe|zehen)$/i, 'Zehe'],
   [/^(stange|stangen)$/i, 'Stange'],
   [/^(zweig|zweige)$/i, 'Zweig'],
   [/^(kopf|köpfe|koepfe)$/i, 'Kopf'],
-  [/^(handvoll|spritzer|schuss)$/i, '×'],
-  [/^(stück|stueck|stk|st|mal|x|×)$/i, '×'],
+  [/^(würfel|wuerfel|knolle|knollen|handvoll|spritzer|schuss|stück|stueck|stk|st|mal|x|×)$/i, '×'],
 ];
 
 const PROTECTED_PHRASES: Array<[RegExp, string]> = [
-  [/\bsalz\s+und\s+pfeffer\b/gi, 'Salz_UND_Pfeffer'],
-  [/\bessig\s+und\s+öl\b/gi, 'Essig_UND_Öl'],
-  [/\bobst\s+und\s+gemüse\b/gi, 'Obst_UND_Gemüse'],
+  [/\bsalz\s*(?:und|&|\/)\s*pfeffer\b/gi, 'Salz_UND_Pfeffer'],
+  [/\bessig\s*(?:und|&|\/)\s*öl\b/gi, 'Essig_UND_Öl'],
+  [/\bobst\s*(?:und|&|\/)\s*gemüse\b/gi, 'Obst_UND_Gemüse'],
 ];
 
 const KNOWN_MULTIWORD_LOWER = new Set<string>([
@@ -158,7 +158,7 @@ function capitalizeGermanItem(name: string): string {
   return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
 }
 
-function replaceUnicodeFractions(text: string): string {
+function replaceFractionsAndRanges(text: string): string {
   return text
     .replace(/(\d+)\s*½/g, (_, n) => `${Number(n) + 0.5}`)
     .replace(/(\d+)\s*¼/g, (_, n) => `${Number(n) + 0.25}`)
@@ -167,7 +167,19 @@ function replaceUnicodeFractions(text: string): string {
     .replace(/¼/g, '0.25')
     .replace(/¾/g, '0.75')
     .replace(/⅓/g, '0.33')
-    .replace(/⅔/g, '0.67');
+    .replace(/⅔/g, '0.67')
+    // ASCII-Brüche (z. B. "1 1/2" -> "1.5", "1/2" -> "0.5")
+    .replace(/(\d+)\s+(\d+)\s*\/\s*(\d+)/g, (_, whole, num, den) => {
+      const d = Number(den);
+      return d > 0 ? String(Math.round((Number(whole) + Number(num) / d) * 100) / 100) : whole;
+    })
+    .replace(/(^|\s)(\d+)\s*\/\s*(\d+)(?=\s|$|[a-zäöüß])/gi, (_, lead, num, den) => {
+      const d = Number(den);
+      if (d <= 0) return `${lead}${num}`;
+      return `${lead}${Math.round((Number(num) / d) * 100) / 100}`;
+    })
+    // Mengenbereiche (z. B. "1-2", "200–250 g", "1 bis 2") -> oberen Wert verwenden
+    .replace(/(\d+(?:[.,]\d+)?)\s*(?:-|–|—|bis)\s*(\d+(?:[.,]\d+)?)/gi, '$2');
 }
 
 function splitUnpunctuatedItems(chunk: string): string[] {
@@ -266,8 +278,8 @@ function parseSingleChunk(chunk: string, options: ParseOptions = {}): ParsedItem
 
   let text = chunk
     .trim()
-    .replace(/^(bitte|noch|ich brauche|wir brauchen|kauf|kaufe|hol|hole|ca\.?|etwa|circa|evtl\.?|ggf\.?|etwas|einige|eine prise)\s+/i, '')
-    .replace(/\b(?:nach geschmack|nach bedarf|zum braten|zum anbraten|zum kochen|zum abschmecken|zum garnieren|zum bestreuen|frisch gemahlen)\b/gi, '')
+    .replace(/^(bitte|noch|ich brauche|wir brauchen|kauf|kaufe|hol|hole|ca\.?|etwa|circa|evtl\.?|ggf\.?|etwas|wenig|einige|eine prise|n\.\s*b\.?)\s+/i, '')
+    .replace(/\b(?:nach geschmack|nach bedarf|nach belieben|n\.\s*b\.?|zum braten|zum anbraten|zum kochen|zum abschmecken|zum garnieren|zum bestreuen|zum bestäuben|zum einfetten|für die form|frisch gemahlen)\b/gi, '')
     .replace(/[.;!?]+$/g, '')
     .trim();
 
@@ -298,7 +310,7 @@ function parseSingleChunk(chunk: string, options: ParseOptions = {}): ParsedItem
 
   if (!explicitQuantity) {
     const numUnitMatch = text.match(
-      /^(\d+(?:[.,]\d+)?)\s*(kg|kilo|kilogramm|g|gr|gramm|pfund|pfd|l|liter|ltr|ml|milliliter|pkg|pck|packung(?:en)?|paket(?:e)?|pack|fl|flaschen?|dosen?|gläser|glas|becher|bund|bünde|netze?|beutel|tüten?|btl|kasten|kästen|scheiben?|tafeln?|rollen?|el|esslöffel|tl|teelöffel|prisen?|zehen?|stangen?|zweige?|köpfe|kopf|stück|stk|st|x|×)?(?=\s|$)\s*/i,
+      /^(\d+(?:[.,]\d+)?)\s*(kg|kilo|kilogramm|g|gr|gramm|pfund|pfd|l|liter|ltr|ml|milliliter|pkg|pck\.?|pk\.?|packung(?:en)?|paket(?:e)?|pack|fl|flaschen?|dosen?|gläser|glas|becher|bund|bünde|netze?|beutel|tüten?|btl|kasten|kästen|scheiben?|tafeln?|rollen?|el|esslöffel|tl|teelöffel|tassen?|prisen?|msp\.?|messerspitze|zehen?|stangen?|zweige?|köpfe|kopf|würfel|knollen?|stück|stk|st|x|×)?(?=\s|$)\s*/i,
     );
     if (numUnitMatch) {
       quantity = parseFloat(numUnitMatch[1].replace(',', '.'));
@@ -321,7 +333,7 @@ function parseSingleChunk(chunk: string, options: ParseOptions = {}): ParsedItem
   }
 
   if (!unit) {
-    const unitMatch = text.match(/^([a-zäöüß×]+)(?=\s|$)\s*/i);
+    const unitMatch = text.match(/^([a-zäöüß×.]+)(?=\s|$)\s*/i);
     if (unitMatch) {
       const maybeUnit = normalizeUnit(unitMatch[1]);
       if (maybeUnit) {
@@ -337,8 +349,8 @@ function parseSingleChunk(chunk: string, options: ParseOptions = {}): ParsedItem
   }
 
   text = text
-    .replace(/^(?:von|mal|stück)\s+/i, '')
-    .replace(/,\s*(?:gehackt|gewürfelt|geschnitten|in scheiben|gerieben|geschält|klein geschnitten)$/i, '')
+    .replace(/^(?:von|mal|stück|kl\.?|gr\.?|kleine[rs]?|große[rs]?|mittelgroße[rs]?)\s+/i, '')
+    .replace(/,\s*(?:fein\s+|grob\s+|klein\s+)?(?:gehackt|gewürfelt|geschnitten|in\s+scheiben|gerieben|geschält|klein\s+geschnitten|abgetropft|entkernt|halbiert|geviertelt)$/i, '')
     .trim();
   text = text.replace(/_UND_/g, ' und ');
 
@@ -349,11 +361,18 @@ function parseSingleChunk(chunk: string, options: ParseOptions = {}): ParsedItem
   const finalUnit = unit || (explicitQuantity ? '×' : guessDefaultUnitForItem(cleanName));
   const fallbackIcon = CATEGORY_ICON_MAP.get(categoryId) ?? '📦';
   const icon = resolveItemIcon(cleanName, fallbackIcon, customIcons);
-  const staple = isPantryStaple(cleanName, rawLineContext ?? chunk, customPantryStaples);
+  const safeQty = Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
+  const staple = isPantryStaple(
+    cleanName,
+    rawLineContext ?? chunk,
+    customPantryStaples,
+    safeQty,
+    finalUnit,
+  );
 
   return {
     name: cleanName,
-    quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : 1,
+    quantity: safeQty,
     unit: finalUnit || '×',
     categoryId,
     icon,
@@ -381,13 +400,13 @@ export function parseGermanVoiceInput(
       ? (customOverrides as ParseOptions)
       : { customIcons: customOverrides as Record<string, string> | undefined };
 
-  let prepared = replaceUnicodeFractions(raw.trim());
+  let prepared = replaceFractionsAndRanges(raw.trim());
   prepared = prepared.replace(/(\d),(\d)/g, '$1.$2');
   // Rezept-Zusätze und Ungefähr-Angaben vor dem Trennen entfernen (z. B. "ca. 2 Zwiebeln, gewürfelt")
   prepared = prepared
-    .replace(/\b(?:ca\.?|circa|etwa|evtl\.?|ggf\.?|etwas|einige|eine\s+prise)\s+/gi, '')
+    .replace(/\b(?:ca\.?|circa|etwa|evtl\.?|ggf\.?|etwas|wenig|einige|eine\s+prise|n\.\s*b\.?)\s+/gi, '')
     .replace(/,\s*(?:fein\s+|grob\s+|klein\s+)?(?:gehackt|gewürfelt|geschnitten|in\s+scheiben|gerieben|geschält|abgetropft|entkernt|halbiert|geviertelt|frisch\s+gemahlen)\b/gi, '')
-    .replace(/\b(?:nach\s+geschmack|nach\s+bedarf|zum\s+braten|zum\s+anbraten|zum\s+kochen|zum\s+abschmecken|zum\s+garnieren|zum\s+bestreuen|frisch\s+gemahlen)\b/gi, '');
+    .replace(/\b(?:nach\s+geschmack|nach\s+bedarf|nach\s+belieben|n\.\s*b\.?|zum\s+braten|zum\s+anbraten|zum\s+kochen|zum\s+abschmecken|zum\s+garnieren|zum\s+bestreuen|zum\s+bestäuben|zum\s+einfetten|für\s+die\s+form|frisch\s+gemahlen)\b/gi, '');
   for (const [pattern, replacement] of PROTECTED_PHRASES) {
     prepared = prepared.replace(pattern, replacement);
   }
@@ -403,7 +422,7 @@ export function parseGermanVoiceInput(
   for (const chunk of chunks) {
     const item = parseSingleChunk(chunk, {
       ...options,
-      rawLineContext: options.rawLineContext ?? raw,
+      rawLineContext: options.rawLineContext ?? chunk,
     });
     if (item) {
       parsed.push(item);

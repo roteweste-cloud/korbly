@@ -7,7 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Optionaler Release-Tag (z. B. v1.1.0)'
+        description: 'Optionaler Release-Tag (z. B. v2.0.0)'
+        required: false
+      min_native_version_code:
+        description: 'Minimale APK versionCode für lautlose OTA-Web-Updates (leer = aktuelle versionCode)'
         required: false
 
 permissions:
@@ -50,22 +53,47 @@ jobs:
         id: version
         run: |
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+            TAG="${GITHUB_REF_NAME}"
           elif [ -n "${{ inputs.tag }}" ]; then
-            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+            TAG="${{ inputs.tag }}"
           else
-            echo "tag=dev-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+            TAG="dev-${GITHUB_RUN_NUMBER}"
           fi
+          CLEAN_VER="${TAG#v}"
+          VC=$(grep -E '^\s*versionCode\s+[0-9]+' android/app/build.gradle | awk '{print $2}' | head -n1)
+          VC="${VC:-4}"
+          MIN_NATIVE="${{ inputs.min_native_version_code }}"
+          if [ -z "$MIN_NATIVE" ]; then
+            # Hinweis: Bei künftigen reinen Web-/UI-Releases (ohne nativen Android-Code)
+            # kann minNativeVersionCode auf dem alten APK-versionCode (z. B. 4) bleiben,
+            # damit die Android-App automatisch das lautlose OTA-Web-Bundle einspielt.
+            MIN_NATIVE="$VC"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${CLEAN_VER}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VC}" >> "$GITHUB_OUTPUT"
+          echo "min_native=${MIN_NATIVE}" >> "$GITHUB_OUTPUT"
 
-      - name: Keystore vorbereiten (falls Secret hinterlegt)
+      - name: OTA-Web-Bundle packen
+        run: |
+          (cd dist && zip -r "../korbly-web-${{ steps.version.outputs.tag }}.zip" .)
+
+      - name: Keystore vorbereiten & prüfen
         id: keystore
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 --decode > android/app/release.keystore
+            keytool -list -keystore android/app/release.keystore -storepass "$KEYSTORE_PASS" -alias "$KEYSTORE_ALIAS" > /dev/null
             echo "has_keystore=true" >> "$GITHUB_OUTPUT"
           else
+            if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+              echo "::error::ANDROID_KEYSTORE_BASE64 fehlt für Release-Tag!"
+              exit 1
+            fi
             echo "has_keystore=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -86,33 +114,70 @@ jobs:
             cp app/build/outputs/apk/debug/app-debug.apk "../Korbly-${{ steps.version.outputs.tag }}.apk"
           fi
 
+      - name: Update-Manifest mit SHA-256-Prüfsummen erzeugen
+        run: |
+          APK_FILE="Korbly-${{ steps.version.outputs.tag }}.apk"
+          WEB_FILE="korbly-web-${{ steps.version.outputs.tag }}.zip"
+          APK_SHA=$(sha256sum "$APK_FILE" | awk '{print $1}')
+          WEB_SHA=$(sha256sum "$WEB_FILE" | awk '{print $1}')
+          TAG="${{ steps.version.outputs.tag }}"
+          REPO="${{ github.repository }}"
+          BASE_DL="https://github.com/${REPO}/releases/download/${TAG}"
+          PUBLISHED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          node -e "
+            const fs = require('node:fs');
+            const manifest = {
+              version: '${{ steps.version.outputs.version }}',
+              versionCode: Number('${{ steps.version.outputs.version_code }}'),
+              minNativeVersionCode: Number('${{ steps.version.outputs.min_native }}'),
+              apkName: '${APK_FILE}',
+              apkUrl: '${BASE_DL}/${APK_FILE}',
+              apkSha256: '${APK_SHA}',
+              webBundleUrl: '${BASE_DL}/${WEB_FILE}',
+              webBundleSha256: '${WEB_SHA}',
+              publishedAt: '${PUBLISHED_AT}',
+              releaseNotes: 'Korbly ${TAG} — Auto-Update-System, neues App-Symbol, Supermarkt-Rundung, Vorrats-Filter & kontrastreiche Mengen-Badges'
+            };
+            fs.writeFileSync('update-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+          "
+          cat update-manifest.json
+
       - name: APK als Workflow-Artefakt speichern
         uses: actions/upload-artifact@v4
         with:
-          name: Korbly-${{ steps.version.outputs.tag }}.apk
-          path: Korbly-${{ steps.version.outputs.tag }}.apk
+          name: Korbly-${{ steps.version.outputs.tag }}-release-assets
+          path: |
+            Korbly-${{ steps.version.outputs.tag }}.apk
+            korbly-web-${{ steps.version.outputs.tag }}.zip
+            update-manifest.json
 
-      - name: GitHub Release mit APK veröffentlichen
+      - name: GitHub Release mit APK & Auto-Update-Assets veröffentlichen
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           name: "${{ steps.version.outputs.tag }} — Korbly (PWA & Android APK)"
           body: |
             **Live-Web-App (PWA):** https://roteweste-cloud.github.io/korbly/
-            **Android-App:** Lade unten **`Korbly-${{ steps.version.outputs.tag }}.apk`** direkt herunter und installiere sie auf deinem Android-Smartphone.
+            **Android-App:** Lade unten **`Korbly-${{ steps.version.outputs.tag }}.apk`** herunter und installiere sie auf deinem Android-Smartphone.
+
+            > **Hinweis beim ersten Wechsel auf v2.0.0:** Falls du noch eine ältere Version (`v1.x`) installiert hast, deinstalliere sie einmalig vor der Installation von `v2.0.0` (Daten vorher über Sync-Raum oder JSON-Backup sichern). Ab `v2.0.0` ist Korbly fest signiert und aktualisiert sich bei neuen GitHub-Releases automatisch!
 
             ### Neu in ${{ steps.version.outputs.tag }}
-            - **Spracheingabe-Fix (Android-APK & Browser):**
-              - Natives Android-Speech-Handling ohne blockierendes `stop()` und mit zuverlässigem Google-Sprachdialog (`popup: true`) + Browser-Watchdog.
-              - Zerlegt kommalose Diktate (*„3 Kartoffeln 5 Bananen 7 Kiwis 500g Mehl“*) zuverlässig in einzelne Artikel.
-            - **QR-Code & Echtzeit-Sync repariert:**
-              - Eigener **In-App-QR-Scanner** (`📷 QR-Code direkt in der App scannen`) und `korbly://sync`-Deep-Links öffnen die Android-App direkt und laden sofort die Remote-Liste.
-              - Behebt das Überschreiben beim Raum-Beitritt durch unberührte Demodaten und asynchrone Hydration.
-            - **Ganze Einkaufsliste per Copy & Paste + Vorrats-Filter:**
-              - Button **„📋 Liste einfügen“** mit 1-Klick-Zwischenablage-Import, Unterstützung für Rezepte (`½`, `EL`, `TL`, `ca.`) und automatischem Weglassen von **Vorrats-Basics** (Gewürze, Rinder-/Gemüsebrühe, Öl, Essig, Wasser — anpassbar in den Einstellungen).
-            - **Dauerhaftes Kategorie-Lernen & eigene Kategorien:**
-              - Neu zugeteilte oder verschobene Artikel merken sich ihre Kategorie dauerhaft für künftige Einkäufe.
-              - Eigene Kategorien direkt im Artikel-Editor (`+ Neue Kategorie`) sowie in der Laufweg-Ansicht anlegen, umbenennen und löschen.
-            - **Offizielle Android-APK:** `Korbly-${{ steps.version.outputs.tag }}.apk` direkt hier im Release angehängt.
-          files: Korbly-${{ steps.version.outputs.tag }}.apk
+            - **Automatisches Update-System (GitHub Releases & PWA):**
+              - Erkennt neue GitHub-Releases automatisch, lädt Web-Updates lautlos im Hintergrund (mit SHA-256-Prüfung & Crash-Rollback) oder lädt signierte APK-Updates direkt zur 1-Tap-Installation herunter.
+              - Neue Update-Statusanzeige & manuelle Update-Prüfung in den Einstellungen.
+            - **Neues hochwertiges App-Symbol & gebrandeter Splash-Screen:**
+              - Plastischer Einkaufskorb mit frischen Akzenten & Häkchen-Siegel auf sattem Smaragd-Verlauf (inkl. Android Adaptive Icons, Favicon & neuem Splash-Screen).
+            - **Konsequenter Vorrats-Filter & Supermarkt-Packungsrundung:**
+              - Filtert Leitungswasser-Varianten, alle gängigen Gewürze (inkl. `1 TL Paprika (edelsüß)`), Brühen, Öle & Essig konsequent aus kopierten Rezepten und Gemini-Vorschlägen heraus.
+              - Rundet kleine Rezeptmengen automatisch auf reale deutsche Supermarkt-Packungen (z. B. `80 ml Milch` → `1 L`, `100 g Hackfleisch` → `500 g`, `2 Eier` → `6×`).
+            - **Intelligentes Addieren:**
+              - Führt vorhandene offene Artikel über Einheiten & Singular/Plural hinweg zusammen (z. B. `2 L Milch` + `1 L Milch` → `3 L Milch`, `1 L` + `500 ml` → `1,5 L`, `500 g` + `500 g` → `1 kg`).
+            - **Kontrastreiche Mengen-Badges (inkl. `1×`):**
+              - Einheitlich kräftig-farbige Mengen-Badges in allen Ansichten ohne blasse hellgraue Hintergründe.
+          files: |
+            Korbly-${{ steps.version.outputs.tag }}.apk
+            korbly-web-${{ steps.version.outputs.tag }}.zip
+            update-manifest.json
           make_latest: true

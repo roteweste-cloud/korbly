@@ -1,5 +1,6 @@
 import type { ShopLayout, ShoppingItem } from '../types/shopping';
 import { formatQuantityLabel } from '../utils/voiceParser';
+import { QuantityBadge } from './QuantityBadge';
 
 interface ItemTileProps {
   item: ShoppingItem;
@@ -10,7 +11,6 @@ interface ItemTileProps {
 
 export function ItemTile({ item, categoryColor, layout, onCheck }: ItemTileProps) {
   const qtyLabel = formatQuantityLabel(item.quantity, item.unit);
-  const isHighlightedQty = item.quantity !== 1 || (item.unit !== '×' && item.unit !== '');
 
   const handleTap = () => {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
@@ -39,20 +39,12 @@ export function ItemTile({ item, categoryColor, layout, onCheck }: ItemTileProps
             {item.name}
           </div>
           {item.note && (
-            <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
               {item.note}
             </div>
           )}
         </div>
-        <span
-          className={`shrink-0 rounded-lg px-2 py-1 text-xs font-extrabold tracking-tight ${
-            isHighlightedQty
-              ? 'bg-emerald-600 text-white shadow-xs dark:bg-emerald-500'
-              : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-          }`}
-        >
-          {qtyLabel}
-        </span>
+        <QuantityBadge quantity={item.quantity} unit={item.unit} size="md" className="rounded-lg" />
       </button>
     );
   }
@@ -65,7 +57,7 @@ export function ItemTile({ item, categoryColor, layout, onCheck }: ItemTileProps
       onClick={handleTap}
       aria-label={`${item.name} (${qtyLabel}) abhaken`}
       className={`relative flex flex-col items-center justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white text-center shadow-xs transition duration-150 hover:border-emerald-300 active:scale-95 active:bg-emerald-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-700 dark:active:bg-emerald-950/40 ${
-        isTwoCol ? 'min-h-[112px] p-2.5 pt-3' : 'min-h-[96px] p-2 pt-2.5'
+        isTwoCol ? 'min-h-[112px] p-2.5 pt-3.5' : 'min-h-[96px] p-2 pt-3'
       }`}
     >
       {/* Kategorie-Farbakzent oben */}
@@ -74,18 +66,13 @@ export function ItemTile({ item, categoryColor, layout, onCheck }: ItemTileProps
         style={{ backgroundColor: categoryColor }}
       />
 
-      {/* Kontrastreiches Mengen-Badge oben rechts */}
-      <span
-        className={`absolute top-1.5 right-1.5 rounded-full px-1.5 py-0.5 font-extrabold leading-none tracking-tight ${
-          isTwoCol ? 'text-xs' : 'text-[11px]'
-        } ${
-          isHighlightedQty
-            ? 'bg-emerald-600 text-white shadow-xs dark:bg-emerald-500'
-            : 'bg-slate-100/90 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
-        }`}
-      >
-        {qtyLabel}
-      </span>
+      {/* Kontrastreiches, immer farbiges Mengen-Badge oben rechts (auch bei 1×) */}
+      <QuantityBadge
+        quantity={item.quantity}
+        unit={item.unit}
+        size={isTwoCol ? 'md' : 'sm'}
+        className="absolute top-1.5 right-1.5"
+      />
 
       {/* Großes visuelles Artikel-Symbol */}
       <span
@@ -107,7 +94,7 @@ export function ItemTile({ item, categoryColor, layout, onCheck }: ItemTileProps
           {item.name}
         </div>
         {item.note && (
-          <div className="mt-0.5 truncate text-[10px] font-medium text-slate-400 dark:text-slate-500">
+          <div className="mt-0.5 truncate text-[10px] font-medium text-slate-500 dark:text-slate-400">
             {item.note}
           </div>
         )}

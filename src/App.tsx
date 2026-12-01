@@ -7,6 +7,8 @@ import { ListsDrawer } from './components/ListsDrawer';
 import { SettingsModal } from './components/SettingsModal';
 import { ShopModeView } from './components/ShopModeView';
 import { UndoToast } from './components/UndoToast';
+import { UpdateBanner } from './components/UpdateBanner';
+import { useAppUpdater } from './hooks/useAppUpdater';
 import { useAutoSync } from './hooks/useAutoSync';
 import { useImportFromUrl } from './hooks/useImportFromUrl';
 import { useWakeLock } from './hooks/useWakeLock';
@@ -22,6 +24,7 @@ export function App() {
   const shopLayout = useShoppingStore((s) => s.shopLayout);
   const theme = useShoppingStore((s) => s.theme);
   const wakeLockEnabled = useShoppingStore((s) => s.wakeLockEnabled);
+  const autoUpdateEnabled = useShoppingStore((s) => s.autoUpdateEnabled);
   const customIcons = useShoppingStore((s) => s.customIcons);
   const customCategories = useShoppingStore((s) => s.customCategories);
   const customPantryStaples = useShoppingStore((s) => s.customPantryStaples);
@@ -33,6 +36,7 @@ export function App() {
   const setShopLayout = useShoppingStore((s) => s.setShopLayout);
   const setTheme = useShoppingStore((s) => s.setTheme);
   const setWakeLockEnabled = useShoppingStore((s) => s.setWakeLockEnabled);
+  const setAutoUpdateEnabled = useShoppingStore((s) => s.setAutoUpdateEnabled);
   const setGeminiConfig = useShoppingStore((s) => s.setGeminiConfig);
   const setSyncConfig = useShoppingStore((s) => s.setSyncConfig);
   const setActiveList = useShoppingStore((s) => s.setActiveList);
@@ -97,6 +101,7 @@ export function App() {
 
   const wakeLockActive = useWakeLock(mode === 'shop' && wakeLockEnabled);
   const sync = useAutoSync();
+  const updater = useAppUpdater(autoUpdateEnabled);
   const urlImport = useImportFromUrl(sync.joinRoom);
 
   useEffect(() => {
@@ -163,6 +168,8 @@ export function App() {
           </button>
         </div>
       )}
+
+      <UpdateBanner updater={updater} />
 
       <main>
         {mode === 'shop' ? (
@@ -267,6 +274,8 @@ export function App() {
           theme={theme}
           shopLayout={shopLayout}
           wakeLockEnabled={wakeLockEnabled}
+          autoUpdateEnabled={autoUpdateEnabled}
+          updater={updater}
           customPantryStaples={customPantryStaples}
           geminiConfig={geminiConfig}
           syncConfig={syncConfig}
@@ -276,6 +285,7 @@ export function App() {
           onSetTheme={setTheme}
           onSetShopLayout={setShopLayout}
           onSetWakeLock={setWakeLockEnabled}
+          onSetAutoUpdate={setAutoUpdateEnabled}
           onAddPantryStaple={addCustomPantryStaple}
           onRemovePantryStaple={removeCustomPantryStaple}
           onSetGeminiConfig={setGeminiConfig}
