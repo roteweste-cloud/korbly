@@ -1,0 +1,290 @@
+import type { GeminiConfig, ReceiptLineItem } from '../../types/shopping';
+import { prepareFileForGemini } from '../../utils/imageUtils';
+import { normalizeUnitCanonical } from '../../utils/quantityMerge';
+
+export interface ParsedReceiptResult {
+  storeName: string;
+  totalEur: number;
+  purchasedAt: number;
+  items: ReceiptLineItem[];
+}
+
+const KNOWN_STORES: Array<[RegExp, string]> = [
+  [/\brewe\b/i, 'REWE'],
+  [/\baldi\b/i, 'Aldi'],
+  [/\blidl\b/i, 'Lidl'],
+  [/\bedeka\b/i, 'EDEKA'],
+  [/\bdm[-\s]?drogerie|\bdm\b/i, 'dm'],
+  [/\brossmann\b/i, 'Rossmann'],
+  [/\bkaufland\b/i, 'Kaufland'],
+  [/\bpenny\b/i, 'Penny'],
+  [/\bnetto\b/i, 'Netto'],
+  [/\bnorma\b/i, 'Norma'],
+  [/\bbio\s*company\b/i, 'Bio Company'],
+  [/\balnatura\b/i, 'Alnatura'],
+  [/\btegut\b/i, 'tegut'],
+  [/\bhit\b/i, 'HIT'],
+  [/\bglobus\b/i, 'Globus'],
+];
+
+const SKIP_LINE_RE =
+  /\b(?:summe|gesamt|zu\s+zahlen|mwst|ust|mehrwertsteuer|netto|brutto|ec-karte|girocard|karte|bar|rückgeld|wechselgeld|pfand|leergut|rabatt|payback|treuepunkte|datum|uhrzeit|bon-nr|bonnummer|kasse|beleg|steuer|gegeben|visa|mastercard)\b/i;
+
+const SUM_LINE_RE = /\b(?:summe|gesamt|zu\s+zahlen|total)\b.*?(\d{1,4}[.,]\d{2})/i;
+
+function makeReceiptItemId(idx: number): string {
+  return `rcpt_item_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function cleanProductName(raw: string): string {
+  return raw
+    .replace(/\s+/g, ' ')
+    .replace(/[.*]+$/, '')
+    .trim();
+}
+
+/**
+ * Offline-Parser für kopierten deutschen eBon-/Kassenbon-Text (ohne KI-Aufruf).
+ */
+export function parseReceiptTextLocally(
+  rawText: string,
+  fallbackStoreName = 'Supermarkt',
+): ParsedReceiptResult {
+  const lines = rawText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  let storeName = fallbackStoreName;
+  for (const line of lines.slice(0, 8)) {
+    const found = KNOWN_STORES.find(([re]) => re.test(line));
+    if (found) {
+      storeName = found[1];
+      break;
+    }
+  }
+
+  let explicitTotal: number | null = null;
+  const items: ReceiptLineItem[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+
+    const sumMatch = line.match(SUM_LINE_RE);
+    if (sumMatch) {
+      const parsedSum = parseFloat(sumMatch[1].replace(',', '.'));
+      if (Number.isFinite(parsedSum) && parsedSum > 0) {
+        explicitTotal = Math.round(parsedSum * 100) / 100;
+      }
+      continue;
+    }
+
+    if (SKIP_LINE_RE.test(line)) continue;
+
+    // Preis am Zeilenende extrahieren: z. B. "Bio Haferdrink 1,49 A" oder "2 x Milch 2,98 €"
+    const priceMatch = line.match(/(-?\d{1,4}[.,]\d{2})\s*(?:€|EUR)?\s*[AB12*]?\s*$/i);
+    if (!priceMatch) continue;
+
+    const totalPriceEur = parseFloat(priceMatch[1].replace(',', '.'));
+    if (!Number.isFinite(totalPriceEur) || totalPriceEur <= 0) continue;
+
+    let namePart = line.slice(0, priceMatch.index).trim();
+    if (!namePart) continue;
+
+    let quantity = 1;
+    let unit = '×';
+
+    // Führendes Multiplikator-Muster: "2 x 1,49 Hafermilch" oder "2x Hafermilch"
+    const leadingQty = namePart.match(
+      /^(\d+)\s*[x×*]\s*(?:\d+[.,]\d{2}\s*)?(.+)$/i,
+    );
+    if (leadingQty) {
+      const q = parseInt(leadingQty[1], 10);
+      if (Number.isFinite(q) && q > 0) {
+        quantity = q;
+        namePart = leadingQty[2].trim();
+      }
+    } else {
+      // Optionales Gewicht/Volumen am Ende des Namens: "Hackfleisch 500 g"
+      const unitSuffix = namePart.match(
+        /(\d+(?:[.,]\d+)?)\s*(kg|g|l|ml|pkg|fl|dose|glas|becher|bund)\b/i,
+      );
+      if (unitSuffix) {
+        const q = parseFloat(unitSuffix[1].replace(',', '.'));
+        if (Number.isFinite(q) && q > 0) {
+          quantity = q;
+          unit = normalizeUnitCanonical(unitSuffix[2]);
+        }
+      }
+    }
+
+    const cleaned = cleanProductName(namePart);
+    if (!cleaned || /^[\d.,€%\s-]+$/.test(cleaned)) continue;
+
+    items.push({
+      id: makeReceiptItemId(items.length),
+      rawName: cleaned,
+      normalizedName: cleaned,
+      quantity,
+      unit,
+      totalPriceEur: Math.round(totalPriceEur * 100) / 100,
+      isPrivate: false,
+      includeInHistory: true,
+    });
+  }
+
+  const summedItems =
+    Math.round(items.reduce((sum, it) => sum + it.totalPriceEur, 0) * 100) / 100;
+
+  return {
+    storeName,
+    totalEur: explicitTotal ?? summedItems,
+    purchasedAt: Date.now(),
+    items,
+  };
+}
+
+interface GeminiReceiptResponse {
+  storeName?: string;
+  totalEur?: number;
+  items?: Array<{
+    rawName?: string;
+    normalizedName?: string;
+    quantity?: number;
+    unit?: string;
+    totalPriceEur?: number;
+  }>;
+}
+
+/**
+ * Analysiert ein Kassenbon-Foto oder ein eBon-PDF per Gemini Multimodal API.
+ */
+export async function parseReceiptWithGemini(
+  file: File,
+  config: GeminiConfig,
+  fallbackStoreName = 'Supermarkt',
+): Promise<ParsedReceiptResult> {
+  const apiKey = config.apiKey.trim();
+  if (!apiKey) {
+    throw new Error(
+      'Kein Gemini API-Key hinterlegt. Bitte unter Einstellungen → Gemini eintragen oder unten eBon-Text direkt einfügen.',
+    );
+  }
+
+  const { mimeType, base64 } = await prepareFileForGemini(file);
+  const model = (config.model || 'gemini-2.5-flash').trim();
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    model,
+  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const systemPrompt = [
+    'Du bist ein präziser Kassenbon- & eBon-Parser für deutsche Supermärkte und Drogerien.',
+    'Lies alle gekauften Artikel mit ihrem Gesamtpreis (totalPriceEur) aus dem Bild oder PDF aus.',
+    'Übersetze kryptische Kassenbon-Abkürzungen in klare, kurze deutsche Produktnamen für normalizedName (z. B. "JA! HAFERDR. BAR." -> "Hafermilch", "GUT&G. BIO EIER 10" -> "Eier", "RINDERHACK 500G" -> "Rinderhackfleisch").',
+    'Verwende für unit nur Standard-Einheiten aus: ×, g, kg, Pkg, L, ml, Fl, Becher, Dose, Glas, Bund, Netz, Btl, Rolle.',
+    'Ignoriere Pfand-, Leergut-, Rabatt-Storno-, MwSt-/Steuer-, Summen- und Kartenzahlungs-Zeilen.',
+  ].join(' ');
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      systemInstruction: {
+        parts: [{ text: systemPrompt }],
+      },
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { inlineData: { mimeType, data: base64 } },
+            { text: 'Analysiere diesen deutschen Kassenbon / eBon vollständig.' },
+          ],
+        },
+      ],
+      generationConfig: {
+        temperature: 0.1,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            storeName: { type: 'STRING' },
+            totalEur: { type: 'NUMBER' },
+            items: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  rawName: { type: 'STRING' },
+                  normalizedName: { type: 'STRING' },
+                  quantity: { type: 'NUMBER' },
+                  unit: { type: 'STRING' },
+                  totalPriceEur: { type: 'NUMBER' },
+                },
+                required: ['rawName', 'normalizedName', 'quantity', 'unit', 'totalPriceEur'],
+              },
+            },
+          },
+          required: ['storeName', 'totalEur', 'items'],
+        },
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text().catch(() => '');
+    if (response.status === 400 || response.status === 401 || response.status === 403) {
+      throw new Error('Gemini API-Key ungültig oder nicht berechtigt.');
+    }
+    if (response.status === 429) {
+      throw new Error('Gemini Free-Tier-Limit kurzzeitig erreicht. Bitte gleich erneut versuchen.');
+    }
+    throw new Error(`Gemini API Fehler (${response.status}): ${errText.slice(0, 120)}`);
+  }
+
+  const data = (await response.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  };
+  const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!jsonText) {
+    throw new Error('Gemini konnte keinen Kassenbon auf der Datei erkennen.');
+  }
+
+  const parsed = JSON.parse(jsonText) as GeminiReceiptResponse;
+  const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
+
+  const items: ReceiptLineItem[] = rawItems
+    .filter((it) => typeof it.normalizedName === 'string' && it.normalizedName.trim().length > 0)
+    .map((it, idx) => ({
+      id: makeReceiptItemId(idx),
+      rawName: (it.rawName || it.normalizedName || '').trim(),
+      normalizedName: it.normalizedName!.trim(),
+      quantity:
+        typeof it.quantity === 'number' && Number.isFinite(it.quantity) && it.quantity > 0
+          ? Math.round(it.quantity * 100) / 100
+          : 1,
+      unit: normalizeUnitCanonical(it.unit),
+      totalPriceEur:
+        typeof it.totalPriceEur === 'number' &&
+        Number.isFinite(it.totalPriceEur) &&
+        it.totalPriceEur > 0
+          ? Math.round(it.totalPriceEur * 100) / 100
+          : 0,
+      isPrivate: false,
+      includeInHistory: true,
+    }))
+    .filter((it) => it.totalPriceEur > 0);
+
+  const summed =
+    Math.round(items.reduce((sum, it) => sum + it.totalPriceEur, 0) * 100) / 100;
+  const totalEur =
+    typeof parsed.totalEur === 'number' && Number.isFinite(parsed.totalEur) && parsed.totalEur > 0
+      ? Math.round(parsed.totalEur * 100) / 100
+      : summed;
+
+  return {
+    storeName: parsed.storeName?.trim() || fallbackStoreName,
+    totalEur,
+    purchasedAt: Date.now(),
+    items,
+  };
+}

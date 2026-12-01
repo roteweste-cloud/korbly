@@ -1,14 +1,36 @@
-import { Check, Plus, Trash2, X } from 'lucide-react';
+import { Camera, Check, Plus, ScanBarcode, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { CATEGORY_COLORS } from '../data/defaultCategories';
 import { ICON_PICKER_GROUPS } from '../data/itemIcons';
-import type { Category, ShoppingItem } from '../types/shopping';
+import type {
+  Category,
+  ProductMemory,
+  ProductPriceMemory,
+  ShoppingItem,
+} from '../types/shopping';
+import { compressImageToDataUrl } from '../utils/imageUtils';
+import { formatEur } from '../utils/priceMemory';
 import { COMMON_UNITS } from '../utils/voiceParser';
 
 interface ItemEditorSheetProps {
   item: ShoppingItem;
   categories: Category[];
+  listName: string;
+  productMemory?: ProductMemory;
+  priceMemory?: ProductPriceMemory;
   onSave: (patch: Partial<ShoppingItem>, rememberIconForName: boolean) => void;
+  onSaveProductMemory?: (
+    itemName: string,
+    patch: Partial<Omit<ProductMemory, 'canonicalKey' | 'displayName' | 'updatedAt'>>,
+  ) => void;
+  onRemoveProductPhoto?: (itemName: string) => void;
+  onRecordPrice?: (
+    itemName: string,
+    priceEur: number,
+    quantity: number,
+    unit: string,
+    storeName: string,
+  ) => void;
   onAddCategory: (name: string, icon: string, color: string) => string;
   onDelete: () => void;
   onClose: () => void;
@@ -17,7 +39,13 @@ interface ItemEditorSheetProps {
 export function ItemEditorSheet({
   item,
   categories,
+  listName,
+  productMemory,
+  priceMemory,
   onSave,
+  onSaveProductMemory,
+  onRemoveProductPhoto,
+  onRecordPrice,
   onAddCategory,
   onDelete,
   onClose,
@@ -28,6 +56,11 @@ export function ItemEditorSheet({
   const [note, setNote] = useState(item.note ?? '');
   const [categoryId, setCategoryId] = useState(item.categoryId);
   const [icon, setIcon] = useState(item.icon);
+  const [preferredBrand, setPreferredBrand] = useState(productMemory?.preferredBrand ?? '');
+  const [photoDataUrl, setPhotoDataUrl] = useState(productMemory?.photoDataUrl);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [manualPrice, setManualPrice] = useState('');
+  const [priceSavedMsg, setPriceSavedMsg] = useState(false);
   const [showIconPicker, setShowIconPicker] = useState(false);
   const [rememberIcon, setRememberIcon] = useState(true);
   const [showNewCat, setShowNewCat] = useState(false);
@@ -39,12 +72,55 @@ export function ItemEditorSheet({
     .filter((c) => !c.deletedAt)
     .sort((a, b) => a.order - b.order);
 
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setPhotoBusy(true);
+    try {
+      const dataUrl = await compressImageToDataUrl(file, 360, 0.72);
+      setPhotoDataUrl(dataUrl);
+      onSaveProductMemory?.(name.trim() || item.name, { photoDataUrl: dataUrl });
+    } catch {
+      // ignore invalid image
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const handleSaveManualPrice = () => {
+    const val = parseFloat(manualPrice.replace(',', '.'));
+    if (!Number.isFinite(val) || val <= 0) return;
+    const parsedQty = parseFloat(quantity.replace(',', '.'));
+    onRecordPrice?.(
+      name.trim() || item.name,
+      val,
+      Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : 1,
+      unit.trim() || '×',
+      listName,
+    );
+    setManualPrice('');
+    setPriceSavedMsg(true);
+    window.setTimeout(() => setPriceSavedMsg(false), 2000);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const parsedQty = parseFloat(quantity.replace(',', '.'));
+    const cleanName = name.trim() || item.name;
+    const cleanBrand = preferredBrand.trim() || undefined;
+    if (
+      onSaveProductMemory &&
+      (cleanBrand !== productMemory?.preferredBrand || photoDataUrl !== productMemory?.photoDataUrl)
+    ) {
+      onSaveProductMemory(cleanName, {
+        preferredBrand: cleanBrand,
+        photoDataUrl,
+      });
+    }
     onSave(
       {
-        name: name.trim() || item.name,
+        name: cleanName,
         quantity: Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : 1,
         unit: unit.trim() || '×',
         note: note.trim() || undefined,
@@ -201,6 +277,120 @@ export function ItemEditorSheet({
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
+
+          {/* Feature #12: Merk-Foto & Lieblingsmarke */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                Merk-Foto & Lieblingsmarke
+              </span>
+              {productMemory?.ean && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 font-mono text-[10px] text-slate-500 dark:bg-slate-900">
+                  <ScanBarcode className="h-3 w-3" />
+                  {productMemory.ean}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              {photoDataUrl ? (
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700">
+                  <img
+                    src={photoDataUrl}
+                    alt="Merk-Foto"
+                    className="h-full w-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPhotoDataUrl(undefined);
+                      onRemoveProductPhoto?.(name.trim() || item.name);
+                    }}
+                    aria-label="Merk-Foto entfernen"
+                    className="absolute top-0.5 right-0.5 rounded-full bg-slate-950/75 p-0.5 text-white"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ) : (
+                <label className="flex h-14 w-14 shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white text-[10px] font-semibold text-slate-500 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+                  <Camera className="mb-0.5 h-4 w-4" />
+                  {photoBusy ? '...' : 'Foto'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => void handlePhotoChange(e)}
+                    className="hidden"
+                  />
+                </label>
+              )}
+
+              <div className="min-w-0 flex-1">
+                <input
+                  type="text"
+                  value={preferredBrand}
+                  onChange={(e) => setPreferredBrand(e.target.value)}
+                  placeholder="Lieblingsmarke (wird künftig automatisch vorgemerkt)..."
+                  className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                />
+                {photoDataUrl && (
+                  <label className="mt-1 inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                    Foto ersetzen
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => void handlePhotoChange(e)}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Feature #17: Preis-Gedächtnis */}
+          {onRecordPrice && (
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="mb-1.5 flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                  Preis-Gedächtnis
+                </span>
+                {priceSavedMsg && (
+                  <span className="text-[11px] font-bold text-emerald-600">✓ Gespeichert</span>
+                )}
+              </div>
+              {priceMemory && priceMemory.records.length > 0 && (
+                <div className="mb-2 flex flex-wrap gap-1.5">
+                  {priceMemory.records.slice(0, 3).map((rec, idx) => (
+                    <span
+                      key={`${rec.storeName}-${rec.recordedAt}-${idx}`}
+                      className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 shadow-2xs dark:bg-slate-900 dark:text-slate-300"
+                    >
+                      {rec.storeName}: {formatEur(rec.priceEur)} ({rec.quantity} {rec.unit})
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={manualPrice}
+                  onChange={(e) => setManualPrice(e.target.value)}
+                  placeholder={`Aktueller Preis für ${listName} (€)...`}
+                  className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900"
+                />
+                <button
+                  type="button"
+                  disabled={!manualPrice.trim()}
+                  onClick={handleSaveManualPrice}
+                  className="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40 dark:bg-emerald-600"
+                >
+                  Merken
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Kategorie */}
           <div>

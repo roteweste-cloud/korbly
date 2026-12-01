@@ -5,13 +5,24 @@ import {
   LayoutGrid,
   List,
   PenLine,
+  Receipt,
   RotateCcw,
+  Route,
   Sparkles,
   Sun,
   Trash2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { Category, ShopLayout, ShoppingItem } from '../types/shopping';
+import type {
+  Category,
+  ProductMemory,
+  ProductPriceMemory,
+  RouteSuggestion,
+  ShopLayout,
+  ShoppingItem,
+} from '../types/shopping';
+import { estimateCartBudget, estimateItemPrice, formatEur } from '../utils/priceMemory';
+import { getCanonicalProductKey } from '../utils/quantityMerge';
 import { ItemTile } from './ItemTile';
 import { QuantityBadge } from './QuantityBadge';
 
@@ -20,11 +31,19 @@ interface ShopModeViewProps {
   items: ShoppingItem[];
   layout: ShopLayout;
   wakeLockActive: boolean;
+  listName: string;
+  routeSuggestion?: RouteSuggestion | null;
+  productMemories?: Record<string, ProductMemory>;
+  priceHistory?: Record<string, ProductPriceMemory>;
   onChangeLayout: (layout: ShopLayout) => void;
   onCheckItem: (itemId: string) => void;
   onClearChecked: () => void;
   onUncheckAll: () => void;
   onSwitchToEdit: () => void;
+  onApplyRouteSuggestion?: (suggestion: RouteSuggestion) => void;
+  onDismissRouteSuggestion?: (signature: string) => void;
+  onOpenReceiptScanner?: () => void;
+  onInspectMemory?: (item: ShoppingItem, memory: ProductMemory) => void;
 }
 
 export function ShopModeView({
@@ -32,11 +51,19 @@ export function ShopModeView({
   items,
   layout,
   wakeLockActive,
+  listName,
+  routeSuggestion,
+  productMemories = {},
+  priceHistory = {},
   onChangeLayout,
   onCheckItem,
   onClearChecked,
   onUncheckAll,
   onSwitchToEdit,
+  onApplyRouteSuggestion,
+  onDismissRouteSuggestion,
+  onOpenReceiptScanner,
+  onInspectMemory,
 }: ShopModeViewProps) {
   const [cartExpanded, setCartExpanded] = useState(false);
 
@@ -78,6 +105,11 @@ export function ShopModeView({
   const totalCount = activeItems.length;
   const progressPct = totalCount > 0 ? Math.round((checkedItems.length / totalCount) * 100) : 0;
 
+  const budget = useMemo(
+    () => estimateCartBudget(activeItems, priceHistory, listName),
+    [activeItems, priceHistory, listName],
+  );
+
   const gridClass =
     layout === 'grid-3'
       ? 'grid grid-cols-3 gap-2'
@@ -94,12 +126,22 @@ export function ShopModeView({
             {openItems.length} offen
           </span>
           {totalCount > 0 && (
-            <div className="h-1.5 flex-1 max-w-[110px] overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+            <div className="h-1.5 flex-1 max-w-[90px] overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
               <div
                 className="h-full rounded-full bg-emerald-500 transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
+          )}
+          {budget.knownCount > 0 && onOpenReceiptScanner && (
+            <button
+              type="button"
+              onClick={onOpenReceiptScanner}
+              title={`Geschätzter Einkauf (${budget.knownCount}/${budget.totalCount} Artikel bekannt) · Im Wagen: ${formatEur(budget.checkedEstimateEur)}`}
+              className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
+            >
+              ~{formatEur(budget.totalEstimateEur)}
+            </button>
           )}
           {wakeLockActive && (
             <span
@@ -161,6 +203,47 @@ export function ShopModeView({
         </div>
       </div>
 
+      {/* Feature #1: Selbstlernender Laufweg-Vorschlag */}
+      {routeSuggestion && onApplyRouteSuggestion && (
+        <div className="mb-3 rounded-2xl border border-indigo-200 bg-indigo-50/80 p-3 dark:border-indigo-900/70 dark:bg-indigo-950/35">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-900 dark:text-indigo-200">
+              <Route className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <span>
+                Laufweg für „{listName}“ gelernt ({routeSuggestion.tripCount} Einkäufe)
+              </span>
+            </div>
+          </div>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] font-semibold text-indigo-800 dark:text-indigo-300">
+            {routeSuggestion.previewCategories.map((c, idx) => (
+              <span key={c.id} className="inline-flex items-center gap-0.5">
+                {idx > 0 && <span className="text-indigo-400">→</span>}
+                <span>{c.icon}</span>
+                <span>{c.name}</span>
+              </span>
+            ))}
+          </div>
+          <div className="mt-2.5 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onApplyRouteSuggestion(routeSuggestion)}
+              className="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition active:scale-95"
+            >
+              Laufweg übernehmen
+            </button>
+            {onDismissRouteSuggestion && (
+              <button
+                type="button"
+                onClick={() => onDismissRouteSuggestion(routeSuggestion.signature)}
+                className="rounded-xl bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+              >
+                Ignorieren
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Hauptbereich: Entweder erledigt-Zustand oder offene Kategorien */}
       {openItems.length === 0 ? (
         <div className="my-8 flex flex-col items-center rounded-3xl border border-dashed border-emerald-300 bg-emerald-50/60 px-6 py-10 text-center dark:border-emerald-800/70 dark:bg-emerald-950/20">
@@ -179,14 +262,26 @@ export function ShopModeView({
               ? `Alle ${checkedItems.length} Artikel liegen im Einkaufswagen.`
               : 'Wechsle in den Modus „Eintragen“, um Artikel oder Rezepte hinzuzufügen.'}
           </p>
-          <button
-            type="button"
-            onClick={onSwitchToEdit}
-            className="mt-5 inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition active:scale-95"
-          >
-            <PenLine className="h-4 w-4" />
-            Artikel eintragen
-          </button>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            {checkedItems.length > 0 && onOpenReceiptScanner && (
+              <button
+                type="button"
+                onClick={onOpenReceiptScanner}
+                className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition active:scale-95"
+              >
+                <Receipt className="h-4 w-4" />
+                Kassenbon scannen
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onSwitchToEdit}
+              className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition active:scale-95"
+            >
+              <PenLine className="h-4 w-4" />
+              Artikel eintragen
+            </button>
+          </div>
         </div>
       ) : (
         <div className="space-y-3">
@@ -208,15 +303,23 @@ export function ShopModeView({
               </div>
 
               <div className={gridClass}>
-                {catItems.map((item) => (
-                  <ItemTile
-                    key={item.id}
-                    item={item}
-                    categoryColor={category.color}
-                    layout={layout}
-                    onCheck={onCheckItem}
-                  />
-                ))}
+                {catItems.map((item) => {
+                  const key = getCanonicalProductKey(item.name);
+                  const mem = key ? productMemories[key] : undefined;
+                  const est = estimateItemPrice(item, priceHistory, listName);
+                  return (
+                    <ItemTile
+                      key={item.id}
+                      item={item}
+                      categoryColor={category.color}
+                      layout={layout}
+                      memory={mem}
+                      priceHintEur={est?.estimatedEur}
+                      onCheck={onCheckItem}
+                      onInspectMemory={onInspectMemory}
+                    />
+                  );
+                })}
               </div>
             </section>
           ))}
@@ -241,6 +344,17 @@ export function ShopModeView({
             </button>
 
             <div className="flex items-center gap-1">
+              {onOpenReceiptScanner && (
+                <button
+                  type="button"
+                  onClick={onOpenReceiptScanner}
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-amber-700 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/40"
+                  title="Kassenbon scannen"
+                >
+                  <Receipt className="h-3 w-3" />
+                  Bon
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onUncheckAll}

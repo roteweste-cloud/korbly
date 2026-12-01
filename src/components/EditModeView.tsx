@@ -30,14 +30,34 @@ import {
   Minus,
   Pencil,
   Plus,
+  Receipt,
+  Route,
+  ScanBarcode,
   Sparkles,
   Trash2,
+  X,
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { CATEGORY_COLORS } from '../data/defaultCategories';
 import { searchCatalog } from '../data/productCatalog';
 import { useVoiceInput } from '../hooks/useVoiceInput';
-import type { Category, GeminiConfig, RecentItem, ShoppingItem } from '../types/shopping';
+import type {
+  Category,
+  GeminiConfig,
+  ProductMemory,
+  ProductPriceMemory,
+  RecentItem,
+  RestockSuggestion,
+  RouteSuggestion,
+  ShoppingItem,
+} from '../types/shopping';
+import {
+  estimateCartBudget,
+  estimateItemPrice,
+  formatEur,
+  type ItemPriceEstimate,
+} from '../utils/priceMemory';
+import { getCanonicalProductKey } from '../utils/quantityMerge';
 import { formatQuantityLabel, parseGermanVoiceInput } from '../utils/voiceParser';
 import { QuantityBadge } from './QuantityBadge';
 
@@ -48,6 +68,11 @@ interface EditModeViewProps {
   customIcons: Record<string, string>;
   customCategories: Record<string, string>;
   geminiConfig: GeminiConfig;
+  listName: string;
+  restockSuggestions?: RestockSuggestion[];
+  routeSuggestion?: RouteSuggestion | null;
+  productMemories?: Record<string, ProductMemory>;
+  priceHistory?: Record<string, ProductPriceMemory>;
   onAddItem: (input: {
     name: string;
     quantity?: number;
@@ -66,16 +91,31 @@ interface EditModeViewProps {
   onRenameCategory: (catId: string, name: string, icon?: string, color?: string) => void;
   onDeleteCategory: (catId: string) => void;
   onOpenGeminiModal: () => void;
+  onAcceptRestock?: (suggestion: RestockSuggestion) => void;
+  onSnoozeRestock?: (itemName: string) => void;
+  onApplyRouteSuggestion?: (suggestion: RouteSuggestion) => void;
+  onDismissRouteSuggestion?: (signature: string) => void;
+  onOpenBarcodeScanner?: () => void;
+  onOpenReceiptScanner?: () => void;
 }
 
 interface SortableItemRowProps {
   item: ShoppingItem;
+  memory?: ProductMemory;
+  priceEstimate?: ItemPriceEstimate | null;
   onStepQty: (item: ShoppingItem, delta: number) => void;
   onEdit: (item: ShoppingItem) => void;
   onDelete: (itemId: string) => void;
 }
 
-function SortableItemRow({ item, onStepQty, onEdit, onDelete }: SortableItemRowProps) {
+function SortableItemRow({
+  item,
+  memory,
+  priceEstimate,
+  onStepQty,
+  onEdit,
+  onDelete,
+}: SortableItemRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: `item:${item.id}`,
   });
@@ -112,14 +152,34 @@ function SortableItemRow({ item, onStepQty, onEdit, onDelete }: SortableItemRowP
         onClick={() => onEdit(item)}
         className="flex min-w-0 flex-1 items-center gap-2 text-left"
       >
-        <span className="text-2xl leading-none select-none">{item.icon}</span>
+        <span className="relative shrink-0 text-2xl leading-none select-none">
+          {item.icon}
+          {memory?.photoDataUrl && (
+            <img
+              src={memory.photoDataUrl}
+              alt=""
+              className="absolute -right-1 -bottom-1 h-3.5 w-3.5 rounded-full border border-white object-cover shadow-2xs dark:border-slate-900"
+            />
+          )}
+        </span>
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
             {item.name}
           </div>
-          {item.note && (
-            <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-              {item.note}
+          {(item.note || priceEstimate) && (
+            <div className="flex flex-wrap items-center gap-1 truncate text-[11px] text-slate-500 dark:text-slate-400">
+              {item.note && <span className="truncate">{item.note}</span>}
+              {priceEstimate && (
+                <span className="font-semibold text-slate-400 dark:text-slate-500">
+                  {item.note ? '· ' : ''}~{formatEur(priceEstimate.estimatedEur)}
+                </span>
+              )}
+              {priceEstimate?.cheaperAt && (
+                <span className="rounded bg-emerald-100 px-1 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  💡 {priceEstimate.cheaperAt.storeName}:{' '}
+                  {formatEur(priceEstimate.cheaperAt.estimatedEur)}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -170,6 +230,9 @@ interface SortableCategoryBlockProps {
   sortCategoriesOnly: boolean;
   isFirst: boolean;
   isLast: boolean;
+  listName: string;
+  productMemories: Record<string, ProductMemory>;
+  priceHistory: Record<string, ProductPriceMemory>;
   onStepQty: (item: ShoppingItem, delta: number) => void;
   onEditItem: (item: ShoppingItem) => void;
   onDeleteItem: (itemId: string) => void;
@@ -184,6 +247,9 @@ function SortableCategoryBlock({
   sortCategoriesOnly,
   isFirst,
   isLast,
+  listName,
+  productMemories,
+  priceHistory,
   onStepQty,
   onEditItem,
   onDeleteItem,
@@ -322,15 +388,22 @@ function SortableCategoryBlock({
                 Artikel hierher ziehen
               </div>
             ) : (
-              items.map((item) => (
-                <SortableItemRow
-                  key={item.id}
-                  item={item}
-                  onStepQty={onStepQty}
-                  onEdit={onEditItem}
-                  onDelete={onDeleteItem}
-                />
-              ))
+              items.map((item) => {
+                const key = getCanonicalProductKey(item.name);
+                const mem = key ? productMemories[key] : undefined;
+                const est = estimateItemPrice(item, priceHistory, listName);
+                return (
+                  <SortableItemRow
+                    key={item.id}
+                    item={item}
+                    memory={mem}
+                    priceEstimate={est}
+                    onStepQty={onStepQty}
+                    onEdit={onEditItem}
+                    onDelete={onDeleteItem}
+                  />
+                );
+              })
             )}
           </div>
         </SortableContext>
@@ -346,6 +419,11 @@ export function EditModeView({
   customIcons,
   customCategories,
   geminiConfig,
+  listName,
+  restockSuggestions = [],
+  routeSuggestion,
+  productMemories = {},
+  priceHistory = {},
   onAddItem,
   onAddParsedText,
   onUpdateItem,
@@ -358,6 +436,12 @@ export function EditModeView({
   onRenameCategory,
   onDeleteCategory,
   onOpenGeminiModal,
+  onAcceptRestock,
+  onSnoozeRestock,
+  onApplyRouteSuggestion,
+  onDismissRouteSuggestion,
+  onOpenBarcodeScanner,
+  onOpenReceiptScanner,
 }: EditModeViewProps) {
   const [query, setQuery] = useState('');
   const [sortCategoriesOnly, setSortCategoriesOnly] = useState(false);
@@ -511,10 +595,14 @@ export function EditModeView({
 
   const openNames = new Set(openItems.map((i) => i.name.toLowerCase()));
   const quickRecent = recentItems.filter((r) => !openNames.has(r.name.toLowerCase())).slice(0, 8);
+  const budget = useMemo(
+    () => estimateCartBudget(openItems, priceHistory, listName),
+    [openItems, priceHistory, listName],
+  );
 
   return (
     <div className="mx-auto max-w-2xl px-3 pb-24 pt-2.5">
-      {/* Eingabeleiste: Text + Autocomplete + Mikrofon + Gemini */}
+      {/* Eingabeleiste: Text + Autocomplete + Barcode + Mikrofon + Gemini */}
       <div className="relative z-20 mb-2.5">
         <form
           onSubmit={handleSubmitInput}
@@ -536,6 +624,19 @@ export function EditModeView({
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs transition active:scale-95"
             >
               <Plus className="h-4.5 w-4.5" />
+            </button>
+          )}
+
+          {/* Barcode-Scan (Leermachen) */}
+          {onOpenBarcodeScanner && (
+            <button
+              type="button"
+              onClick={onOpenBarcodeScanner}
+              aria-label="Barcode scannen"
+              title="Leere Packung per Barcode scannen"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition hover:bg-slate-200 active:scale-95 dark:bg-slate-800 dark:text-slate-300"
+            >
+              <ScanBarcode className="h-4.5 w-4.5" />
             </button>
           )}
 
@@ -673,6 +774,62 @@ export function EditModeView({
         )}
       </div>
 
+      {/* Feature #2: Smarte Nachkauf-Vorhersage ("Bald leer?") */}
+      {restockSuggestions.length > 0 && onAcceptRestock && (
+        <div className="mb-2.5 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-2.5 dark:border-emerald-900/60 dark:bg-emerald-950/25">
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
+              🧠 Bald leer? (Nachkauf-Vorschläge)
+            </span>
+            {restockSuggestions.length >= 2 && (
+              <button
+                type="button"
+                onClick={() => restockSuggestions.forEach((s) => onAcceptRestock(s))}
+                className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-2xs transition active:scale-95"
+              >
+                Alle ({restockSuggestions.length}) drauf
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+            {restockSuggestions.map((sug) => (
+              <div
+                key={sug.name}
+                className="inline-flex shrink-0 items-center overflow-hidden rounded-full border border-emerald-200 bg-white shadow-2xs dark:border-emerald-800 dark:bg-slate-900"
+              >
+                <button
+                  type="button"
+                  onClick={() => onAcceptRestock(sug)}
+                  className="flex items-center gap-1.5 py-1 pl-2.5 pr-1.5 text-left transition active:scale-95"
+                >
+                  <span className="text-sm leading-none">{sug.icon}</span>
+                  <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    + {sug.name}
+                  </span>
+                  <span className="rounded-full bg-emerald-600 px-1.5 py-0.2 text-[10px] font-extrabold text-white">
+                    {formatQuantityLabel(sug.quantity, sug.unit)}
+                  </span>
+                  <span className="text-[10px] font-medium text-slate-400">
+                    {sug.reasonLabel}
+                  </span>
+                </button>
+                {onSnoozeRestock && (
+                  <button
+                    type="button"
+                    onClick={() => onSnoozeRestock(sug.name)}
+                    aria-label={`${sug.name} hab ich noch`}
+                    title="Hab noch — später wieder vorschlagen"
+                    className="flex h-full items-center border-l border-slate-100 px-1.5 text-slate-400 hover:bg-slate-50 hover:text-slate-700 dark:border-slate-800 dark:hover:bg-slate-800"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Zuletzt gekauft Schnell-Chips */}
       {quickRecent.length > 0 && (
         <div className="mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
@@ -684,7 +841,7 @@ export function EditModeView({
               onClick={() =>
                 onAddItem({
                   name: r.name,
-                  quantity: 1,
+                  quantity: r.typicalQuantity ?? 1,
                   unit: r.defaultUnit,
                   categoryId: r.categoryId,
                   icon: r.icon,
@@ -699,22 +856,71 @@ export function EditModeView({
         </div>
       )}
 
+      {/* Feature #1: Laufweg-Vorschlag im Bearbeiten-Modus */}
+      {routeSuggestion && onApplyRouteSuggestion && (
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200 bg-indigo-50/75 px-3 py-2 text-xs dark:border-indigo-900/70 dark:bg-indigo-950/35">
+          <div className="flex min-w-0 items-center gap-1.5 font-semibold text-indigo-900 dark:text-indigo-200">
+            <Route className="h-3.5 w-3.5 shrink-0 text-indigo-600" />
+            <span className="truncate">
+              Laufweg gelernt ({routeSuggestion.tripCount} Einkäufe)
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onApplyRouteSuggestion(routeSuggestion)}
+              className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white"
+            >
+              Übernehmen
+            </button>
+            {onDismissRouteSuggestion && (
+              <button
+                type="button"
+                onClick={() => onDismissRouteSuggestion(routeSuggestion.signature)}
+                className="rounded-lg bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+              >
+                Später
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Laufweg-/Kategorie-Werkzeugleiste */}
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5">
-        <button
-          type="button"
-          onClick={() => setSortCategoriesOnly((v) => !v)}
-          className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
-            sortCategoriesOnly
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-white text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'
-          }`}
-        >
-          <ArrowUpDown className="h-3.5 w-3.5" />
-          {sortCategoriesOnly ? 'Laufweg fertig' : 'Kategorien'}
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setSortCategoriesOnly((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
+              sortCategoriesOnly
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'bg-white text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'
+            }`}
+          >
+            <ArrowUpDown className="h-3.5 w-3.5" />
+            {sortCategoriesOnly ? 'Laufweg fertig' : 'Kategorien'}
+          </button>
+
+          {budget.knownCount > 0 && (
+            <span className="rounded-xl bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-800 ring-1 ring-amber-200/70 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900">
+              ca. {formatEur(budget.openEstimateEur)}
+            </span>
+          )}
+        </div>
 
         <div className="flex items-center gap-1.5">
+          {onOpenReceiptScanner && (
+            <button
+              type="button"
+              onClick={onOpenReceiptScanner}
+              className="inline-flex items-center gap-1 rounded-xl bg-white px-2.5 py-1.5 text-xs font-semibold text-amber-700 ring-1 ring-amber-200 dark:bg-slate-900 dark:text-amber-300 dark:ring-amber-900"
+            >
+              <Receipt className="h-3.5 w-3.5" />
+              Bon & Preise
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onOpenGeminiModal}
@@ -817,6 +1023,9 @@ export function EditModeView({
                   sortCategoriesOnly={sortCategoriesOnly}
                   isFirst={index === 0}
                   isLast={index === visibleCategories.length - 1}
+                  listName={listName}
+                  productMemories={productMemories}
+                  priceHistory={priceHistory}
                   onStepQty={handleStepQty}
                   onEditItem={onEditItem}
                   onDeleteItem={onDeleteItem}

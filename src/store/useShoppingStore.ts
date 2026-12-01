@@ -5,13 +5,30 @@ import { APP_CONFIG } from '../config/app';
 import { createDefaultCategories } from '../data/defaultCategories';
 import { normalizeItemName, resolveItemIcon } from '../data/itemIcons';
 import { guessCategoryForItem } from '../data/productCatalog';
-import { findMergeableOpenItemIndex, normalizeUnitCanonical } from '../utils/quantityMerge';
+import {
+  findMergeableOpenItemIndex,
+  getCanonicalProductKey,
+  normalizeUnitCanonical,
+} from '../utils/quantityMerge';
+import {
+  appendPurchaseTimestamp,
+  computeAvgIntervalDays,
+  DAY_MS,
+} from '../utils/restockPredictor';
+import { extractTripRouteSample } from '../utils/routeLearning';
 import type {
   AppMode,
   Category,
   GeminiConfig,
   ParsedItem,
+  PriceRecord,
+  ProductMemory,
+  ProductPriceMemory,
+  ReceiptLineItem,
   RecentItem,
+  RouteLearningState,
+  RouteSuggestion,
+  SavedReceipt,
   ShopLayout,
   ShoppingItem,
   ShoppingList,
@@ -148,6 +165,10 @@ export interface ShoppingState {
   customIcons: Record<string, string>;
   customCategories: Record<string, string>;
   customPantryStaples: string[];
+  routeLearning: RouteLearningState;
+  productMemories: Record<string, ProductMemory>;
+  priceHistory: Record<string, ProductPriceMemory>;
+  receipts: SavedReceipt[];
   geminiConfig: GeminiConfig;
   syncConfig: SyncConfig;
   undoEntry: UndoEntry | null;
@@ -194,6 +215,32 @@ export interface ShoppingState {
   addCustomPantryStaple: (name: string) => void;
   removeCustomPantryStaple: (name: string) => void;
 
+  // Feature #1, #2, #12, #17 Aktionen
+  applyLearnedRoute: (listId: string, suggestion: RouteSuggestion) => void;
+  dismissRouteSuggestion: (listId: string, signature: string) => void;
+  snoozeRestockSuggestion: (itemName: string) => void;
+  setProductMemory: (
+    itemName: string,
+    patch: Partial<Omit<ProductMemory, 'canonicalKey' | 'displayName' | 'updatedAt'>>,
+  ) => void;
+  removeProductPhoto: (itemName: string) => void;
+  saveReceiptAndPrices: (payload: {
+    storeName: string;
+    listId?: string;
+    purchasedAt?: number;
+    items: ReceiptLineItem[];
+    totalEur: number;
+  }) => void;
+  recordSingleItemPrice: (
+    itemName: string,
+    priceEur: number,
+    quantity: number,
+    unit: string,
+    storeName: string,
+    listId?: string,
+  ) => void;
+  deleteReceipt: (receiptId: string) => void;
+
   // Sync & Backup
   applyRemoteLists: (remoteLists: ShoppingList[], version?: number) => void;
   replaceWithRemoteLists: (remoteLists: ShoppingList[], version?: number) => void;
@@ -211,20 +258,57 @@ function updateActiveList(
   return lists.map((list) => (list.id === targetListId ? updater(list, now) : list));
 }
 
-function upsertRecent(recent: RecentItem[], item: { name: string; categoryId: string; icon: string; unit: string }, now: number): RecentItem[] {
+function upsertRecent(
+  recent: RecentItem[],
+  item: {
+    name: string;
+    categoryId: string;
+    icon: string;
+    unit: string;
+    quantity?: number;
+    recordPurchase?: boolean;
+  },
+  now: number,
+): RecentItem[] {
   const norm = item.name.toLowerCase();
-  const idx = recent.findIndex((r) => r.name.toLowerCase() === norm);
+  const itemKey = getCanonicalProductKey(item.name);
+  const idx = recent.findIndex(
+    (r) =>
+      r.name.toLowerCase() === norm ||
+      (itemKey && getCanonicalProductKey(r.name) === itemKey),
+  );
   const next = [...recent];
+  const validQty =
+    typeof item.quantity === 'number' && Number.isFinite(item.quantity) && item.quantity > 0
+      ? item.quantity
+      : undefined;
+
   if (idx >= 0) {
+    const prev = next[idx];
+    const purchaseTimestamps = item.recordPurchase
+      ? appendPurchaseTimestamp(prev.purchaseTimestamps, now)
+      : prev.purchaseTimestamps;
+    const avgIntervalDays = item.recordPurchase
+      ? computeAvgIntervalDays(purchaseTimestamps) ?? prev.avgIntervalDays
+      : prev.avgIntervalDays;
+
     next[idx] = {
-      ...next[idx],
+      ...prev,
+      name: item.name,
       categoryId: item.categoryId,
       icon: item.icon,
       defaultUnit: item.unit,
-      useCount: next[idx].useCount + 1,
+      useCount: item.recordPurchase ? prev.useCount : prev.useCount + 1,
       lastUsedAt: now,
+      typicalQuantity: validQty ?? prev.typicalQuantity,
+      purchaseTimestamps,
+      avgIntervalDays,
+      snoozedUntil: item.recordPurchase ? undefined : prev.snoozedUntil,
     };
   } else {
+    const purchaseTimestamps = item.recordPurchase
+      ? appendPurchaseTimestamp(undefined, now)
+      : undefined;
     next.unshift({
       name: item.name,
       categoryId: item.categoryId,
@@ -232,9 +316,34 @@ function upsertRecent(recent: RecentItem[], item: { name: string; categoryId: st
       defaultUnit: item.unit,
       useCount: 1,
       lastUsedAt: now,
+      typicalQuantity: validQty,
+      purchaseTimestamps,
     });
   }
-  return next.sort((a, b) => b.lastUsedAt - a.lastUsedAt).slice(0, 50);
+  return next.sort((a, b) => b.lastUsedAt - a.lastUsedAt).slice(0, 80);
+}
+
+function addPriceRecordToMap(
+  history: Record<string, ProductPriceMemory>,
+  itemName: string,
+  record: PriceRecord,
+): Record<string, ProductPriceMemory> {
+  const key = getCanonicalProductKey(itemName);
+  if (!key || !Number.isFinite(record.priceEur) || record.priceEur <= 0) {
+    return history;
+  }
+  const existing = history[key];
+  const nextRecords = [...(existing?.records ?? []), record]
+    .sort((a, b) => b.recordedAt - a.recordedAt)
+    .slice(0, 15);
+  return {
+    ...history,
+    [key]: {
+      canonicalKey: key,
+      displayName: existing?.displayName || itemName.trim(),
+      records: nextRecords,
+    },
+  };
 }
 
 const initialStarter = createStarterList();
@@ -252,6 +361,13 @@ export const useShoppingStore = create<ShoppingState>()(
       customIcons: {},
       customCategories: {},
       customPantryStaples: [],
+      routeLearning: {
+        samplesByList: {},
+        dismissedSignatureByList: {},
+      },
+      productMemories: {},
+      priceHistory: {},
+      receipts: [],
       geminiConfig: {
         apiKey: '',
         model: 'gemini-2.5-flash',
@@ -390,6 +506,12 @@ export const useShoppingStore = create<ShoppingState>()(
             : 1;
         const resolvedIcon =
           input.icon || resolveItemIcon(cleanName, cat?.icon ?? '📦', state.customIcons);
+        const canonicalKey = getCanonicalProductKey(cleanName);
+        const memory = canonicalKey ? state.productMemories[canonicalKey] : undefined;
+        const memoryNote = memory
+          ? [memory.preferredBrand, memory.preferredNote].filter(Boolean).join(' · ')
+          : '';
+        const effectiveNote = input.note?.trim() || memoryNote || undefined;
 
         setState((s) => ({
           lists: updateActiveList(s.lists, targetId, (curList) => {
@@ -408,7 +530,7 @@ export const useShoppingStore = create<ShoppingState>()(
                       ...it,
                       quantity: mergeMatch.merged.quantity,
                       unit: mergeMatch.merged.unit,
-                      note: input.note ? input.note : it.note,
+                      note: effectiveNote ? effectiveNote : it.note,
                       updatedAt: now,
                     }
                   : it,
@@ -423,7 +545,7 @@ export const useShoppingStore = create<ShoppingState>()(
                 name: cleanName,
                 quantity,
                 unit,
-                note: input.note?.trim() || undefined,
+                note: effectiveNote,
                 categoryId: finalCatId,
                 icon: resolvedIcon,
                 customIcon: Boolean(input.icon),
@@ -439,7 +561,13 @@ export const useShoppingStore = create<ShoppingState>()(
               items: nextItems,
               recentItems: upsertRecent(
                 curList.recentItems,
-                { name: cleanName, categoryId: finalCatId, icon: resolvedIcon, unit },
+                {
+                  name: cleanName,
+                  categoryId: finalCatId,
+                  icon: resolvedIcon,
+                  unit,
+                  quantity,
+                },
                 now,
               ),
               updatedAt: now,
@@ -552,6 +680,20 @@ export const useShoppingStore = create<ShoppingState>()(
                   }
                 : it,
             ),
+            recentItems: nextChecked
+              ? upsertRecent(
+                  list.recentItems,
+                  {
+                    name: target.name,
+                    categoryId: target.categoryId,
+                    icon: target.icon,
+                    unit: target.unit,
+                    quantity: target.quantity,
+                    recordPurchase: true,
+                  },
+                  now,
+                )
+              : list.recentItems,
             updatedAt: now,
           })),
         });
@@ -586,15 +728,61 @@ export const useShoppingStore = create<ShoppingState>()(
 
       clearCheckedItems: () => {
         const state = getState();
+        const now = Date.now();
+        const activeList = state.lists.find((l) => l.id === state.activeListId);
+        let nextRouteLearning = state.routeLearning;
+
+        if (activeList) {
+          const sample = extractTripRouteSample(activeList.items, now);
+          if (sample) {
+            const prevSamples = state.routeLearning.samplesByList[activeList.id] ?? [];
+            const lastSample = prevSamples[prevSamples.length - 1];
+            const isDuplicateRecent =
+              lastSample &&
+              now - lastSample.completedAt < 5 * 60 * 1000 &&
+              lastSample.categorySequence.join(',') === sample.categorySequence.join(',');
+            if (!isDuplicateRecent) {
+              nextRouteLearning = {
+                ...state.routeLearning,
+                samplesByList: {
+                  ...state.routeLearning.samplesByList,
+                  [activeList.id]: [...prevSamples, sample].slice(-8),
+                },
+              };
+            }
+          }
+        }
+
         setState({
           undoEntry: null,
-          lists: updateActiveList(state.lists, state.activeListId, (list, now) => ({
-            ...list,
-            items: list.items.map((it) =>
-              it.checked && !it.deletedAt ? { ...it, deletedAt: now, updatedAt: now } : it,
-            ),
-            updatedAt: now,
-          })),
+          routeLearning: nextRouteLearning,
+          lists: updateActiveList(state.lists, state.activeListId, (list) => {
+            let nextRecent = list.recentItems;
+            for (const it of list.items) {
+              if (it.checked && !it.deletedAt) {
+                nextRecent = upsertRecent(
+                  nextRecent,
+                  {
+                    name: it.name,
+                    categoryId: it.categoryId,
+                    icon: it.icon,
+                    unit: it.unit,
+                    quantity: it.quantity,
+                    recordPurchase: true,
+                  },
+                  it.checkedAt ?? now,
+                );
+              }
+            }
+            return {
+              ...list,
+              items: list.items.map((it) =>
+                it.checked && !it.deletedAt ? { ...it, deletedAt: now, updatedAt: now } : it,
+              ),
+              recentItems: nextRecent,
+              updatedAt: now,
+            };
+          }),
         });
       },
 
@@ -894,6 +1082,224 @@ export const useShoppingStore = create<ShoppingState>()(
         }));
       },
 
+      applyLearnedRoute: (listId, suggestion) => {
+        const state = getState();
+        const targetList = state.lists.find((l) => l.id === listId && !l.deletedAt);
+        if (!targetList) return;
+        const now = Date.now();
+        const orderMap = new Map(suggestion.suggestedCategoryIds.map((id, idx) => [id, idx]));
+
+        // Laufenden Live-Trip als Probe festhalten, falls noch nicht gesichert
+        const liveSample = extractTripRouteSample(targetList.items, now);
+        let nextSamplesByList = state.routeLearning.samplesByList;
+        if (liveSample) {
+          const prevSamples = state.routeLearning.samplesByList[listId] ?? [];
+          const lastSample = prevSamples[prevSamples.length - 1];
+          const isDup =
+            lastSample &&
+            lastSample.categorySequence.join(',') === liveSample.categorySequence.join(',') &&
+            now - lastSample.completedAt < 5 * 60 * 1000;
+          if (!isDup) {
+            nextSamplesByList = {
+              ...state.routeLearning.samplesByList,
+              [listId]: [...prevSamples, liveSample].slice(-8),
+            };
+          }
+        }
+
+        setState({
+          routeLearning: {
+            samplesByList: nextSamplesByList,
+            dismissedSignatureByList: {
+              ...state.routeLearning.dismissedSignatureByList,
+              [listId]: suggestion.signature,
+            },
+          },
+          lists: updateActiveList(state.lists, listId, (list) => {
+            const nextCategories = list.categories.map((c) =>
+              orderMap.has(c.id)
+                ? { ...c, order: orderMap.get(c.id)!, updatedAt: now }
+                : c,
+            );
+
+            // Artikel innerhalb der beobachteten Kategorien ebenfalls nach Laufweg ordnen
+            const itemOrderMap = new Map<string, number>();
+            for (const [catId, keys] of Object.entries(suggestion.itemOrderByCategory)) {
+              const catItems = list.items
+                .filter((it) => !it.deletedAt && it.categoryId === catId)
+                .sort((a, b) => a.order - b.order);
+              const keyRank = new Map(keys.map((k, idx) => [k, idx]));
+              const sortedCatItems = [...catItems].sort((a, b) => {
+                const ra = keyRank.get(getCanonicalProductKey(a.name));
+                const rb = keyRank.get(getCanonicalProductKey(b.name));
+                if (ra !== undefined && rb !== undefined) return ra - rb;
+                if (ra !== undefined) return -1;
+                if (rb !== undefined) return 1;
+                return a.order - b.order;
+              });
+              sortedCatItems.forEach((it, idx) => itemOrderMap.set(it.id, idx));
+            }
+
+            const nextItems = list.items.map((it) => {
+              const newOrd = itemOrderMap.get(it.id);
+              return newOrd !== undefined && newOrd !== it.order
+                ? { ...it, order: newOrd, updatedAt: now }
+                : it;
+            });
+
+            return {
+              ...list,
+              categories: nextCategories,
+              items: nextItems,
+              updatedAt: now,
+            };
+          }),
+        });
+      },
+
+      dismissRouteSuggestion: (listId, signature) => {
+        setState((s) => ({
+          routeLearning: {
+            ...s.routeLearning,
+            dismissedSignatureByList: {
+              ...s.routeLearning.dismissedSignatureByList,
+              [listId]: signature,
+            },
+          },
+        }));
+      },
+
+      snoozeRestockSuggestion: (itemName) => {
+        const targetKey = getCanonicalProductKey(itemName);
+        const lower = itemName.trim().toLowerCase();
+        if (!targetKey && !lower) return;
+
+        setState((s) => ({
+          lists: updateActiveList(s.lists, s.activeListId, (list, now) => ({
+            ...list,
+            recentItems: list.recentItems.map((r) => {
+              const rKey = getCanonicalProductKey(r.name);
+              if (r.name.toLowerCase() !== lower && (!targetKey || rKey !== targetKey)) {
+                return r;
+              }
+              const nextStretch = Math.min(2.5, Math.round((r.intervalStretchFactor ?? 1) * 1.25 * 100) / 100);
+              const snoozeDays = Math.max(3, Math.round((r.avgIntervalDays ?? 7) * 0.5));
+              return {
+                ...r,
+                intervalStretchFactor: nextStretch,
+                snoozedUntil: now + snoozeDays * DAY_MS,
+              };
+            }),
+            updatedAt: now,
+          })),
+        }));
+      },
+
+      setProductMemory: (itemName, patch) => {
+        const clean = itemName.trim();
+        const key = getCanonicalProductKey(clean);
+        if (!key) return;
+        const now = Date.now();
+        setState((s) => {
+          const prev = s.productMemories[key];
+          return {
+            productMemories: {
+              ...s.productMemories,
+              [key]: {
+                ...prev,
+                ...patch,
+                canonicalKey: key,
+                displayName: prev?.displayName || clean,
+                updatedAt: now,
+              },
+            },
+          };
+        });
+      },
+
+      removeProductPhoto: (itemName) => {
+        const key = getCanonicalProductKey(itemName);
+        if (!key) return;
+        setState((s) => {
+          const prev = s.productMemories[key];
+          if (!prev) return s;
+          return {
+            productMemories: {
+              ...s.productMemories,
+              [key]: {
+                ...prev,
+                photoDataUrl: undefined,
+                updatedAt: Date.now(),
+              },
+            },
+          };
+        });
+      },
+
+      saveReceiptAndPrices: ({ storeName, listId, purchasedAt, items, totalEur }) => {
+        const cleanStore = storeName.trim() || 'Supermarkt';
+        const ts = purchasedAt ?? Date.now();
+        const sharedTotalEur =
+          Math.round(
+            items.filter((i) => !i.isPrivate).reduce((s, i) => s + i.totalPriceEur, 0) * 100,
+          ) / 100;
+        const privateTotalEur =
+          Math.round(
+            items.filter((i) => i.isPrivate).reduce((s, i) => s + i.totalPriceEur, 0) * 100,
+          ) / 100;
+        const receipt: SavedReceipt = {
+          id: createId('rcpt'),
+          storeName: cleanStore,
+          listId,
+          purchasedAt: ts,
+          totalEur: Math.round(totalEur * 100) / 100,
+          sharedTotalEur,
+          privateTotalEur,
+          itemCount: items.length,
+        };
+
+        setState((s) => {
+          let nextPriceHistory = s.priceHistory;
+          for (const line of items) {
+            if (!line.includeInHistory || line.totalPriceEur <= 0) continue;
+            nextPriceHistory = addPriceRecordToMap(nextPriceHistory, line.normalizedName, {
+              priceEur: line.totalPriceEur,
+              quantity: line.quantity,
+              unit: line.unit,
+              storeName: cleanStore,
+              listId,
+              recordedAt: ts,
+            });
+          }
+
+          return {
+            priceHistory: nextPriceHistory,
+            receipts: [receipt, ...s.receipts].slice(0, 60),
+          };
+        });
+      },
+
+      recordSingleItemPrice: (itemName, priceEur, quantity, unit, storeName, listId) => {
+        if (!Number.isFinite(priceEur) || priceEur <= 0) return;
+        const cleanStore = storeName.trim() || 'Supermarkt';
+        setState((s) => ({
+          priceHistory: addPriceRecordToMap(s.priceHistory, itemName, {
+            priceEur: Math.round(priceEur * 100) / 100,
+            quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : 1,
+            unit: normalizeUnitCanonical(unit),
+            storeName: cleanStore,
+            listId,
+            recordedAt: Date.now(),
+          }),
+        }));
+      },
+
+      deleteReceipt: (receiptId) => {
+        setState((s) => ({
+          receipts: s.receipts.filter((r) => r.id !== receiptId),
+        }));
+      },
+
       applyRemoteLists: (remoteLists, version) => {
         setState((s) => {
           const merged = mergeRoomLists(s.lists, remoteLists);
@@ -953,6 +1359,12 @@ export const useShoppingStore = create<ShoppingState>()(
             exportedAt: new Date().toISOString(),
             lists: s.lists,
             customIcons: s.customIcons,
+            customCategories: s.customCategories,
+            customPantryStaples: s.customPantryStaples,
+            routeLearning: s.routeLearning,
+            productMemories: s.productMemories,
+            priceHistory: s.priceHistory,
+            receipts: s.receipts,
           },
           null,
           2,
@@ -971,6 +1383,18 @@ export const useShoppingStore = create<ShoppingState>()(
             lists: merged,
             activeListId: firstValid?.id ?? s.activeListId,
             customIcons: { ...s.customIcons, ...(parsed.customIcons ?? {}) },
+            customCategories: { ...s.customCategories, ...(parsed.customCategories ?? {}) },
+            customPantryStaples: Array.isArray(parsed.customPantryStaples)
+              ? Array.from(new Set([...s.customPantryStaples, ...parsed.customPantryStaples]))
+              : s.customPantryStaples,
+            routeLearning: parsed.routeLearning?.samplesByList
+              ? parsed.routeLearning
+              : s.routeLearning,
+            productMemories: { ...s.productMemories, ...(parsed.productMemories ?? {}) },
+            priceHistory: { ...s.priceHistory, ...(parsed.priceHistory ?? {}) },
+            receipts: Array.isArray(parsed.receipts)
+              ? [...parsed.receipts, ...s.receipts].slice(0, 60)
+              : s.receipts,
           }));
           return true;
         } catch {
@@ -986,6 +1410,10 @@ export const useShoppingStore = create<ShoppingState>()(
           customIcons: {},
           customCategories: {},
           customPantryStaples: [],
+          routeLearning: { samplesByList: {}, dismissedSignatureByList: {} },
+          productMemories: {},
+          priceHistory: {},
+          receipts: [],
           undoEntry: null,
         });
       },
@@ -1004,6 +1432,10 @@ export const useShoppingStore = create<ShoppingState>()(
         customIcons: state.customIcons,
         customCategories: state.customCategories,
         customPantryStaples: state.customPantryStaples,
+        routeLearning: state.routeLearning,
+        productMemories: state.productMemories,
+        priceHistory: state.priceHistory,
+        receipts: state.receipts,
         geminiConfig: state.geminiConfig,
         syncConfig: state.syncConfig,
       }),

@@ -1,4 +1,5 @@
 import type { Category, RecentItem, ShoppingItem, ShoppingList } from '../types/shopping';
+import { appendPurchaseTimestamp, computeAvgIntervalDays } from '../utils/restockPredictor';
 
 function mergeByUpdatedAt<T extends { id: string; updatedAt: number }>(
   localArr: T[],
@@ -25,16 +26,33 @@ function mergeRecentItems(localRecent: RecentItem[], remoteRecent: RecentItem[])
     if (!existing) {
       map.set(key, r);
     } else {
+      const newer = r.lastUsedAt > existing.lastUsedAt ? r : existing;
+      let mergedTimestamps: number[] = [];
+      for (const ts of [...(existing.purchaseTimestamps ?? []), ...(r.purchaseTimestamps ?? [])]) {
+        mergedTimestamps = appendPurchaseTimestamp(mergedTimestamps, ts);
+      }
+      const avgIntervalDays = computeAvgIntervalDays(mergedTimestamps);
+      const snoozedUntil = Math.max(existing.snoozedUntil ?? 0, r.snoozedUntil ?? 0) || undefined;
+      const maxStretch = Math.max(
+        existing.intervalStretchFactor ?? 1,
+        r.intervalStretchFactor ?? 1,
+      );
+
       map.set(key, {
         ...existing,
-        ...(r.lastUsedAt > existing.lastUsedAt ? r : existing),
+        ...newer,
         useCount: Math.max(existing.useCount, r.useCount),
+        typicalQuantity: newer.typicalQuantity ?? existing.typicalQuantity ?? r.typicalQuantity,
+        purchaseTimestamps: mergedTimestamps.length > 0 ? mergedTimestamps : undefined,
+        avgIntervalDays: avgIntervalDays ?? newer.avgIntervalDays,
+        snoozedUntil,
+        intervalStretchFactor: maxStretch > 1 ? maxStretch : undefined,
       });
     }
   }
   return Array.from(map.values())
     .sort((a, b) => b.lastUsedAt - a.lastUsedAt)
-    .slice(0, 60);
+    .slice(0, 80);
 }
 
 /**

@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
+import { BarcodeScannerModal } from './components/BarcodeScannerModal';
 import { EditModeView } from './components/EditModeView';
 import { GeminiImportModal } from './components/GeminiImportModal';
 import { HeaderBar } from './components/HeaderBar';
 import { ItemEditorSheet } from './components/ItemEditorSheet';
 import { ListsDrawer } from './components/ListsDrawer';
+import { ProductMemoryModal } from './components/ProductMemoryModal';
+import { ReceiptScannerModal } from './components/ReceiptScannerModal';
 import { SettingsModal } from './components/SettingsModal';
 import { ShopModeView } from './components/ShopModeView';
 import { UndoToast } from './components/UndoToast';
@@ -14,7 +17,10 @@ import { useImportFromUrl } from './hooks/useImportFromUrl';
 import { useWakeLock } from './hooks/useWakeLock';
 import { parseWithGemini } from './services/gemini/geminiParser';
 import { useShoppingStore } from './store/useShoppingStore';
-import type { ShoppingItem } from './types/shopping';
+import type { ProductMemory, ShoppingItem } from './types/shopping';
+import { getCanonicalProductKey } from './utils/quantityMerge';
+import { getRestockSuggestions } from './utils/restockPredictor';
+import { computeRouteSuggestion, extractTripRouteSample } from './utils/routeLearning';
 import { parseGermanVoiceInput } from './utils/voiceParser';
 
 export function App() {
@@ -28,6 +34,10 @@ export function App() {
   const customIcons = useShoppingStore((s) => s.customIcons);
   const customCategories = useShoppingStore((s) => s.customCategories);
   const customPantryStaples = useShoppingStore((s) => s.customPantryStaples);
+  const routeLearning = useShoppingStore((s) => s.routeLearning);
+  const productMemories = useShoppingStore((s) => s.productMemories);
+  const priceHistory = useShoppingStore((s) => s.priceHistory);
+  const receipts = useShoppingStore((s) => s.receipts);
   const geminiConfig = useShoppingStore((s) => s.geminiConfig);
   const syncConfig = useShoppingStore((s) => s.syncConfig);
   const undoEntry = useShoppingStore((s) => s.undoEntry);
@@ -62,13 +72,27 @@ export function App() {
   const setCustomIconOverride = useShoppingStore((s) => s.setCustomIconOverride);
   const addCustomPantryStaple = useShoppingStore((s) => s.addCustomPantryStaple);
   const removeCustomPantryStaple = useShoppingStore((s) => s.removeCustomPantryStaple);
+  const applyLearnedRoute = useShoppingStore((s) => s.applyLearnedRoute);
+  const dismissRouteSuggestion = useShoppingStore((s) => s.dismissRouteSuggestion);
+  const snoozeRestockSuggestion = useShoppingStore((s) => s.snoozeRestockSuggestion);
+  const setProductMemory = useShoppingStore((s) => s.setProductMemory);
+  const removeProductPhoto = useShoppingStore((s) => s.removeProductPhoto);
+  const saveReceiptAndPrices = useShoppingStore((s) => s.saveReceiptAndPrices);
+  const recordSingleItemPrice = useShoppingStore((s) => s.recordSingleItemPrice);
+  const deleteReceipt = useShoppingStore((s) => s.deleteReceipt);
   const exportBackupJson = useShoppingStore((s) => s.exportBackupJson);
   const importBackupJson = useShoppingStore((s) => s.importBackupJson);
 
   const [listsOpen, setListsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<'general' | 'gemini' | 'sync' | null>(null);
   const [geminiModalOpen, setGeminiModalOpen] = useState(false);
+  const [barcodeModalOpen, setBarcodeModalOpen] = useState(false);
+  const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
+  const [inspectingMemory, setInspectingMemory] = useState<{
+    item: ShoppingItem;
+    memory: ProductMemory;
+  } | null>(null);
 
   const activeList = useMemo(
     () =>
@@ -114,6 +138,35 @@ export function App() {
     () => activeList.items.filter((i) => !i.deletedAt && !i.checked).length,
     [activeList.items],
   );
+
+  const routeSuggestion = useMemo(() => {
+    const stored = routeLearning.samplesByList[activeList.id] ?? [];
+    const liveSample = extractTripRouteSample(activeList.items);
+    const combined = [...stored];
+    if (liveSample) {
+      const lastStored = stored[stored.length - 1];
+      if (
+        !lastStored ||
+        lastStored.categorySequence.join(',') !== liveSample.categorySequence.join(',')
+      ) {
+        combined.push(liveSample);
+      }
+    }
+    return computeRouteSuggestion(
+      activeList.categories,
+      combined,
+      routeLearning.dismissedSignatureByList[activeList.id],
+    );
+  }, [activeList.id, activeList.categories, activeList.items, routeLearning]);
+
+  const restockSuggestions = useMemo(
+    () => getRestockSuggestions(activeList.recentItems, activeList.items),
+    [activeList.recentItems, activeList.items],
+  );
+
+  const editingItemKey = editingItem ? getCanonicalProductKey(editingItem.name) : '';
+  const editingProductMemory = editingItemKey ? productMemories[editingItemKey] : undefined;
+  const editingPriceMemory = editingItemKey ? priceHistory[editingItemKey] : undefined;
 
   const handleParsedVoiceText = async (text: string, useGeminiIfAvailable: boolean) => {
     if (useGeminiIfAvailable && geminiConfig.apiKey.trim()) {
@@ -178,11 +231,19 @@ export function App() {
             items={activeList.items}
             layout={shopLayout}
             wakeLockActive={wakeLockActive}
+            listName={activeList.name}
+            routeSuggestion={routeSuggestion}
+            productMemories={productMemories}
+            priceHistory={priceHistory}
             onChangeLayout={setShopLayout}
             onCheckItem={toggleCheckItem}
             onClearChecked={clearCheckedItems}
             onUncheckAll={uncheckAllItems}
             onSwitchToEdit={() => setMode('edit')}
+            onApplyRouteSuggestion={(sug) => applyLearnedRoute(activeList.id, sug)}
+            onDismissRouteSuggestion={(sig) => dismissRouteSuggestion(activeList.id, sig)}
+            onOpenReceiptScanner={() => setReceiptModalOpen(true)}
+            onInspectMemory={(item, memory) => setInspectingMemory({ item, memory })}
           />
         ) : (
           <EditModeView
@@ -192,6 +253,11 @@ export function App() {
             customIcons={customIcons}
             customCategories={customCategories}
             geminiConfig={geminiConfig}
+            listName={activeList.name}
+            restockSuggestions={restockSuggestions}
+            routeSuggestion={routeSuggestion}
+            productMemories={productMemories}
+            priceHistory={priceHistory}
             onAddItem={addItem}
             onAddParsedText={handleParsedVoiceText}
             onUpdateItem={updateItem}
@@ -204,6 +270,20 @@ export function App() {
             onRenameCategory={renameCategory}
             onDeleteCategory={deleteCategory}
             onOpenGeminiModal={() => setGeminiModalOpen(true)}
+            onAcceptRestock={(sug) =>
+              addItem({
+                name: sug.name,
+                quantity: sug.quantity,
+                unit: sug.unit,
+                categoryId: sug.categoryId,
+                icon: sug.icon,
+              })
+            }
+            onSnoozeRestock={snoozeRestockSuggestion}
+            onApplyRouteSuggestion={(sug) => applyLearnedRoute(activeList.id, sug)}
+            onDismissRouteSuggestion={(sig) => dismissRouteSuggestion(activeList.id, sig)}
+            onOpenBarcodeScanner={() => setBarcodeModalOpen(true)}
+            onOpenReceiptScanner={() => setReceiptModalOpen(true)}
           />
         )}
       </main>
@@ -214,7 +294,15 @@ export function App() {
         <ItemEditorSheet
           item={editingItem}
           categories={activeList.categories}
+          listName={activeList.name}
+          productMemory={editingProductMemory}
+          priceMemory={editingPriceMemory}
           onAddCategory={addCustomCategory}
+          onSaveProductMemory={setProductMemory}
+          onRemoveProductPhoto={removeProductPhoto}
+          onRecordPrice={(itemName, priceEur, quantity, unit, storeName) =>
+            recordSingleItemPrice(itemName, priceEur, quantity, unit, storeName, activeList.id)
+          }
           onSave={(patch, rememberIcon) => {
             if (rememberIcon && patch.icon) {
               setCustomIconOverride(patch.name ?? editingItem.name, patch.icon);
@@ -227,6 +315,53 @@ export function App() {
             setEditingItem(null);
           }}
           onClose={() => setEditingItem(null)}
+        />
+      )}
+
+      {inspectingMemory && (
+        <ProductMemoryModal
+          item={inspectingMemory.item}
+          memory={inspectingMemory.memory}
+          onEditItem={(it) => {
+            setMode('edit');
+            setEditingItem(it);
+          }}
+          onClose={() => setInspectingMemory(null)}
+        />
+      )}
+
+      {barcodeModalOpen && (
+        <BarcodeScannerModal
+          categories={activeList.categories}
+          lists={lists}
+          activeListId={activeList.id}
+          productMemories={productMemories}
+          customIcons={customIcons}
+          customCategories={customCategories}
+          onAddScannedItem={(itemInput, memoryToSave) => {
+            if (memoryToSave) {
+              setProductMemory(itemInput.name, memoryToSave);
+            }
+            addItem(itemInput);
+          }}
+          onClose={() => setBarcodeModalOpen(false)}
+        />
+      )}
+
+      {receiptModalOpen && (
+        <ReceiptScannerModal
+          activeListId={activeList.id}
+          activeListName={activeList.name}
+          geminiConfig={geminiConfig}
+          priceHistory={priceHistory}
+          receipts={receipts}
+          onSaveReceipt={saveReceiptAndPrices}
+          onDeleteReceipt={deleteReceipt}
+          onOpenGeminiSettings={() => {
+            setReceiptModalOpen(false);
+            setSettingsTab('gemini');
+          }}
+          onClose={() => setReceiptModalOpen(false)}
         />
       )}
 

@@ -64,10 +64,10 @@ jobs:
           VC="${VC:-4}"
           MIN_NATIVE="${{ inputs.min_native_version_code }}"
           if [ -z "$MIN_NATIVE" ]; then
-            # Hinweis: Bei künftigen reinen Web-/UI-Releases (ohne nativen Android-Code)
-            # kann minNativeVersionCode auf dem alten APK-versionCode (z. B. 4) bleiben,
-            # damit die Android-App automatisch das lautlose OTA-Web-Bundle einspielt.
-            MIN_NATIVE="$VC"
+            # Reines Web-/UI-Release ohne nativen Android-Code:
+            # minNativeVersionCode bleibt auf 4 (v2.0.0), damit bestehende Android-Apps
+            # das Update automatisch als lautloses OTA-Web-Bundle einspielen.
+            MIN_NATIVE="4"
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "version=${CLEAN_VER}" >> "$GITHUB_OUTPUT"
@@ -137,7 +137,7 @@ jobs:
               webBundleUrl: '${BASE_DL}/${WEB_FILE}',
               webBundleSha256: '${WEB_SHA}',
               publishedAt: '${PUBLISHED_AT}',
-              releaseNotes: 'Korbly ${TAG} — Auto-Update-System, neues App-Symbol, Supermarkt-Rundung, Vorrats-Filter & kontrastreiche Mengen-Badges'
+              releaseNotes: 'Korbly ${TAG} — Selbstlernender Laufweg (Auto-Route), Nachkauf-Vorhersage, Merk-Foto & EAN-Barcode-Scan, Kassenbon-Preisgedächtnis & WG-Split'
             };
             fs.writeFileSync('update-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
           "
@@ -164,18 +164,15 @@ jobs:
             > **Hinweis beim ersten Wechsel auf v2.0.0:** Falls du noch eine ältere Version (`v1.x`) installiert hast, deinstalliere sie einmalig vor der Installation von `v2.0.0` (Daten vorher über Sync-Raum oder JSON-Backup sichern). Ab `v2.0.0` ist Korbly fest signiert und aktualisiert sich bei neuen GitHub-Releases automatisch!
 
             ### Neu in ${{ steps.version.outputs.tag }}
-            - **Automatisches Update-System (GitHub Releases & PWA):**
-              - Erkennt neue GitHub-Releases automatisch, lädt Web-Updates lautlos im Hintergrund (mit SHA-256-Prüfung & Crash-Rollback) oder lädt signierte APK-Updates direkt zur 1-Tap-Installation herunter.
-              - Neue Update-Statusanzeige & manuelle Update-Prüfung in den Einstellungen.
-            - **Neues hochwertiges App-Symbol & gebrandeter Splash-Screen:**
-              - Plastischer Einkaufskorb mit frischen Akzenten & Häkchen-Siegel auf sattem Smaragd-Verlauf (inkl. Android Adaptive Icons, Favicon & neuem Splash-Screen).
-            - **Konsequenter Vorrats-Filter & Supermarkt-Packungsrundung:**
-              - Filtert Leitungswasser-Varianten, alle gängigen Gewürze (inkl. `1 TL Paprika (edelsüß)`), Brühen, Öle & Essig konsequent aus kopierten Rezepten und Gemini-Vorschlägen heraus.
-              - Rundet kleine Rezeptmengen automatisch auf reale deutsche Supermarkt-Packungen (z. B. `80 ml Milch` → `1 L`, `100 g Hackfleisch` → `500 g`, `2 Eier` → `6×`).
-            - **Intelligentes Addieren:**
-              - Führt vorhandene offene Artikel über Einheiten & Singular/Plural hinweg zusammen (z. B. `2 L Milch` + `1 L Milch` → `3 L Milch`, `1 L` + `500 ml` → `1,5 L`, `500 g` + `500 g` → `1 kg`).
-            - **Kontrastreiche Mengen-Badges (inkl. `1×`):**
-              - Einheitlich kräftig-farbige Mengen-Badges in allen Ansichten ohne blasse hellgraue Hintergründe.
+            - **🔄 Selbstlernender Laufweg („Auto-Route“):**
+              - Lernt aus deiner realen Abhak-Reihenfolge im Supermarkt automatisch die optimale Kategorie- und Artikelreihenfolge (robust gegen Ausreißer per Median) und schlägt sie per 1-Tap vor.
+            - **🧠 Smarte Nachkauf-Vorhersage („Bald leer?“):**
+              - Lernt nebenbei deinen Kauf-Rhythmus und deine typischen Mengen (ohne Vorrats-Buchhaltung) und schlägt fällige Artikel als 1-Tap-Chips inkl. „Hab noch“-Snooze vor.
+            - **🖼️ Merk-Foto, Lieblingsmarke & EAN-Barcode-Scan:**
+              - Speichere komprimierte Produkt-Merkfotos & Lieblingsmarken (werden beim Hinzufügen automatisch vorgemerkt und lassen sich im Laden direkt auf der Kachel öffnen).
+              - Scanne leere Packungen per EAN-Barcode (lokales Offline-Gedächtnis zuerst, sonst OpenFoodFacts v2).
+            - **🧾 Kassenbon-Scanner, Preis-Gedächtnis & WG-/Paar-Split:**
+              - Bon-Fotos & eBon-PDFs per Gemini Vision oder kopierten eBon-Text komplett offline auswerten, Preise je Markt speichern, Live-Budget schätzen, günstigere Märkte erkennen und Einkäufe per 1-Tap in *Gemeinsam* vs. *Privat* aufteilen.
           files: |
             Korbly-${{ steps.version.outputs.tag }}.apk
             korbly-web-${{ steps.version.outputs.tag }}.zip

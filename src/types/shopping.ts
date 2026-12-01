@@ -35,6 +35,98 @@ export interface RecentItem {
   defaultUnit: string;
   useCount: number;
   lastUsedAt: number;
+  typicalQuantity?: number;
+  purchaseTimestamps?: number[]; // ascending ms timestamps, deduped >= 12h apart, max 12
+  avgIntervalDays?: number;
+  snoozedUntil?: number;
+  intervalStretchFactor?: number; // default 1.0, *1.25 on "Hab noch" (max 2.5)
+}
+
+// Feature #1: Selbstlernender Laufweg (Auto-Route)
+export interface ShoppingTripRouteSample {
+  id: string;
+  completedAt: number;
+  categorySequence: string[];
+  itemSequenceByCategory: Record<string, string[]>;
+}
+
+export interface RouteLearningState {
+  samplesByList: Record<string, ShoppingTripRouteSample[]>;
+  dismissedSignatureByList: Record<string, string>;
+}
+
+export interface RouteSuggestion {
+  signature: string;
+  tripCount: number;
+  suggestedCategoryIds: string[];
+  previewCategories: Array<{ id: string; name: string; icon: string }>;
+  changedCount: number;
+  itemOrderByCategory: Record<string, string[]>;
+}
+
+// Feature #2: Smarte Nachkauf-Vorhersage
+export interface RestockSuggestion {
+  name: string;
+  categoryId: string;
+  icon: string;
+  quantity: number;
+  unit: string;
+  daysSinceLast: number;
+  expectedIntervalDays: number;
+  dueRatio: number;
+  confidence: 'learned' | 'estimated';
+  reasonLabel: string;
+}
+
+// Feature #12: Produkt-Merk-Foto, Lieblingsmarke & EAN
+export interface ProductMemory {
+  canonicalKey: string;
+  displayName: string;
+  preferredBrand?: string;
+  preferredNote?: string;
+  photoDataUrl?: string; // compressed WebP/JPEG data URL, kept outside synced lists
+  ean?: string;
+  defaultQuantity?: number;
+  defaultUnit?: string;
+  updatedAt: number;
+}
+
+// Feature #17: Kassenbon- & Preis-Gedächtnis
+export interface PriceRecord {
+  priceEur: number;
+  quantity: number;
+  unit: string;
+  storeName: string;
+  listId?: string;
+  recordedAt: number;
+}
+
+export interface ProductPriceMemory {
+  canonicalKey: string;
+  displayName: string;
+  records: PriceRecord[]; // max 15 latest records
+}
+
+export interface ReceiptLineItem {
+  id: string;
+  rawName: string;
+  normalizedName: string;
+  quantity: number;
+  unit: string;
+  totalPriceEur: number;
+  isPrivate?: boolean;
+  includeInHistory: boolean;
+}
+
+export interface SavedReceipt {
+  id: string;
+  storeName: string;
+  listId?: string;
+  purchasedAt: number;
+  totalEur: number;
+  sharedTotalEur: number;
+  privateTotalEur: number;
+  itemCount: number;
 }
 
 export interface ShoppingList {
