@@ -1,5 +1,6 @@
-import { Check, Trash2, X } from 'lucide-react';
+import { Check, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
+import { CATEGORY_COLORS } from '../data/defaultCategories';
 import { ICON_PICKER_GROUPS } from '../data/itemIcons';
 import type { Category, ShoppingItem } from '../types/shopping';
 import { COMMON_UNITS } from '../utils/voiceParser';
@@ -8,6 +9,7 @@ interface ItemEditorSheetProps {
   item: ShoppingItem;
   categories: Category[];
   onSave: (patch: Partial<ShoppingItem>, rememberIconForName: boolean) => void;
+  onAddCategory: (name: string, icon: string, color: string) => string;
   onDelete: () => void;
   onClose: () => void;
 }
@@ -16,6 +18,7 @@ export function ItemEditorSheet({
   item,
   categories,
   onSave,
+  onAddCategory,
   onDelete,
   onClose,
 }: ItemEditorSheetProps) {
@@ -27,6 +30,10 @@ export function ItemEditorSheet({
   const [icon, setIcon] = useState(item.icon);
   const [showIconPicker, setShowIconPicker] = useState(false);
   const [rememberIcon, setRememberIcon] = useState(true);
+  const [showNewCat, setShowNewCat] = useState(false);
+  const [newCatName, setNewCatName] = useState('');
+  const [newCatIcon, setNewCatIcon] = useState('🏷️');
+  const [newCatColor, setNewCatColor] = useState(CATEGORY_COLORS[0]);
 
   const sortedCategories = [...categories]
     .filter((c) => !c.deletedAt)
@@ -197,9 +204,72 @@ export function ItemEditorSheet({
 
           {/* Kategorie */}
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-500">
-              Kategorie (Abteilung)
-            </label>
+            <div className="mb-1 flex items-center justify-between">
+              <label className="block text-xs font-semibold text-slate-500">
+                Kategorie (Abteilung — wird für „{name || item.name}“ gemerkt)
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowNewCat((v) => !v)}
+                className="inline-flex items-center gap-0.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Neue Kategorie
+              </button>
+            </div>
+
+            {showNewCat && (
+              <div className="mb-2 rounded-2xl border border-indigo-200 bg-indigo-50/50 p-2.5 dark:border-indigo-900 dark:bg-indigo-950/30">
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={newCatIcon}
+                    onChange={(e) => setNewCatIcon(e.target.value)}
+                    maxLength={4}
+                    aria-label="Symbol für neue Kategorie"
+                    className="w-11 rounded-xl border border-slate-200 bg-white px-2 py-1 text-center text-base dark:border-slate-700 dark:bg-slate-900"
+                  />
+                  <input
+                    type="text"
+                    value={newCatName}
+                    onChange={(e) => setNewCatName(e.target.value)}
+                    placeholder="z. B. Bio-Ecke oder Asia"
+                    className="flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs dark:border-slate-700 dark:bg-slate-900"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!newCatName.trim()) return;
+                      const createdId = onAddCategory(
+                        newCatName.trim(),
+                        newCatIcon || '🏷️',
+                        newCatColor,
+                      );
+                      setCategoryId(createdId);
+                      setNewCatName('');
+                      setShowNewCat(false);
+                    }}
+                    className="rounded-xl bg-indigo-600 px-3 py-1 text-xs font-bold text-white"
+                  >
+                    Anlegen
+                  </button>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {CATEGORY_COLORS.map((col) => (
+                    <button
+                      key={col}
+                      type="button"
+                      onClick={() => setNewCatColor(col)}
+                      className={`h-4 w-4 rounded-full ${
+                        newCatColor === col ? 'ring-2 ring-slate-900 ring-offset-1 dark:ring-white' : ''
+                      }`}
+                      style={{ backgroundColor: col }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
               {sortedCategories.map((cat) => (
                 <button

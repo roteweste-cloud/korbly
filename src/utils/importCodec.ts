@@ -1,8 +1,9 @@
 import { DEFAULT_CATEGORY_TEMPLATES } from '../data/defaultCategories';
 import { resolveItemIcon } from '../data/itemIcons';
+import { isPantryStaple } from '../data/pantryStaples';
 import { guessCategoryForItem } from '../data/productCatalog';
 import type { ParsedItem } from '../types/shopping';
-import { parseGermanVoiceInput } from './voiceParser';
+import { parseGermanVoiceInput, type ParseOptions } from './voiceParser';
 
 const CATEGORY_IDS = new Set(DEFAULT_CATEGORY_TEMPLATES.map((c) => c.id));
 const CATEGORY_ICON_MAP = new Map(DEFAULT_CATEGORY_TEMPLATES.map((c) => [c.id, c.icon]));
@@ -45,10 +46,27 @@ export function encodeImportPayload(items: ParsedItem[]): string {
   return toBase64Url(JSON.stringify(compact));
 }
 
+function resolveParseOptions(
+  arg?: Record<string, string> | ParseOptions,
+): ParseOptions {
+  if (!arg) return {};
+  if (
+    'customIcons' in arg ||
+    'customCategories' in arg ||
+    'customPantryStaples' in arg ||
+    'rawLineContext' in arg
+  ) {
+    return arg as ParseOptions;
+  }
+  return { customIcons: arg as Record<string, string> };
+}
+
 export function parseSharedText(
   rawText: string,
-  customOverrides?: Record<string, string>,
+  overridesOrOptions?: Record<string, string> | ParseOptions,
 ): ParsedItem[] {
+  const options = resolveParseOptions(overridesOrOptions);
+
   const lines = rawText
     .split(/\r?\n/)
     .map((line) =>
@@ -63,22 +81,21 @@ export function parseSharedText(
     )
     .filter((line) => {
       if (!line) return false;
-      // Überschriften wie "Zutaten:" oder "## Einkaufsliste" überspringen
       if (/^#{1,6}\s/.test(line)) return false;
-      if (/^(zutaten|einkaufsliste|für \d+ personen?):?$/i.test(line)) return false;
+      if (/^(zutaten|einkaufsliste|für \d+ personen?|zubereitung|hinweis):?$/i.test(line)) {
+        return false;
+      }
       return true;
     });
 
   const result: ParsedItem[] = [];
   for (const line of lines) {
-    // Klammer-Hinweise wie "Tomaten (400 g)" oder "Äpfel (Elstar)" herausziehen
     let note: string | undefined;
     let mainPart = line;
     const parenMatch = line.match(/\(([^)]+)\)\s*$/);
     if (parenMatch) {
       const inside = parenMatch[1].trim();
       const withoutParen = line.slice(0, parenMatch.index).trim();
-      // Wenn in der Klammer eine Menge steht ("Kartoffeln (2 kg)"), als Menge voranstellen
       if (/^\d+(?:[.,]\d+)?\s*(kg|g|l|ml|pkg|dose|glas|fl|bund|stück|stk|×)?$/i.test(inside)) {
         mainPart = `${inside} ${withoutParen}`;
       } else {
@@ -87,7 +104,10 @@ export function parseSharedText(
       }
     }
 
-    const parsedLine = parseGermanVoiceInput(mainPart, customOverrides);
+    const parsedLine = parseGermanVoiceInput(mainPart, {
+      ...options,
+      rawLineContext: line,
+    });
     for (const p of parsedLine) {
       result.push(note && !p.note ? { ...p, note } : p);
     }
@@ -98,45 +118,43 @@ export function parseSharedText(
 
 export function decodeImportPayload(
   rawParam: string,
-  customOverrides?: Record<string, string>,
+  overridesOrOptions?: Record<string, string> | ParseOptions,
 ): ParsedItem[] {
+  const options = resolveParseOptions(overridesOrOptions);
   const trimmed = rawParam.trim();
   if (!trimmed) return [];
 
-  // 1. Versuche direktes JSON
   if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
     try {
       const parsedJson = JSON.parse(trimmed);
       const arr = Array.isArray(parsedJson) ? parsedJson : parsedJson.items;
       if (Array.isArray(arr)) {
-        return mapRawObjects(arr, customOverrides);
+        return mapRawObjects(arr, options);
       }
     } catch {
       // Fallback auf Text
     }
   }
 
-  // 2. Versuche Base64URL-JSON
   if (/^[A-Za-z0-9\-_]+$/.test(trimmed) && trimmed.length >= 8) {
     try {
       const jsonStr = fromBase64Url(trimmed);
       const parsedJson = JSON.parse(jsonStr);
       const arr = Array.isArray(parsedJson) ? parsedJson : parsedJson.items;
       if (Array.isArray(arr)) {
-        return mapRawObjects(arr, customOverrides);
+        return mapRawObjects(arr, options);
       }
     } catch {
       // Kein gültiges Base64-JSON → als Klartext parsen
     }
   }
 
-  // 3. Klartext / Gemini-Bullet-Liste / URL-Parameter wie "2 kg Kartoffeln, 6 Äpfel"
-  return parseSharedText(trimmed, customOverrides);
+  return parseSharedText(trimmed, options);
 }
 
 function mapRawObjects(
   arr: Array<Record<string, unknown>>,
-  customOverrides?: Record<string, string>,
+  options: ParseOptions,
 ): ParsedItem[] {
   const items: ParsedItem[] = [];
   for (const raw of arr) {
@@ -146,12 +164,16 @@ function mapRawObjects(
     const quantity = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
     const unit = String(raw.u ?? raw.unit ?? '×').trim() || '×';
     const rawCat = String(raw.c ?? raw.categoryId ?? '').trim();
-    const categoryId = CATEGORY_IDS.has(rawCat) ? rawCat : guessCategoryForItem(name);
+    const learnedCat = guessCategoryForItem(name, options.customCategories);
+    const categoryId =
+      options.customCategories?.[name.toLowerCase()] ||
+      (CATEGORY_IDS.has(rawCat) ? rawCat : learnedCat);
     const fallbackIcon = CATEGORY_ICON_MAP.get(categoryId) ?? '📦';
-    const icon = resolveItemIcon(name, fallbackIcon, customOverrides);
+    const icon = resolveItemIcon(name, fallbackIcon, options.customIcons);
     const note = raw.no || raw.note ? String(raw.no ?? raw.note).trim() : undefined;
+    const staple = isPantryStaple(name, undefined, options.customPantryStaples);
 
-    items.push({ name, quantity, unit, categoryId, icon, note });
+    items.push({ name, quantity, unit, categoryId, icon, note, isPantryStaple: staple });
   }
   return items;
 }

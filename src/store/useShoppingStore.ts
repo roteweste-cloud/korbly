@@ -61,9 +61,10 @@ const idbStorage: StateStorage = {
   },
 };
 
+const STARTER_TIMESTAMP = 1;
+
 function createStarterList(): ShoppingList {
-  const now = Date.now();
-  const categories = createDefaultCategories(now);
+  const categories = createDefaultCategories(STARTER_TIMESTAMP);
   const starterSpecs: Array<{
     name: string;
     quantity: number;
@@ -94,7 +95,7 @@ function createStarterList(): ShoppingList {
       icon: resolveItemIcon(spec.name, cat?.icon ?? '📦'),
       order: idx,
       checked: false,
-      updatedAt: now,
+      updatedAt: STARTER_TIMESTAMP,
     };
   });
 
@@ -110,10 +111,19 @@ function createStarterList(): ShoppingList {
       icon: resolveItemIcon(s.name, '📦'),
       defaultUnit: s.unit,
       useCount: 2,
-      lastUsedAt: now,
+      lastUsedAt: STARTER_TIMESTAMP,
     })),
-    updatedAt: now,
+    updatedAt: STARTER_TIMESTAMP,
   };
+}
+
+function isUntouchedStarterState(lists: ShoppingList[]): boolean {
+  const active = lists.filter((l) => !l.deletedAt);
+  return (
+    active.length === 1 &&
+    active[0].id === 'list_default' &&
+    active[0].updatedAt <= STARTER_TIMESTAMP
+  );
 }
 
 export interface AddItemInput {
@@ -134,6 +144,8 @@ export interface ShoppingState {
   theme: ThemeMode;
   wakeLockEnabled: boolean;
   customIcons: Record<string, string>;
+  customCategories: Record<string, string>;
+  customPantryStaples: string[];
   geminiConfig: GeminiConfig;
   syncConfig: SyncConfig;
   undoEntry: UndoEntry | null;
@@ -173,11 +185,15 @@ export interface ShoppingState {
   renameCategory: (categoryId: string, name: string, icon?: string, color?: string) => void;
   deleteCategory: (categoryId: string) => void;
 
-  // Eigene Symbole
+  // Eigene Symbole, gelernte Kategorien & Vorrat
   setCustomIconOverride: (itemName: string, icon: string) => void;
+  setCustomCategoryOverride: (itemName: string, categoryId: string) => void;
+  addCustomPantryStaple: (name: string) => void;
+  removeCustomPantryStaple: (name: string) => void;
 
   // Sync & Backup
   applyRemoteLists: (remoteLists: ShoppingList[], version?: number) => void;
+  replaceWithRemoteLists: (remoteLists: ShoppingList[], version?: number) => void;
   exportBackupJson: () => string;
   importBackupJson: (jsonStr: string) => boolean;
   resetDemoData: () => void;
@@ -230,6 +246,8 @@ export const useShoppingStore = create<ShoppingState>()(
       theme: 'system',
       wakeLockEnabled: true,
       customIcons: {},
+      customCategories: {},
+      customPantryStaples: [],
       geminiConfig: {
         apiKey: '',
         model: 'gemini-2.5-flash',
@@ -348,7 +366,15 @@ export const useShoppingStore = create<ShoppingState>()(
         if (!list) return;
 
         const now = Date.now();
-        const categoryId = input.categoryId || guessCategoryForItem(cleanName);
+        const normName = normalizeItemName(cleanName);
+        const learnedCatId =
+          state.customCategories[cleanName.toLowerCase()] ?? state.customCategories[normName];
+        const learnedValid =
+          learnedCatId &&
+          list.categories.some((c) => c.id === learnedCatId && !c.deletedAt);
+        const categoryId = learnedValid
+          ? learnedCatId
+          : input.categoryId || guessCategoryForItem(cleanName, state.customCategories);
         const categoryExists = list.categories.some((c) => c.id === categoryId && !c.deletedAt);
         const finalCatId = categoryExists ? categoryId : 'other';
         const cat = list.categories.find((c) => c.id === finalCatId);
@@ -439,7 +465,18 @@ export const useShoppingStore = create<ShoppingState>()(
 
       updateItem: (itemId, patch) => {
         const state = getState();
+        const activeList = state.lists.find((l) => l.id === state.activeListId);
+        const existingItem = activeList?.items.find((it) => it.id === itemId);
+        const nextCustomCategories = { ...state.customCategories };
+        if (existingItem && patch.categoryId) {
+          const itemName = (patch.name ?? existingItem.name).trim();
+          const norm = normalizeItemName(itemName);
+          if (norm) nextCustomCategories[norm] = patch.categoryId;
+          if (itemName.toLowerCase()) nextCustomCategories[itemName.toLowerCase()] = patch.categoryId;
+        }
+
         setState({
+          customCategories: nextCustomCategories,
           lists: updateActiveList(state.lists, state.activeListId, (list, now) => ({
             ...list,
             items: list.items.map((it) => {
@@ -463,6 +500,14 @@ export const useShoppingStore = create<ShoppingState>()(
                 updatedAt: now,
               };
             }),
+            recentItems:
+              existingItem && patch.categoryId
+                ? list.recentItems.map((r) =>
+                    r.name.toLowerCase() === (patch.name ?? existingItem.name).trim().toLowerCase()
+                      ? { ...r, categoryId: patch.categoryId! }
+                      : r,
+                  )
+                : list.recentItems,
             updatedAt: now,
           })),
         });
@@ -649,7 +694,20 @@ export const useShoppingStore = create<ShoppingState>()(
 
       moveItem: (itemId, targetCategoryId, overItemId) => {
         const state = getState();
+        const curList = state.lists.find((l) => l.id === state.activeListId);
+        const movingItemPre = curList?.items.find((it) => it.id === itemId && !it.deletedAt);
+        const destValidPre = curList?.categories.some(
+          (c) => c.id === targetCategoryId && !c.deletedAt,
+        );
+        const nextCustomCategories = { ...state.customCategories };
+        if (movingItemPre && destValidPre && targetCategoryId !== movingItemPre.categoryId) {
+          const norm = normalizeItemName(movingItemPre.name);
+          if (norm) nextCustomCategories[norm] = targetCategoryId;
+          nextCustomCategories[movingItemPre.name.toLowerCase()] = targetCategoryId;
+        }
+
         setState({
+          customCategories: nextCustomCategories,
           lists: updateActiveList(state.lists, state.activeListId, (list, now) => {
             const moving = list.items.find((it) => it.id === itemId && !it.deletedAt);
             if (!moving) return list;
@@ -799,6 +857,39 @@ export const useShoppingStore = create<ShoppingState>()(
         }));
       },
 
+      setCustomCategoryOverride: (itemName, categoryId) => {
+        const norm = normalizeItemName(itemName);
+        const lower = itemName.trim().toLowerCase();
+        if (!norm && !lower) return;
+        setState((s) => ({
+          customCategories: {
+            ...s.customCategories,
+            ...(norm ? { [norm]: categoryId } : {}),
+            ...(lower ? { [lower]: categoryId } : {}),
+          },
+        }));
+      },
+
+      addCustomPantryStaple: (name) => {
+        const clean = name.trim();
+        if (!clean) return;
+        setState((s) => {
+          const exists = s.customPantryStaples.some(
+            (p) => p.toLowerCase() === clean.toLowerCase(),
+          );
+          if (exists) return s;
+          return { customPantryStaples: [...s.customPantryStaples, clean] };
+        });
+      },
+
+      removeCustomPantryStaple: (name) => {
+        setState((s) => ({
+          customPantryStaples: s.customPantryStaples.filter(
+            (p) => p.toLowerCase() !== name.toLowerCase(),
+          ),
+        }));
+      },
+
       applyRemoteLists: (remoteLists, version) => {
         setState((s) => {
           const merged = mergeRoomLists(s.lists, remoteLists);
@@ -809,6 +900,38 @@ export const useShoppingStore = create<ShoppingState>()(
             activeListId: activeExists
               ? s.activeListId
               : firstValid?.id ?? s.activeListId,
+            syncConfig: {
+              ...s.syncConfig,
+              lastSyncedAt: Date.now(),
+              lastVersion: version ?? s.syncConfig.lastVersion,
+            },
+          };
+        });
+      },
+
+      replaceWithRemoteLists: (remoteLists, version) => {
+        setState((s) => {
+          const validRemote = remoteLists.filter((l) => !l.deletedAt);
+          if (validRemote.length === 0) {
+            return {
+              syncConfig: {
+                ...s.syncConfig,
+                lastSyncedAt: Date.now(),
+                lastVersion: version ?? s.syncConfig.lastVersion,
+              },
+            };
+          }
+          const nextLists = isUntouchedStarterState(s.lists)
+            ? remoteLists
+            : mergeRoomLists(s.lists, remoteLists);
+          const activeExists = nextLists.some((l) => l.id === s.activeListId && !l.deletedAt);
+          const firstValid = nextLists.find((l) => !l.deletedAt);
+          return {
+            lists: nextLists,
+            activeListId: activeExists
+              ? s.activeListId
+              : firstValid?.id ?? s.activeListId,
+            undoEntry: null,
             syncConfig: {
               ...s.syncConfig,
               lastSyncedAt: Date.now(),
@@ -856,6 +979,9 @@ export const useShoppingStore = create<ShoppingState>()(
         setState({
           lists: [fresh],
           activeListId: fresh.id,
+          customIcons: {},
+          customCategories: {},
+          customPantryStaples: [],
           undoEntry: null,
         });
       },
@@ -871,6 +997,8 @@ export const useShoppingStore = create<ShoppingState>()(
         theme: state.theme,
         wakeLockEnabled: state.wakeLockEnabled,
         customIcons: state.customIcons,
+        customCategories: state.customCategories,
+        customPantryStaples: state.customPantryStaples,
         geminiConfig: state.geminiConfig,
         syncConfig: state.syncConfig,
       }),

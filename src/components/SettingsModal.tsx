@@ -1,14 +1,23 @@
+import { Capacitor } from '@capacitor/core';
 import {
+  Camera,
+  ChevronDown,
+  ChevronUp,
   Cloud,
   Copy,
   Download,
+  Link2,
+  Plus,
   RefreshCw,
   Sparkles,
+  Unlink,
   Upload,
   X,
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
+import { APP_CONFIG } from '../config/app';
+import type { JoinRoomResult, SyncStatus } from '../hooks/useAutoSync';
 import { createSyncRoom } from '../services/sync/cloudflareSync';
 import type {
   GeminiConfig,
@@ -17,20 +26,28 @@ import type {
   SyncConfig,
   ThemeMode,
 } from '../types/shopping';
+import { buildRoomShareUrl, parseSyncInvite, type SyncInvite } from '../utils/syncLink';
+import { QrScannerModal } from './QrScannerModal';
 
 interface SettingsModalProps {
   initialTab?: 'general' | 'gemini' | 'sync';
   theme: ThemeMode;
   shopLayout: ShopLayout;
   wakeLockEnabled: boolean;
+  customPantryStaples: string[];
   geminiConfig: GeminiConfig;
   syncConfig: SyncConfig;
+  syncStatus: SyncStatus;
+  syncLastError: string | null;
   lists: ShoppingList[];
   onSetTheme: (theme: ThemeMode) => void;
   onSetShopLayout: (layout: ShopLayout) => void;
   onSetWakeLock: (val: boolean) => void;
+  onAddPantryStaple: (name: string) => void;
+  onRemovePantryStaple: (name: string) => void;
   onSetGeminiConfig: (patch: Partial<GeminiConfig>) => void;
   onSetSyncConfig: (patch: Partial<SyncConfig>) => void;
+  onJoinRoom: (invite: SyncInvite) => Promise<JoinRoomResult>;
   onSyncNow: () => Promise<void>;
   onExportJson: () => string;
   onImportJson: (json: string) => boolean;
@@ -42,14 +59,20 @@ export function SettingsModal({
   theme,
   shopLayout,
   wakeLockEnabled,
+  customPantryStaples,
   geminiConfig,
   syncConfig,
+  syncStatus,
+  syncLastError,
   lists,
   onSetTheme,
   onSetShopLayout,
   onSetWakeLock,
+  onAddPantryStaple,
+  onRemovePantryStaple,
   onSetGeminiConfig,
   onSetSyncConfig,
+  onJoinRoom,
   onSyncNow,
   onExportJson,
   onImportJson,
@@ -59,24 +82,44 @@ export function SettingsModal({
   const [copiedMsg, setCopiedMsg] = useState<string | null>(null);
   const [roomBusy, setRoomBusy] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [syncSuccessMsg, setSyncSuccessMsg] = useState<string | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [qrTarget, setQrTarget] = useState<'app' | 'web'>(() => {
+    try {
+      return Capacitor.isNativePlatform() ? 'app' : 'web';
+    } catch {
+      return 'web';
+    }
+  });
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [inviteInput, setInviteInput] = useState('');
+  const [showAdvancedSync, setShowAdvancedSync] = useState(false);
+  const [newStaple, setNewStaple] = useState('');
 
-  const appBaseUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}${window.location.pathname}`
-      : 'https://<user>.github.io/korbly/';
-
-  const roomShareUrl =
-    syncConfig.roomCode && syncConfig.token
-      ? `${appBaseUrl}?room=${encodeURIComponent(syncConfig.roomCode)}&token=${encodeURIComponent(syncConfig.token)}${syncConfig.workerUrl ? `&worker=${encodeURIComponent(syncConfig.workerUrl)}` : ''}`
-      : '';
+  const workerUrlEffective = syncConfig.workerUrl.trim() || APP_CONFIG.defaultWorkerUrl;
+  const roomShareUrl = buildRoomShareUrl(
+    {
+      roomCode: syncConfig.roomCode,
+      token: syncConfig.token,
+      workerUrl: workerUrlEffective,
+    },
+    qrTarget,
+  );
+  const webShareUrl = buildRoomShareUrl(
+    {
+      roomCode: syncConfig.roomCode,
+      token: syncConfig.token,
+      workerUrl: workerUrlEffective,
+    },
+    'web',
+  );
 
   useEffect(() => {
     if (!roomShareUrl) {
       setQrDataUrl(null);
       return;
     }
-    QRCode.toDataURL(roomShareUrl, { width: 160, margin: 1 })
+    QRCode.toDataURL(roomShareUrl, { width: 180, margin: 1 })
       .then(setQrDataUrl)
       .catch(() => setQrDataUrl(null));
   }, [roomShareUrl]);
@@ -94,30 +137,49 @@ export function SettingsModal({
   const gemSystemPrompt = `Du bist mein persönlicher Einkaufslisten-Assistent für die App Korbly.
 Wenn ich dir ein Gericht, ein Rezept oder einzelne Lebensmittel nenne, extrahiere alle benötigten Zutaten (aufgerundet auf sinnvolle Supermarkt-Einheiten) und gib mir am Ende IMMER einen klickbaren Link im exakt folgenden Format aus:
 
-[Zutaten in Korbly öffnen](${appBaseUrl}?import=<URL_ENCODED_LIST>)
+[Zutaten in Korbly öffnen](${APP_CONFIG.publicWebUrl}?import=<URL_ENCODED_LIST>)
 
 Dabei ist <URL_ENCODED_LIST> eine kommagetrennte deutsche Liste (z. B. "500 g Hackfleisch, 2 Zwiebeln, 1 Dose Passierte Tomaten") sauber URL-encodiert. Liste die Zutaten zusätzlich kurz als Checkliste auf.`;
 
   const handleCreateRoom = async () => {
-    if (!syncConfig.workerUrl.trim()) {
-      setSyncError('Bitte zuerst deine Cloudflare-Worker-URL eintragen.');
-      return;
-    }
     setRoomBusy(true);
     setSyncError(null);
+    setSyncSuccessMsg(null);
     try {
-      const created = await createSyncRoom(syncConfig.workerUrl, lists);
+      const created = await createSyncRoom(workerUrlEffective, lists);
       onSetSyncConfig({
         enabled: true,
+        workerUrl: workerUrlEffective,
         roomCode: created.code,
         token: created.token,
         lastVersion: created.version,
         lastSyncedAt: Date.now(),
       });
+      setSyncSuccessMsg(`Sync-Raum ${created.code} erstellt! QR-Code jetzt auf dem 2. Gerät scannen.`);
     } catch (err) {
       setSyncError(err instanceof Error ? err.message : 'Fehler beim Erstellen');
     } finally {
       setRoomBusy(false);
+    }
+  };
+
+  const handleConnectInvite = async (invite: SyncInvite | null) => {
+    if (!invite) {
+      setSyncError('Ungültiger Link oder Token. Bitte Einladungs-Link oder QR-Code verwenden.');
+      return;
+    }
+    setRoomBusy(true);
+    setSyncError(null);
+    setSyncSuccessMsg(null);
+    const res = await onJoinRoom(invite);
+    setRoomBusy(false);
+    if (res.ok) {
+      setInviteInput('');
+      setSyncSuccessMsg(
+        `Verbunden mit Raum ${invite.roomCode} (${res.itemCount ?? 0} offene Artikel geladen)!`,
+      );
+    } else {
+      setSyncError(res.error ?? 'Verbindung fehlgeschlagen');
     }
   };
 
@@ -144,6 +206,8 @@ Dabei ist <URL_ENCODED_LIST> eine kommagetrennte deutsche Liste (z. B. "500 g Ha
     };
     reader.readAsText(file);
   };
+
+  const isConnected = Boolean(syncConfig.enabled && syncConfig.roomCode && syncConfig.token);
 
   return (
     <div
@@ -279,6 +343,61 @@ Dabei ist <URL_ENCODED_LIST> eine kommagetrennte deutsche Liste (z. B. "500 g Ha
               />
             </label>
 
+            {/* Eigene Vorrats-Basics */}
+            <div className="rounded-2xl border border-slate-200 p-3 dark:border-slate-800">
+              <div className="mb-1 text-xs font-bold text-slate-800 dark:text-slate-100">
+                Eigene Vorrats-Basics (beim Liste-Einfügen weglassen)
+              </div>
+              <p className="mb-2 text-[11px] text-slate-500">
+                Salz, Pfeffer, Gewürze, Brühe, Öl & Essig werden automatisch ignoriert. Ergänze hier
+                weitere Dinge, die du immer zu Hause hast:
+              </p>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!newStaple.trim()) return;
+                  onAddPantryStaple(newStaple.trim());
+                  setNewStaple('');
+                }}
+                className="flex gap-1.5"
+              >
+                <input
+                  type="text"
+                  value={newStaple}
+                  onChange={(e) => setNewStaple(e.target.value)}
+                  placeholder="z. B. Senf, Paniermehl..."
+                  className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white dark:bg-slate-700"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Hinzufügen
+                </button>
+              </form>
+              {customPantryStaples.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {customPantryStaples.map((st) => (
+                    <span
+                      key={st}
+                      className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    >
+                      {st}
+                      <button
+                        type="button"
+                        onClick={() => onRemovePantryStaple(st)}
+                        aria-label={`${st} entfernen`}
+                        className="text-slate-400 hover:text-rose-500"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="flex gap-2">
               <button
                 type="button"
@@ -371,117 +490,222 @@ Dabei ist <URL_ENCODED_LIST> eine kommagetrennte deutsche Liste (z. B. "500 g Ha
         {/* Tab Sync & MCP */}
         {tab === 'sync' && (
           <div className="space-y-3.5">
-            <div>
-              <label className="mb-1 block text-xs font-bold text-slate-500">
-                Cloudflare Worker URL (0 € Backend)
-              </label>
-              <input
-                type="url"
-                value={syncConfig.workerUrl}
-                onChange={(e) => onSetSyncConfig({ workerUrl: e.target.value })}
-                placeholder="https://korbly-sync.<dein-name>.workers.dev"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="mb-1 block text-xs font-bold text-slate-500">Raum-Code</label>
-                <input
-                  type="text"
-                  value={syncConfig.roomCode}
-                  onChange={(e) => onSetSyncConfig({ roomCode: e.target.value.toUpperCase() })}
-                  placeholder="ABC-123"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-mono uppercase dark:border-slate-700 dark:bg-slate-800"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-slate-500">Token</label>
-                <input
-                  type="password"
-                  value={syncConfig.token}
-                  onChange={(e) => onSetSyncConfig({ token: e.target.value })}
-                  placeholder="Geheimer Schlüssel"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-                />
-              </div>
-            </div>
-
-            {syncError && (
-              <div className="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
-                {syncError}
-              </div>
-            )}
-
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={roomBusy}
-                onClick={() => void handleCreateRoom()}
-                className="flex-1 rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white disabled:opacity-50"
-              >
-                {roomBusy ? 'Erstelle...' : 'Neuen Sync-Raum starten'}
-              </button>
-              <button
-                type="button"
-                onClick={() => onSetSyncConfig({ enabled: !syncConfig.enabled })}
-                className={`rounded-xl px-3.5 py-2 text-xs font-bold ${
-                  syncConfig.enabled
-                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-                }`}
-              >
-                {syncConfig.enabled ? 'Sync Aktiv' : 'Sync Aus'}
-              </button>
-              {syncConfig.enabled && (
+            {/* Live-Statusanzeige */}
+            <div
+              className={`flex items-center justify-between rounded-2xl px-3 py-2 text-xs font-bold ${
+                isConnected
+                  ? syncStatus === 'error'
+                    ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200'
+                    : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200'
+                  : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+              }`}
+            >
+              <span>
+                {isConnected
+                  ? syncStatus === 'error'
+                    ? `Sync-Fehler (${syncLastError ?? 'Verbindung prüfen'})`
+                    : syncStatus === 'syncing'
+                      ? `Synchronisiere Raum ${syncConfig.roomCode}...`
+                      : `🟢 Verbunden mit Raum ${syncConfig.roomCode}${syncConfig.lastVersion ? ` · v${syncConfig.lastVersion}` : ''}`
+                  : 'Noch nicht synchronisiert (nur lokal auf diesem Gerät)'}
+              </span>
+              {isConnected && (
                 <button
                   type="button"
                   onClick={() => void onSyncNow()}
                   aria-label="Jetzt synchronisieren"
-                  className="rounded-xl bg-slate-100 p-2 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="rounded-lg bg-white/80 p-1.5 text-emerald-700 dark:bg-slate-800 dark:text-emerald-300"
                 >
-                  <RefreshCw className="h-4 w-4" />
+                  <RefreshCw className={`h-3.5 w-3.5 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
                 </button>
               )}
             </div>
 
-            {roomShareUrl && (
+            {syncSuccessMsg && (
+              <div className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
+                ✓ {syncSuccessMsg}
+              </div>
+            )}
+            {syncError && (
+              <div className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+                {syncError}
+              </div>
+            )}
+
+            {/* Gerät 1: Neuen Raum starten oder QR-Code teilen */}
+            {!isConnected ? (
+              <button
+                type="button"
+                disabled={roomBusy}
+                onClick={() => void handleCreateRoom()}
+                className="w-full rounded-2xl bg-emerald-600 py-2.5 text-xs font-bold text-white shadow-xs transition active:scale-[0.99] disabled:opacity-50"
+              >
+                {roomBusy ? 'Erstelle Sync-Raum...' : 'Neuen Sync-Raum auf diesem Gerät starten'}
+              </button>
+            ) : (
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    Zweitgerät verbinden (QR-Code)
+                  </span>
+                  <div className="flex rounded-lg bg-white p-0.5 text-[10px] font-bold shadow-2xs dark:bg-slate-900">
+                    <button
+                      type="button"
+                      onClick={() => setQrTarget('app')}
+                      className={`rounded-md px-2 py-1 ${
+                        qrTarget === 'app'
+                          ? 'bg-emerald-600 text-white'
+                          : 'text-slate-500'
+                      }`}
+                    >
+                      Android-App
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setQrTarget('web')}
+                      className={`rounded-md px-2 py-1 ${
+                        qrTarget === 'web'
+                          ? 'bg-emerald-600 text-white'
+                          : 'text-slate-500'
+                      }`}
+                    >
+                      Browser / iPhone
+                    </button>
+                  </div>
+                </div>
+
                 <div className="flex items-center gap-3">
                   {qrDataUrl && (
                     <img
                       src={qrDataUrl}
                       alt="Sync QR-Code"
-                      className="h-24 w-24 rounded-xl bg-white p-1"
+                      className="h-28 w-28 shrink-0 rounded-xl bg-white p-1.5"
                     />
                   )}
-                  <div className="min-w-0 flex-1 space-y-2">
-                    <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                      Mit Familie / Zweitgerät teilen
-                    </div>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                      {qrTarget === 'app'
+                        ? 'Öffnet die Korbly Android-App direkt — oder scanne ihn über „QR-Code in der App scannen“.'
+                        : 'Öffnet die Web-App direkt im Browser oder auf dem iPhone.'}
+                    </p>
                     <button
                       type="button"
-                      onClick={() => void copyText(roomShareUrl, 'Einladungs-Link')}
+                      onClick={() => void copyText(webShareUrl, 'Einladungs-Link')}
                       className="inline-flex w-full items-center justify-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs dark:bg-slate-900 dark:text-slate-200"
                     >
                       <Copy className="h-3.5 w-3.5" />
-                      Sync-Link kopieren
+                      Einladungs-Link kopieren
                     </button>
-                    {syncConfig.workerUrl && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void copyText(
-                            `${syncConfig.workerUrl.replace(/\/+$/, '')}/mcp`,
-                            'MCP-URL',
-                          )
-                        }
-                        className="inline-flex w-full items-center justify-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
-                      >
-                        <Copy className="h-3 w-3" />
-                        Remote-MCP URL (/mcp)
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyText(`${workerUrlEffective.replace(/\/+$/, '')}/mcp`, 'MCP-URL')
+                      }
+                      className="inline-flex w-full items-center justify-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                    >
+                      <Copy className="h-3 w-3" />
+                      Remote-MCP URL (/mcp)
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Gerät 2: Bestehendem Raum beitreten (In-App Scanner oder Link einfügen) */}
+            <div className="rounded-2xl border border-slate-200 p-3 dark:border-slate-800">
+              <div className="mb-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+                Bestehendem Raum beitreten (Gerät 2)
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setScannerOpen(true)}
+                className="mb-2.5 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 py-2.5 text-xs font-bold text-white shadow-xs transition active:scale-[0.99] dark:bg-indigo-600"
+              >
+                <Camera className="h-4 w-4" />
+                QR-Code direkt in der App scannen
+              </button>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void handleConnectInvite(parseSyncInvite(inviteInput, workerUrlEffective));
+                }}
+                className="flex gap-1.5"
+              >
+                <input
+                  type="text"
+                  value={inviteInput}
+                  onChange={(e) => setInviteInput(e.target.value)}
+                  placeholder="Oder Einladungs-Link / Token einfügen..."
+                  className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                />
+                <button
+                  type="submit"
+                  disabled={roomBusy || !inviteInput.trim()}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-40"
+                >
+                  <Link2 className="h-3.5 w-3.5" />
+                  Verbinden
+                </button>
+              </form>
+            </div>
+
+            {isConnected && (
+              <button
+                type="button"
+                onClick={() => {
+                  onSetSyncConfig({ enabled: false, roomCode: '', token: '', lastVersion: undefined });
+                  setSyncSuccessMsg(null);
+                }}
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-rose-50 py-2 text-xs font-bold text-rose-600 dark:bg-rose-950/40 dark:text-rose-400"
+              >
+                <Unlink className="h-3.5 w-3.5" />
+                Sync auf diesem Gerät trennen
+              </button>
+            )}
+
+            {/* Erweiterte Einstellungen eingeklappt */}
+            <button
+              type="button"
+              onClick={() => setShowAdvancedSync((v) => !v)}
+              className="flex w-full items-center justify-between text-[11px] font-semibold text-slate-400"
+            >
+              <span>Erweiterte Sync-Einstellungen (Worker-URL & Token)</span>
+              {showAdvancedSync ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            </button>
+
+            {showAdvancedSync && (
+              <div className="space-y-2 rounded-2xl border border-slate-200 p-3 dark:border-slate-800">
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold text-slate-500">
+                    Cloudflare Worker URL
+                  </label>
+                  <input
+                    type="url"
+                    value={syncConfig.workerUrl}
+                    onChange={(e) => onSetSyncConfig({ workerUrl: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold text-slate-500">Raum-Code</label>
+                    <input
+                      type="text"
+                      value={syncConfig.roomCode}
+                      onChange={(e) => onSetSyncConfig({ roomCode: e.target.value.toUpperCase() })}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs uppercase dark:border-slate-700 dark:bg-slate-800"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold text-slate-500">Token</label>
+                    <input
+                      type="password"
+                      value={syncConfig.token}
+                      onChange={(e) => onSetSyncConfig({ token: e.target.value })}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                    />
                   </div>
                 </div>
               </div>
@@ -489,6 +713,17 @@ Dabei ist <URL_ENCODED_LIST> eine kommagetrennte deutsche Liste (z. B. "500 g Ha
           </div>
         )}
       </div>
+
+      {scannerOpen && (
+        <QrScannerModal
+          defaultWorkerUrl={workerUrlEffective}
+          onDetected={(invite) => {
+            setScannerOpen(false);
+            void handleConnectInvite(invite);
+          }}
+          onClose={() => setScannerOpen(false)}
+        />
+      )}
     </div>
   );
 }

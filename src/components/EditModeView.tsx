@@ -22,10 +22,13 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  Check,
+  ClipboardPaste,
   GripVertical,
   Mic,
   MicOff,
   Minus,
+  Pencil,
   Plus,
   Sparkles,
   Trash2,
@@ -42,6 +45,7 @@ interface EditModeViewProps {
   items: ShoppingItem[];
   recentItems: RecentItem[];
   customIcons: Record<string, string>;
+  customCategories: Record<string, string>;
   geminiConfig: GeminiConfig;
   onAddItem: (input: {
     name: string;
@@ -58,6 +62,8 @@ interface EditModeViewProps {
   onMoveCategoryStep: (catId: string, dir: 'up' | 'down') => void;
   onMoveItem: (itemId: string, targetCategoryId: string, overItemId?: string) => void;
   onAddCategory: (name: string, icon: string, color: string) => void;
+  onRenameCategory: (catId: string, name: string, icon?: string, color?: string) => void;
+  onDeleteCategory: (catId: string) => void;
   onOpenGeminiModal: () => void;
 }
 
@@ -167,6 +173,8 @@ interface SortableCategoryBlockProps {
   onEditItem: (item: ShoppingItem) => void;
   onDeleteItem: (itemId: string) => void;
   onMoveCategoryStep: (catId: string, dir: 'up' | 'down') => void;
+  onRenameCategory: (catId: string, name: string) => void;
+  onDeleteCategory: (catId: string) => void;
 }
 
 function SortableCategoryBlock({
@@ -179,7 +187,11 @@ function SortableCategoryBlock({
   onEditItem,
   onDeleteItem,
   onMoveCategoryStep,
+  onRenameCategory,
+  onDeleteCategory,
 }: SortableCategoryBlockProps) {
+  const [renaming, setRenaming] = useState(false);
+  const [draftName, setDraftName] = useState(category.name);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: `cat:${category.id}`,
   });
@@ -199,7 +211,7 @@ function SortableCategoryBlock({
     >
       {/* Kategorie-Kopf mit Drag-Handle zum Verschieben der gesamten Kategorie */}
       <div className="flex items-center justify-between gap-2 px-1 py-1">
-        <div className="flex min-w-0 items-center gap-1.5">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <button
             type="button"
             {...attributes}
@@ -214,16 +226,67 @@ function SortableCategoryBlock({
             style={{ backgroundColor: category.color }}
           />
           <span className="text-sm leading-none">{category.icon}</span>
-          <h3 className="truncate text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-            {category.name}
-          </h3>
-          <span className="rounded-full bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-            {items.length}
-          </span>
+          {renaming ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (draftName.trim()) {
+                  onRenameCategory(category.id, draftName.trim());
+                }
+                setRenaming(false);
+              }}
+              className="flex flex-1 items-center gap-1"
+            >
+              <input
+                type="text"
+                value={draftName}
+                onChange={(e) => setDraftName(e.target.value)}
+                className="w-full rounded-lg border border-indigo-400 bg-white px-2 py-0.5 text-xs font-bold dark:bg-slate-800"
+                autoFocus
+              />
+              <button
+                type="submit"
+                aria-label="Kategorienamen speichern"
+                className="rounded-lg bg-emerald-600 p-1 text-white"
+              >
+                <Check className="h-3.5 w-3.5" />
+              </button>
+            </form>
+          ) : (
+            <>
+              <h3 className="truncate text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                {category.name}
+              </h3>
+              <span className="rounded-full bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                {items.length}
+              </span>
+            </>
+          )}
         </div>
 
         {sortCategoriesOnly && (
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setDraftName(category.name);
+                setRenaming((v) => !v);
+              }}
+              aria-label={`${category.name} umbenennen`}
+              className="rounded-lg bg-white p-1.5 text-slate-600 shadow-2xs dark:bg-slate-800 dark:text-slate-300"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
+            {category.id !== 'other' && (
+              <button
+                type="button"
+                onClick={() => onDeleteCategory(category.id)}
+                aria-label={`${category.name} löschen`}
+                className="rounded-lg bg-white p-1.5 text-rose-500 shadow-2xs dark:bg-slate-800 dark:text-rose-400"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            )}
             <button
               type="button"
               disabled={isFirst}
@@ -280,6 +343,7 @@ export function EditModeView({
   items,
   recentItems,
   customIcons,
+  customCategories,
   geminiConfig,
   onAddItem,
   onAddParsedText,
@@ -290,6 +354,8 @@ export function EditModeView({
   onMoveCategoryStep,
   onMoveItem,
   onAddCategory,
+  onRenameCategory,
+  onDeleteCategory,
   onOpenGeminiModal,
 }: EditModeViewProps) {
   const [query, setQuery] = useState('');
@@ -306,7 +372,7 @@ export function EditModeView({
   const voice = useVoiceInput(async (transcript) => {
     setVoiceBusy(true);
     try {
-      const preview = parseGermanVoiceInput(transcript, customIcons);
+      const preview = parseGermanVoiceInput(transcript, { customIcons, customCategories });
       await onAddParsedText(transcript, geminiConfig.useForVoice && Boolean(geminiConfig.apiKey));
       if (preview.length > 0) {
         const names = preview.map((p) => p.name).join(', ');
@@ -322,8 +388,8 @@ export function EditModeView({
 
   const liveVoicePreview = useMemo(() => {
     if (!voice.interimTranscript.trim()) return [];
-    return parseGermanVoiceInput(voice.interimTranscript, customIcons);
-  }, [voice.interimTranscript, customIcons]);
+    return parseGermanVoiceInput(voice.interimTranscript, { customIcons, customCategories });
+  }, [voice.interimTranscript, customIcons, customCategories]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -356,8 +422,8 @@ export function EditModeView({
   );
 
   const suggestions = useMemo(
-    () => searchCatalog(query, recentItems, customIcons, 6),
-    [query, recentItems, customIcons],
+    () => searchCatalog(query, recentItems, customIcons, 6, customCategories),
+    [query, recentItems, customIcons, customCategories],
   );
 
   const itemsByCategory = useMemo(() => {
@@ -384,7 +450,7 @@ export function EditModeView({
     e.preventDefault();
     const trimmed = query.trim();
     if (!trimmed) return;
-    const parsed = parseGermanVoiceInput(trimmed, customIcons);
+    const parsed = parseGermanVoiceInput(trimmed, { customIcons, customCategories });
     if (parsed.length > 0) {
       for (const p of parsed) {
         onAddItem(p);
@@ -633,28 +699,39 @@ export function EditModeView({
       )}
 
       {/* Laufweg-/Kategorie-Werkzeugleiste */}
-      <div className="mb-2.5 flex items-center justify-between gap-2">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5">
         <button
           type="button"
           onClick={() => setSortCategoriesOnly((v) => !v)}
-          className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+          className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
             sortCategoriesOnly
               ? 'bg-indigo-600 text-white shadow-xs'
               : 'bg-white text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'
           }`}
         >
           <ArrowUpDown className="h-3.5 w-3.5" />
-          {sortCategoriesOnly ? 'Laufweg fertig' : 'Laufweg / Kategorien sortieren'}
+          {sortCategoriesOnly ? 'Laufweg fertig' : 'Kategorien'}
         </button>
 
-        <button
-          type="button"
-          onClick={() => setShowNewCategory((v) => !v)}
-          className="inline-flex items-center gap-1 rounded-xl bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Kategorie
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onOpenGeminiModal}
+            className="inline-flex items-center gap-1 rounded-xl bg-white px-2.5 py-1.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200 dark:bg-slate-900 dark:text-indigo-300 dark:ring-indigo-900"
+          >
+            <ClipboardPaste className="h-3.5 w-3.5" />
+            Liste einfügen
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowNewCategory((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-xl bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Kategorie
+          </button>
+        </div>
       </div>
 
       {/* Neue Kategorie Formular */}
@@ -743,6 +820,8 @@ export function EditModeView({
                   onEditItem={onEditItem}
                   onDeleteItem={onDeleteItem}
                   onMoveCategoryStep={onMoveCategoryStep}
+                  onRenameCategory={onRenameCategory}
+                  onDeleteCategory={onDeleteCategory}
                 />
               ))
             )}

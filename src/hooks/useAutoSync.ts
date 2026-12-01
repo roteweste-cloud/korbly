@@ -2,19 +2,31 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { APP_CONFIG } from '../config/app';
 import { pullSyncRoom, pushSyncRoom } from '../services/sync/cloudflareSync';
 import { useShoppingStore } from '../store/useShoppingStore';
+import type { SyncInvite } from '../utils/syncLink';
 
 export type SyncStatus = 'off' | 'idle' | 'syncing' | 'error' | 'offline';
+
+export interface JoinRoomResult {
+  ok: boolean;
+  listCount?: number;
+  itemCount?: number;
+  error?: string;
+}
 
 export function useAutoSync() {
   const syncConfig = useShoppingStore((s) => s.syncConfig);
   const lists = useShoppingStore((s) => s.lists);
+  const hasHydrated = useShoppingStore((s) => s.hasHydrated);
   const applyRemoteLists = useShoppingStore((s) => s.applyRemoteLists);
+  const replaceWithRemoteLists = useShoppingStore((s) => s.replaceWithRemoteLists);
+  const setSyncConfig = useShoppingStore((s) => s.setSyncConfig);
 
   const [status, setStatus] = useState<SyncStatus>('off');
   const [lastError, setLastError] = useState<string | null>(null);
 
   const isConfigured = Boolean(
-    syncConfig.enabled &&
+    hasHydrated &&
+      syncConfig.enabled &&
       syncConfig.workerUrl.trim() &&
       syncConfig.roomCode.trim() &&
       syncConfig.token.trim(),
@@ -28,7 +40,11 @@ export function useAutoSync() {
   configRef.current = syncConfig;
 
   const pullNow = useCallback(async () => {
-    if (!isConfigured || inFlightRef.current) return;
+    const cfg = configRef.current;
+    if (!cfg.enabled || !cfg.workerUrl.trim() || !cfg.roomCode.trim() || !cfg.token.trim()) {
+      return;
+    }
+    if (inFlightRef.current) return;
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       setStatus('offline');
       return;
@@ -36,7 +52,6 @@ export function useAutoSync() {
     inFlightRef.current = true;
     setStatus('syncing');
     try {
-      const cfg = configRef.current;
       const res = await pullSyncRoom(cfg, cfg.lastVersion);
       if (!res.unchanged && res.lists) {
         suppressNextPushRef.current = true;
@@ -50,10 +65,14 @@ export function useAutoSync() {
     } finally {
       inFlightRef.current = false;
     }
-  }, [isConfigured, applyRemoteLists]);
+  }, [applyRemoteLists]);
 
   const pushNow = useCallback(async () => {
-    if (!isConfigured || inFlightRef.current) return;
+    const cfg = configRef.current;
+    if (!cfg.enabled || !cfg.workerUrl.trim() || !cfg.roomCode.trim() || !cfg.token.trim()) {
+      return;
+    }
+    if (inFlightRef.current) return;
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       setStatus('offline');
       return;
@@ -61,7 +80,7 @@ export function useAutoSync() {
     inFlightRef.current = true;
     setStatus('syncing');
     try {
-      const res = await pushSyncRoom(configRef.current, listsRef.current);
+      const res = await pushSyncRoom(cfg, listsRef.current);
       suppressNextPushRef.current = true;
       applyRemoteLists(res.lists, res.version);
       setLastError(null);
@@ -72,7 +91,60 @@ export function useAutoSync() {
     } finally {
       inFlightRef.current = false;
     }
-  }, [isConfigured, applyRemoteLists]);
+  }, [applyRemoteLists]);
+
+  const joinRoom = useCallback(
+    async (invite: SyncInvite): Promise<JoinRoomResult> => {
+      const workerUrl = invite.workerUrl.trim() || APP_CONFIG.defaultWorkerUrl;
+      const roomCode = invite.roomCode.trim().toUpperCase();
+      const token = invite.token.trim();
+
+      if (!roomCode || !token) {
+        return { ok: false, error: 'Raum-Code oder Token fehlt.' };
+      }
+
+      setStatus('syncing');
+      try {
+        const res = await pullSyncRoom(
+          { enabled: true, workerUrl, roomCode, token },
+          undefined,
+        );
+        const remoteLists = res.lists ?? [];
+        suppressNextPushRef.current = true;
+        setSyncConfig({
+          enabled: true,
+          workerUrl,
+          roomCode,
+          token,
+          lastVersion: res.version,
+          lastSyncedAt: Date.now(),
+        });
+        replaceWithRemoteLists(remoteLists, res.version);
+
+        // Falls auf dem Remote-Raum noch nichts lag und wir lokal echte Artikel haben, direkt hochladen
+        if (remoteLists.length === 0 && listsRef.current.length > 0) {
+          void pushSyncRoom({ enabled: true, workerUrl, roomCode, token }, listsRef.current).catch(
+            () => {},
+          );
+        }
+
+        const activeRemote = remoteLists.filter((l) => !l.deletedAt);
+        const itemCount = activeRemote.reduce(
+          (sum, l) => sum + l.items.filter((i) => !i.deletedAt && !i.checked).length,
+          0,
+        );
+        setLastError(null);
+        setStatus('idle');
+        return { ok: true, listCount: activeRemote.length, itemCount };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Verbindung fehlgeschlagen';
+        setLastError(msg);
+        setStatus('error');
+        return { ok: false, error: msg };
+      }
+    },
+    [replaceWithRemoteLists, setSyncConfig],
+  );
 
   // Status reset wenn deaktiviert
   useEffect(() => {
@@ -128,5 +200,6 @@ export function useAutoSync() {
     isConfigured,
     pullNow,
     pushNow,
+    joinRoom,
   };
 }

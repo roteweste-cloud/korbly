@@ -23,6 +23,8 @@ export function App() {
   const theme = useShoppingStore((s) => s.theme);
   const wakeLockEnabled = useShoppingStore((s) => s.wakeLockEnabled);
   const customIcons = useShoppingStore((s) => s.customIcons);
+  const customCategories = useShoppingStore((s) => s.customCategories);
+  const customPantryStaples = useShoppingStore((s) => s.customPantryStaples);
   const geminiConfig = useShoppingStore((s) => s.geminiConfig);
   const syncConfig = useShoppingStore((s) => s.syncConfig);
   const undoEntry = useShoppingStore((s) => s.undoEntry);
@@ -51,7 +53,11 @@ export function App() {
   const moveCategoryStep = useShoppingStore((s) => s.moveCategoryStep);
   const moveItem = useShoppingStore((s) => s.moveItem);
   const addCustomCategory = useShoppingStore((s) => s.addCustomCategory);
+  const renameCategory = useShoppingStore((s) => s.renameCategory);
+  const deleteCategory = useShoppingStore((s) => s.deleteCategory);
   const setCustomIconOverride = useShoppingStore((s) => s.setCustomIconOverride);
+  const addCustomPantryStaple = useShoppingStore((s) => s.addCustomPantryStaple);
+  const removeCustomPantryStaple = useShoppingStore((s) => s.removeCustomPantryStaple);
   const exportBackupJson = useShoppingStore((s) => s.exportBackupJson);
   const importBackupJson = useShoppingStore((s) => s.importBackupJson);
 
@@ -61,7 +67,10 @@ export function App() {
   const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
 
   const activeList = useMemo(
-    () => lists.find((l) => l.id === activeListId && !l.deletedAt) ?? lists.find((l) => !l.deletedAt) ?? lists[0],
+    () =>
+      lists.find((l) => l.id === activeListId && !l.deletedAt) ??
+      lists.find((l) => !l.deletedAt) ??
+      lists[0],
     [lists, activeListId],
   );
 
@@ -88,7 +97,7 @@ export function App() {
 
   const wakeLockActive = useWakeLock(mode === 'shop' && wakeLockEnabled);
   const sync = useAutoSync();
-  const urlImport = useImportFromUrl();
+  const urlImport = useImportFromUrl(sync.joinRoom);
 
   useEffect(() => {
     if (urlImport.pendingImportItems && urlImport.pendingImportItems.length > 0) {
@@ -118,7 +127,10 @@ export function App() {
         // Fallback auf schnellen lokalen Parser
       }
     }
-    const localParsed = parseGermanVoiceInput(text, customIcons);
+    const localParsed = parseGermanVoiceInput(text, {
+      customIcons,
+      customCategories,
+    });
     if (localParsed.length > 0) {
       addItemsBatch(localParsed);
     } else if (text.trim()) {
@@ -139,13 +151,13 @@ export function App() {
         onOpenSettings={() => setSettingsTab('general')}
       />
 
-      {urlImport.joinedRoomCode && (
-        <div className="mx-auto mt-2 flex max-w-2xl items-center justify-between rounded-2xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm">
-          <span>Mit Sync-Raum {urlImport.joinedRoomCode} verbunden!</span>
+      {urlImport.joinedRoomMsg && (
+        <div className="mx-auto mt-2 flex max-w-2xl items-center justify-between gap-2 rounded-2xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm">
+          <span>{urlImport.joinedRoomMsg}</span>
           <button
             type="button"
             onClick={urlImport.clearJoinedRoom}
-            className="rounded-lg bg-white/20 px-2 py-0.5"
+            className="shrink-0 rounded-lg bg-white/20 px-2 py-0.5"
           >
             OK
           </button>
@@ -171,6 +183,7 @@ export function App() {
             items={activeList.items}
             recentItems={activeList.recentItems}
             customIcons={customIcons}
+            customCategories={customCategories}
             geminiConfig={geminiConfig}
             onAddItem={addItem}
             onAddParsedText={handleParsedVoiceText}
@@ -181,6 +194,8 @@ export function App() {
             onMoveCategoryStep={moveCategoryStep}
             onMoveItem={moveItem}
             onAddCategory={addCustomCategory}
+            onRenameCategory={renameCategory}
+            onDeleteCategory={deleteCategory}
             onOpenGeminiModal={() => setGeminiModalOpen(true)}
           />
         )}
@@ -192,6 +207,7 @@ export function App() {
         <ItemEditorSheet
           item={editingItem}
           categories={activeList.categories}
+          onAddCategory={addCustomCategory}
           onSave={(patch, rememberIcon) => {
             if (rememberIcon && patch.icon) {
               setCustomIconOverride(patch.name ?? editingItem.name, patch.icon);
@@ -228,6 +244,8 @@ export function App() {
           activeListId={activeList.id}
           geminiConfig={geminiConfig}
           customIcons={customIcons}
+          customCategories={customCategories}
+          customPantryStaples={customPantryStaples}
           onImport={(importedItems, targetListId) => {
             addItemsBatch(importedItems, targetListId);
             urlImport.clearPendingImport();
@@ -249,14 +267,20 @@ export function App() {
           theme={theme}
           shopLayout={shopLayout}
           wakeLockEnabled={wakeLockEnabled}
+          customPantryStaples={customPantryStaples}
           geminiConfig={geminiConfig}
           syncConfig={syncConfig}
+          syncStatus={sync.status}
+          syncLastError={sync.lastError}
           lists={lists}
           onSetTheme={setTheme}
           onSetShopLayout={setShopLayout}
           onSetWakeLock={setWakeLockEnabled}
+          onAddPantryStaple={addCustomPantryStaple}
+          onRemovePantryStaple={removeCustomPantryStaple}
           onSetGeminiConfig={setGeminiConfig}
           onSetSyncConfig={setSyncConfig}
+          onJoinRoom={sync.joinRoom}
           onSyncNow={sync.pullNow}
           onExportJson={exportBackupJson}
           onImportJson={importBackupJson}

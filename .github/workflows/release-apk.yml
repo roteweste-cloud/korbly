@@ -102,11 +102,17 @@ jobs:
             **Android-App:** Lade unten **`Korbly-${{ steps.version.outputs.tag }}.apk`** direkt herunter und installiere sie auf deinem Android-Smartphone.
 
             ### Neu in ${{ steps.version.outputs.tag }}
-            - **Spracheingabe komplett überarbeitet:**
-              - Natives Android-Spracherkennungs-Plugin (`@capacitor-community/speech-recognition`) in der APK + robusterer Web-Speech-Hook.
-              - Zerlegt auch **kommalose Diktate** wie *„3 Kartoffeln 5 Bananen 7 Kiwis 500g Mehl“* zuverlässig in einzelne Artikel mit Symbolen und Mengen.
-              - Live-Vorschau der erkannten Artikel-Chips direkt beim Sprechen.
-            - **Cloudflare-Worker-Synchronisation:** Live-Backend-URL direkt vorkonfiguriert — einfach unter *Einstellungen → Sync & MCP* auf **„Neuen Sync-Raum starten“** tippen.
-            - **Offizielle Android-APK:** Automatisch gebaut und direkt hier im Release angehängt.
+            - **Spracheingabe-Fix (Android-APK & Browser):**
+              - Natives Android-Speech-Handling ohne blockierendes `stop()` und mit zuverlässigem Google-Sprachdialog (`popup: true`) + Browser-Watchdog.
+              - Zerlegt kommalose Diktate (*„3 Kartoffeln 5 Bananen 7 Kiwis 500g Mehl“*) zuverlässig in einzelne Artikel.
+            - **QR-Code & Echtzeit-Sync repariert:**
+              - Eigener **In-App-QR-Scanner** (`📷 QR-Code direkt in der App scannen`) und `korbly://sync`-Deep-Links öffnen die Android-App direkt und laden sofort die Remote-Liste.
+              - Behebt das Überschreiben beim Raum-Beitritt durch unberührte Demodaten und asynchrone Hydration.
+            - **Ganze Einkaufsliste per Copy & Paste + Vorrats-Filter:**
+              - Button **„📋 Liste einfügen“** mit 1-Klick-Zwischenablage-Import, Unterstützung für Rezepte (`½`, `EL`, `TL`, `ca.`) und automatischem Weglassen von **Vorrats-Basics** (Gewürze, Rinder-/Gemüsebrühe, Öl, Essig, Wasser — anpassbar in den Einstellungen).
+            - **Dauerhaftes Kategorie-Lernen & eigene Kategorien:**
+              - Neu zugeteilte oder verschobene Artikel merken sich ihre Kategorie dauerhaft für künftige Einkäufe.
+              - Eigene Kategorien direkt im Artikel-Editor (`+ Neue Kategorie`) sowie in der Laufweg-Ansicht anlegen, umbenennen und löschen.
+            - **Offizielle Android-APK:** `Korbly-${{ steps.version.outputs.tag }}.apk` direkt hier im Release angehängt.
           files: Korbly-${{ steps.version.outputs.tag }}.apk
           make_latest: true

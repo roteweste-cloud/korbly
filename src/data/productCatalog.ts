@@ -262,9 +262,18 @@ const KEYWORD_CATEGORY_RULES: Array<{ categoryId: string; keywords: string[] }> 
   },
 ];
 
-export function guessCategoryForItem(itemName: string): string {
+export function guessCategoryForItem(
+  itemName: string,
+  customCategories?: Record<string, string>,
+): string {
   const norm = normalizeItemName(itemName);
   if (!norm) return 'other';
+
+  const directLower = itemName.trim().toLowerCase();
+  if (customCategories) {
+    if (customCategories[directLower]) return customCategories[directLower];
+    if (customCategories[norm]) return customCategories[norm];
+  }
 
   for (const entry of PRODUCT_CATALOG) {
     if (entry.name.toLowerCase() === norm || entry.aliases?.some((a) => a === norm)) {
@@ -302,6 +311,7 @@ export function searchCatalog(
   recentItems: RecentItem[] = [],
   customOverrides?: Record<string, string>,
   limit = 7,
+  customCategories?: Record<string, string>,
 ): CatalogSuggestion[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
@@ -313,11 +323,13 @@ export function searchCatalog(
     const key = r.name.toLowerCase();
     if (key.includes(q)) {
       seen.add(key);
+      const learnedCat =
+        customCategories?.[key] ?? customCategories?.[normalizeItemName(r.name)] ?? r.categoryId;
       results.push({
         name: r.name,
-        categoryId: r.categoryId,
+        categoryId: learnedCat,
         defaultUnit: r.defaultUnit,
-        icon: resolveItemIcon(r.name, CATEGORY_FALLBACK_ICON.get(r.categoryId) ?? '📦', customOverrides),
+        icon: resolveItemIcon(r.name, CATEGORY_FALLBACK_ICON.get(learnedCat) ?? '📦', customOverrides),
         isRecent: true,
         score: (key.startsWith(q) ? 100 : 50) + Math.min(r.useCount, 20),
       });
@@ -331,10 +343,14 @@ export function searchCatalog(
     const matchesAlias = entry.aliases?.some((a) => a.includes(q)) ?? false;
     if (matchesName || matchesAlias) {
       seen.add(key);
-      const fallback = CATEGORY_FALLBACK_ICON.get(entry.categoryId) ?? '📦';
+      const learnedCat =
+        customCategories?.[key] ??
+        customCategories?.[normalizeItemName(entry.name)] ??
+        entry.categoryId;
+      const fallback = CATEGORY_FALLBACK_ICON.get(learnedCat) ?? '📦';
       results.push({
         name: entry.name,
-        categoryId: entry.categoryId,
+        categoryId: learnedCat,
         defaultUnit: entry.defaultUnit,
         icon: resolveItemIcon(entry.name, fallback, customOverrides),
         isRecent: false,

@@ -1,5 +1,6 @@
 import { DEFAULT_CATEGORY_TEMPLATES } from '../data/defaultCategories';
 import { ITEM_ICON_ENTRIES, normalizeItemName, resolveItemIcon } from '../data/itemIcons';
+import { isPantryStaple } from '../data/pantryStaples';
 import { guessCategoryForItem, guessDefaultUnitForItem, PRODUCT_CATALOG } from '../data/productCatalog';
 import type { ParsedItem } from '../types/shopping';
 
@@ -58,6 +59,14 @@ const UNIT_ALIASES: Array<[RegExp, string]> = [
   [/^(scheibe|scheiben)$/i, 'Scheiben'],
   [/^(tafel|tafeln)$/i, 'Tafel'],
   [/^(rolle|rollen)$/i, 'Rolle'],
+  [/^(el|esslöffel|essloeffel)$/i, 'EL'],
+  [/^(tl|teelöffel|teeloeffel)$/i, 'TL'],
+  [/^(prise|prisen|msp|messerspitze)$/i, 'Prise'],
+  [/^(zehe|zehen)$/i, 'Zehe'],
+  [/^(stange|stangen)$/i, 'Stange'],
+  [/^(zweig|zweige)$/i, 'Zweig'],
+  [/^(kopf|köpfe|koepfe)$/i, 'Kopf'],
+  [/^(handvoll|spritzer|schuss)$/i, '×'],
   [/^(stück|stueck|stk|st|mal|x|×)$/i, '×'],
 ];
 
@@ -149,11 +158,18 @@ function capitalizeGermanItem(name: string): string {
   return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
 }
 
-/**
- * Trennt unpunktierte Spracherkennungs-Ketten wie
- * "3 Kartoffeln 5 Bananen 7 Kiwis 500g Mehl" oder "Kartoffeln Bananen Milch"
- * sauber an Mengen- und Produktgrenzen auf.
- */
+function replaceUnicodeFractions(text: string): string {
+  return text
+    .replace(/(\d+)\s*½/g, (_, n) => `${Number(n) + 0.5}`)
+    .replace(/(\d+)\s*¼/g, (_, n) => `${Number(n) + 0.25}`)
+    .replace(/(\d+)\s*¾/g, (_, n) => `${Number(n) + 0.75}`)
+    .replace(/½/g, '0.5')
+    .replace(/¼/g, '0.25')
+    .replace(/¾/g, '0.75')
+    .replace(/⅓/g, '0.33')
+    .replace(/⅔/g, '0.67');
+}
+
 function splitUnpunctuatedItems(chunk: string): string[] {
   const tokens = chunk.split(/\s+/).filter(Boolean);
   if (tokens.length <= 1) return [chunk];
@@ -170,7 +186,7 @@ function splitUnpunctuatedItems(chunk: string): string[] {
 
     const isPercentFollow = nextLower.startsWith('%') || nextLower.startsWith('prozent');
     const isNumericStart =
-      /^\d+(?:\.\d+)?(?:kg|kilo|kilogramm|g|gr|gramm|pfund|pfd|l|liter|ltr|ml|milliliter|pkg|pck|pack|packung(?:en)?|paket(?:e)?|fl|flaschen?|dosen?|gläser|glas|becher|bund|bünde|netze?|beutel|tüten?|btl|kasten|kästen|scheiben?|tafeln?|rollen?|stück|stk|st|x|×)?$/i.test(
+      /^\d+(?:\.\d+)?(?:kg|kilo|kilogramm|g|gr|gramm|pfund|pfd|l|liter|ltr|ml|milliliter|pkg|pck|pack|packung(?:en)?|paket(?:e)?|fl|flaschen?|dosen?|gläser|glas|becher|bund|bünde|netze?|beutel|tüten?|btl|kasten|kästen|scheiben?|tafeln?|rollen?|el|tl|stück|stk|st|x|×)?$/i.test(
         tok,
       ) && !isPercentFollow;
 
@@ -180,7 +196,8 @@ function splitUnpunctuatedItems(chunk: string): string[] {
     const isFractionWordStart =
       (lower === 'anderthalb' || lower === 'eineinhalb') && Boolean(next);
 
-    const isBoundary = i > 0 && hasProductWord && (isNumericStart || isNumberWordStart || isFractionWordStart);
+    const isBoundary =
+      i > 0 && hasProductWord && (isNumericStart || isNumberWordStart || isFractionWordStart);
 
     if (isBoundary) {
       segments.push(current.join(' '));
@@ -191,7 +208,6 @@ function splitUnpunctuatedItems(chunk: string): string[] {
 
     current.push(tok);
 
-    // Prüfen, ob in diesem Segment schon ein Produktwort (nicht nur Zahl/Einheit) vorkam
     const isPureQtyOrUnit =
       /^\d+(?:\.\d+)?(?:[a-zäöüß×]+)?$/i.test(tok) ||
       GERMAN_NUMBER_WORDS[lower] !== undefined ||
@@ -212,8 +228,6 @@ function splitUnpunctuatedItems(chunk: string): string[] {
     segments.push(current.join(' '));
   }
 
-  // Zweiter Schritt: Reine Produktketten ohne Zahlen/Kommas ("Kartoffeln Bananen Milch") trennen,
-  // sofern es sich nicht um eine bekannte Mehrwort-Phrase oder Adjektiv+Nomen-Kombination handelt.
   const finalChunks: string[] = [];
   for (const seg of segments) {
     const words = seg.split(/\s+/).filter(Boolean);
@@ -240,13 +254,20 @@ function splitUnpunctuatedItems(chunk: string): string[] {
   return finalChunks;
 }
 
-function parseSingleChunk(
-  chunk: string,
-  customOverrides?: Record<string, string>,
-): ParsedItem | null {
+export interface ParseOptions {
+  customIcons?: Record<string, string>;
+  customCategories?: Record<string, string>;
+  customPantryStaples?: string[];
+  rawLineContext?: string;
+}
+
+function parseSingleChunk(chunk: string, options: ParseOptions = {}): ParsedItem | null {
+  const { customIcons, customCategories, customPantryStaples, rawLineContext } = options;
+
   let text = chunk
     .trim()
-    .replace(/^(bitte|noch|ich brauche|wir brauchen|kauf|kaufe|hol|hole)\s+/i, '')
+    .replace(/^(bitte|noch|ich brauche|wir brauchen|kauf|kaufe|hol|hole|ca\.?|etwa|circa|evtl\.?|ggf\.?|etwas|einige|eine prise)\s+/i, '')
+    .replace(/\b(?:nach geschmack|nach bedarf|zum braten|zum anbraten|zum kochen|zum abschmecken|zum garnieren|zum bestreuen|frisch gemahlen)\b/gi, '')
     .replace(/[.;!?]+$/g, '')
     .trim();
 
@@ -256,7 +277,6 @@ function parseSingleChunk(
   let unit = '';
   let explicitQuantity = false;
 
-  // Sonderfälle für Brüche & Wendungen am Anfang
   const fractionPatterns: Array<[RegExp, number]> = [
     [/^(?:ein\s+)?anderthalb\b/i, 1.5],
     [/^(?:ein\s+)?eineinhalb\b/i, 1.5],
@@ -276,10 +296,9 @@ function parseSingleChunk(
     }
   }
 
-  // Numerische Menge am Anfang, z. B. "2 kg", "500g", "1,5 L", "6×"
   if (!explicitQuantity) {
     const numUnitMatch = text.match(
-      /^(\d+(?:[.,]\d+)?)\s*(kg|kilo|kilogramm|g|gr|gramm|pfund|pfd|l|liter|ltr|ml|milliliter|pkg|pck|packung(?:en)?|paket(?:e)?|pack|fl|flaschen?|dosen?|gläser|glas|becher|bund|bünde|netze?|beutel|tüten?|btl|kasten|kästen|scheiben?|tafeln?|rollen?|stück|stk|st|x|×)?(?=\s|$)\s*/i,
+      /^(\d+(?:[.,]\d+)?)\s*(kg|kilo|kilogramm|g|gr|gramm|pfund|pfd|l|liter|ltr|ml|milliliter|pkg|pck|packung(?:en)?|paket(?:e)?|pack|fl|flaschen?|dosen?|gläser|glas|becher|bund|bünde|netze?|beutel|tüten?|btl|kasten|kästen|scheiben?|tafeln?|rollen?|el|esslöffel|tl|teelöffel|prisen?|zehen?|stangen?|zweige?|köpfe|kopf|stück|stk|st|x|×)?(?=\s|$)\s*/i,
     );
     if (numUnitMatch) {
       quantity = parseFloat(numUnitMatch[1].replace(',', '.'));
@@ -289,7 +308,6 @@ function parseSingleChunk(
       }
       text = text.slice(numUnitMatch[0].length).trim();
     } else {
-      // Deutsches Zahlwort am Anfang
       const firstWordMatch = text.match(/^([a-zäöüß]+)(?=\s|$)\s*/i);
       if (firstWordMatch) {
         const word = firstWordMatch[1].toLowerCase();
@@ -302,7 +320,6 @@ function parseSingleChunk(
     }
   }
 
-  // Einheit prüfen, falls sie nach der Zahl/Wort separat steht ("zwei Kilo Kartoffeln")
   if (!unit) {
     const unitMatch = text.match(/^([a-zäöüß×]+)(?=\s|$)\s*/i);
     if (unitMatch) {
@@ -314,23 +331,25 @@ function parseSingleChunk(
     }
   }
 
-  // Pfund in Gramm umrechnen (1 Pfund = 500 g)
   if (unit === 'pfund') {
     quantity = Math.round(quantity * 500);
     unit = 'g';
   }
 
-  // Füllwörter wie "von" oder "mal" entfernen ("2 Beutel von den Chips")
-  text = text.replace(/^(?:von|mal|stück)\s+/i, '').trim();
+  text = text
+    .replace(/^(?:von|mal|stück)\s+/i, '')
+    .replace(/,\s*(?:gehackt|gewürfelt|geschnitten|in scheiben|gerieben|geschält|klein geschnitten)$/i, '')
+    .trim();
   text = text.replace(/_UND_/g, ' und ');
 
   if (!text) return null;
 
   const cleanName = capitalizeGermanItem(text);
-  const categoryId = guessCategoryForItem(cleanName);
+  const categoryId = guessCategoryForItem(cleanName, customCategories);
   const finalUnit = unit || (explicitQuantity ? '×' : guessDefaultUnitForItem(cleanName));
   const fallbackIcon = CATEGORY_ICON_MAP.get(categoryId) ?? '📦';
-  const icon = resolveItemIcon(cleanName, fallbackIcon, customOverrides);
+  const icon = resolveItemIcon(cleanName, fallbackIcon, customIcons);
+  const staple = isPantryStaple(cleanName, rawLineContext ?? chunk, customPantryStaples);
 
   return {
     name: cleanName,
@@ -338,23 +357,37 @@ function parseSingleChunk(
     unit: finalUnit || '×',
     categoryId,
     icon,
+    isPantryStaple: staple,
   };
 }
 
 /**
- * Zerlegt gesprochene oder getippte deutsche Einkaufs-Phrasen deterministisch
+ * Zerlegt gesprochene oder kopierte deutsche Einkaufs-Phrasen deterministisch
  * in strukturierte Artikel — sowohl mit Kommas ("3 Kartoffeln, 5 Bananen, 500g Mehl")
  * als auch ohne Kommas ("3 Kartoffeln 5 Bananen 7 Kiwis 500g Mehl").
  */
 export function parseGermanVoiceInput(
   raw: string,
-  customOverrides?: Record<string, string>,
+  customOverrides?: Record<string, string> | ParseOptions,
 ): ParsedItem[] {
   if (!raw || !raw.trim()) return [];
 
-  let prepared = raw.trim();
-  // Dezimalkomma in Zahlen (z. B. "1,5 Liter") schützen, bevor am Listen-Komma getrennt wird
+  const options: ParseOptions =
+    customOverrides &&
+    ('customIcons' in customOverrides ||
+      'customCategories' in customOverrides ||
+      'customPantryStaples' in customOverrides ||
+      'rawLineContext' in customOverrides)
+      ? (customOverrides as ParseOptions)
+      : { customIcons: customOverrides as Record<string, string> | undefined };
+
+  let prepared = replaceUnicodeFractions(raw.trim());
   prepared = prepared.replace(/(\d),(\d)/g, '$1.$2');
+  // Rezept-Zusätze und Ungefähr-Angaben vor dem Trennen entfernen (z. B. "ca. 2 Zwiebeln, gewürfelt")
+  prepared = prepared
+    .replace(/\b(?:ca\.?|circa|etwa|evtl\.?|ggf\.?|etwas|einige|eine\s+prise)\s+/gi, '')
+    .replace(/,\s*(?:fein\s+|grob\s+|klein\s+)?(?:gehackt|gewürfelt|geschnitten|in\s+scheiben|gerieben|geschält|abgetropft|entkernt|halbiert|geviertelt|frisch\s+gemahlen)\b/gi, '')
+    .replace(/\b(?:nach\s+geschmack|nach\s+bedarf|zum\s+braten|zum\s+anbraten|zum\s+kochen|zum\s+abschmecken|zum\s+garnieren|zum\s+bestreuen|frisch\s+gemahlen)\b/gi, '');
   for (const [pattern, replacement] of PROTECTED_PHRASES) {
     prepared = prepared.replace(pattern, replacement);
   }
@@ -368,7 +401,10 @@ export function parseGermanVoiceInput(
 
   const parsed: ParsedItem[] = [];
   for (const chunk of chunks) {
-    const item = parseSingleChunk(chunk, customOverrides);
+    const item = parseSingleChunk(chunk, {
+      ...options,
+      rawLineContext: options.rawLineContext ?? raw,
+    });
     if (item) {
       parsed.push(item);
     }

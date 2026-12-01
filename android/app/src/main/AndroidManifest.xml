@@ -22,6 +22,22 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Direkter QR-/Deep-Link in die Korbly Android-App (korbly://sync?...) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="korbly" android:host="sync" />
+            </intent-filter>
+
+            <!-- GitHub-Pages-Sync-Links ebenfalls mit Korbly verknüpfen -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="roteweste-cloud.github.io" android:pathPrefix="/korbly" />
+            </intent-filter>
+
         </activity>
 
         <provider
@@ -39,6 +55,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
 
     <queries>
         <intent>

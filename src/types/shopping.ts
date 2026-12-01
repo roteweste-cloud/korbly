@@ -70,6 +70,7 @@ export interface ParsedItem {
   categoryId: string;
   icon: string;
   note?: string;
+  isPantryStaple?: boolean;
 }
 
 export type UndoEntry =

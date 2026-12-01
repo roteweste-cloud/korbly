@@ -1,4 +1,14 @@
-import { Check, Loader2, Mic, MicOff, Sparkles, X } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  ClipboardPaste,
+  Loader2,
+  Mic,
+  MicOff,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useVoiceInput } from '../hooks/useVoiceInput';
 import { parseWithGemini } from '../services/gemini/geminiParser';
@@ -13,16 +23,26 @@ interface GeminiImportModalProps {
   activeListId: string;
   geminiConfig: GeminiConfig;
   customIcons: Record<string, string>;
+  customCategories: Record<string, string>;
+  customPantryStaples: string[];
   onImport: (items: ParsedItem[], targetListId: string) => void;
   onOpenGeminiSettings: () => void;
   onClose: () => void;
 }
 
 const EXAMPLE_PROMPTS = [
+  '500g Rinderhack\n2 Zwiebeln\n1 Dose Passierte Tomaten\n500g Spaghetti\n1 EL Olivenöl\nRinderbrühe\nSalz und Pfeffer',
   'Spaghetti Bolognese für 4 Personen',
-  '2 kg Kartoffeln, 6 Äpfel, Hafermilch und Gouda',
-  'Zutaten für Pfannkuchen',
 ];
+
+type PreviewItem = ParsedItem & { selected: boolean };
+
+function applyPantrySelection(items: ParsedItem[], excludePantry: boolean): PreviewItem[] {
+  return items.map((it) => ({
+    ...it,
+    selected: excludePantry ? !it.isPantryStaple : true,
+  }));
+}
 
 export function GeminiImportModal({
   initialItems,
@@ -31,27 +51,50 @@ export function GeminiImportModal({
   activeListId,
   geminiConfig,
   customIcons,
+  customCategories,
+  customPantryStaples,
   onImport,
   onOpenGeminiSettings,
   onClose,
 }: GeminiImportModalProps) {
   const [promptText, setPromptText] = useState('');
   const [targetListId, setTargetListId] = useState(activeListId);
-  const [previewItems, setPreviewItems] = useState<Array<ParsedItem & { selected: boolean }>>(() =>
-    (initialItems ?? []).map((it) => ({ ...it, selected: true })),
+  const [excludePantry, setExcludePantry] = useState(true);
+  const [showSkipped, setShowSkipped] = useState(false);
+  const [previewItems, setPreviewItems] = useState<PreviewItem[]>(() =>
+    applyPantrySelection(initialItems ?? [], true),
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialItems && initialItems.length > 0) {
-      setPreviewItems(initialItems.map((it) => ({ ...it, selected: true })));
+      setPreviewItems(applyPantrySelection(initialItems, excludePantry));
     }
-  }, [initialItems]);
+  }, [initialItems, excludePantry]);
 
   const voice = useVoiceInput((transcript) => {
-    setPromptText((prev) => (prev ? `${prev}, ${transcript}` : transcript));
+    setPromptText((prev) => (prev ? `${prev}\n${transcript}` : transcript));
   });
+
+  const runLocalParse = (text: string, shouldExclude = excludePantry) => {
+    const clean = text.trim();
+    if (!clean) {
+      setPreviewItems([]);
+      return;
+    }
+    const localItems = parseSharedText(clean, {
+      customIcons,
+      customCategories,
+      customPantryStaples,
+    });
+    if (localItems.length === 0) {
+      setError('Keine Artikel erkannt. Bitte Zutaten durch Komma oder Zeilenumbruch trennen.');
+      return;
+    }
+    setError(null);
+    setPreviewItems(applyPantrySelection(localItems, shouldExclude));
+  };
 
   const handleAnalyze = async (useAi: boolean) => {
     const clean = promptText.trim();
@@ -62,7 +105,7 @@ export function GeminiImportModal({
       setLoading(true);
       try {
         const items = await parseWithGemini(clean, categories, geminiConfig, customIcons);
-        setPreviewItems(items.map((it) => ({ ...it, selected: true })));
+        setPreviewItems(applyPantrySelection(items, excludePantry));
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Gemini-Anfrage fehlgeschlagen.');
       } finally {
@@ -71,14 +114,37 @@ export function GeminiImportModal({
       return;
     }
 
-    // Lokaler Fallback (ohne API-Key oder bei Text-Paste aus der Gemini-App)
-    const localItems = parseSharedText(clean, customIcons);
-    if (localItems.length === 0) {
-      setError('Keine Artikel erkannt. Bitte Zutaten durch Komma oder Zeilenumbruch trennen.');
-      return;
-    }
-    setPreviewItems(localItems.map((it) => ({ ...it, selected: true })));
+    runLocalParse(clean);
   };
+
+  const handlePasteClipboard = async () => {
+    setError(null);
+    try {
+      const clip = await navigator.clipboard.readText();
+      if (!clip.trim()) {
+        setError('Die Zwischenablage ist aktuell leer.');
+        return;
+      }
+      setPromptText(clip);
+      runLocalParse(clip);
+    } catch {
+      setError('Direktes Einfügen blockiert — bitte einfach ins Textfeld lange drücken und „Einfügen“ wählen.');
+    }
+  };
+
+  const handleToggleExcludePantry = (checked: boolean) => {
+    setExcludePantry(checked);
+    setPreviewItems((prev) =>
+      prev.map((it) => (it.isPantryStaple ? { ...it, selected: !checked } : it)),
+    );
+  };
+
+  const regularItems = previewItems
+    .map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => !item.isPantryStaple || !excludePantry);
+  const skippedPantryItems = previewItems
+    .map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => Boolean(item.isPantryStaple) && excludePantry);
 
   const selectedCount = previewItems.filter((i) => i.selected).length;
   const activeLists = lists.filter((l) => !l.deletedAt);
@@ -99,10 +165,10 @@ export function GeminiImportModal({
             </span>
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                Gemini & Smart-Import
+                Liste einfügen & Smart-Import
               </h2>
               <p className="text-[11px] text-slate-500">
-                Gericht wünschen, Zutaten einfügen oder diktieren
+                Ganze Einkaufsliste oder Rezept per Copy & Paste übernehmen
               </p>
             </div>
           </div>
@@ -118,12 +184,29 @@ export function GeminiImportModal({
 
         {/* Eingabe-Bereich */}
         <div className="space-y-2.5">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => void handlePasteClipboard()}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/80 py-2 text-xs font-bold text-indigo-700 transition active:scale-95 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300"
+            >
+              <ClipboardPaste className="h-4 w-4" />
+              Aus Zwischenablage einfügen & erkennen
+            </button>
+          </div>
+
           <div className="relative">
             <textarea
               value={promptText}
-              onChange={(e) => setPromptText(e.target.value)}
-              rows={3}
-              placeholder="z. B. „Zutaten für Thai-Curry für 4 Personen“ oder kopierte Liste aus der Gemini-App einfügen..."
+              onChange={(e) => {
+                const val = e.target.value;
+                setPromptText(val);
+                if (val.includes('\n')) {
+                  runLocalParse(val);
+                }
+              }}
+              rows={4}
+              placeholder={'Ganze Zutaten- oder Einkaufsliste hier einfügen (eine Zutat pro Zeile oder mit Komma)...\nz. B.\n500g Rinderhack\n2 Zwiebeln\nRinderbrühe\nSalz und Pfeffer'}
               className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 pr-11 text-sm text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
             <button
@@ -140,49 +223,70 @@ export function GeminiImportModal({
             </button>
           </div>
 
+          {/* Vorrats-Filter */}
+          <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 dark:border-slate-800 dark:bg-slate-800/40">
+            <div>
+              <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                Vorrats-Basics weglassen
+              </div>
+              <div className="text-[10px] text-slate-500">
+                Gewürze (Salz, Pfeffer, Paprika…), Brühe, Öl, Essig & Wasser automatisch abwählen
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={excludePantry}
+              onChange={(e) => handleToggleExcludePantry(e.target.checked)}
+              className="h-4 w-4 shrink-0 rounded accent-emerald-600"
+            />
+          </label>
+
           <div className="flex flex-wrap gap-1.5">
-            {EXAMPLE_PROMPTS.map((ex) => (
+            {EXAMPLE_PROMPTS.map((ex, i) => (
               <button
-                key={ex}
+                key={i}
                 type="button"
-                onClick={() => setPromptText(ex)}
+                onClick={() => {
+                  setPromptText(ex);
+                  if (ex.includes('\n')) runLocalParse(ex);
+                }}
                 className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-300"
               >
-                {ex}
+                {i === 0 ? 'Beispiel: Rezept-Zutaten' : ex}
               </button>
             ))}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={!promptText.trim()}
+              onClick={() => void handleAnalyze(false)}
+              className="flex-1 rounded-xl bg-slate-900 px-3.5 py-2.5 text-xs font-bold text-white disabled:opacity-40 dark:bg-slate-700"
+            >
+              Liste erkennen
+            </button>
+
             {geminiConfig.apiKey.trim() ? (
               <button
                 type="button"
                 disabled={loading || !promptText.trim()}
                 onClick={() => void handleAnalyze(true)}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-50"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                Mit Gemini zerlegen
+                Mit Gemini
               </button>
             ) : (
               <button
                 type="button"
                 onClick={onOpenGeminiSettings}
-                className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300"
+                className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2.5 text-xs font-bold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300"
               >
                 <Sparkles className="h-3.5 w-3.5" />
-                Gemini-Key einrichten (0 €)
+                Gemini-Key
               </button>
             )}
-
-            <button
-              type="button"
-              disabled={!promptText.trim()}
-              onClick={() => void handleAnalyze(false)}
-              className="rounded-xl bg-slate-100 px-3.5 py-2.5 text-xs font-bold text-slate-700 disabled:opacity-40 dark:bg-slate-800 dark:text-slate-200"
-            >
-              Lokal erkennen
-            </button>
           </div>
         </div>
 
@@ -197,7 +301,7 @@ export function GeminiImportModal({
           <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                Erkannte Artikel ({selectedCount}/{previewItems.length})
+                Zum Einkauf ({selectedCount} ausgewählt)
               </span>
               <select
                 value={targetListId}
@@ -212,8 +316,8 @@ export function GeminiImportModal({
               </select>
             </div>
 
-            <div className="max-h-60 space-y-1.5 overflow-y-auto pr-1">
-              {previewItems.map((item, idx) => {
+            <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
+              {regularItems.map(({ item, idx }) => {
                 const cat = categories.find((c) => c.id === item.categoryId);
                 return (
                   <label
@@ -250,6 +354,58 @@ export function GeminiImportModal({
                   </label>
                 );
               })}
+
+              {skippedPantryItems.length > 0 && (
+                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-2 dark:border-slate-800 dark:bg-slate-800/30">
+                  <button
+                    type="button"
+                    onClick={() => setShowSkipped((v) => !v)}
+                    className="flex w-full items-center justify-between text-left text-[11px] font-semibold text-slate-500 dark:text-slate-400"
+                  >
+                    <span className="truncate">
+                      Übersprungen (Vorrat):{' '}
+                      {skippedPantryItems.map((x) => x.item.name).join(', ')} (
+                      {skippedPantryItems.length})
+                    </span>
+                    {showSkipped ? (
+                      <ChevronUp className="h-3.5 w-3.5 shrink-0" />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+                    )}
+                  </button>
+
+                  {showSkipped && (
+                    <div className="mt-2 space-y-1">
+                      {skippedPantryItems.map(({ item, idx }) => (
+                        <label
+                          key={`skip-${item.name}-${idx}`}
+                          className="flex cursor-pointer items-center gap-2 rounded-lg bg-white/80 px-2 py-1 text-xs dark:bg-slate-900/60"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={item.selected}
+                            onChange={() =>
+                              setPreviewItems((prev) =>
+                                prev.map((p, i) =>
+                                  i === idx ? { ...p, selected: !p.selected } : p,
+                                ),
+                              )
+                            }
+                            className="h-3.5 w-3.5 rounded accent-emerald-600"
+                          />
+                          <span>{item.icon}</span>
+                          <span className="flex-1 truncate text-slate-700 dark:text-slate-300">
+                            {item.name}
+                          </span>
+                          <span className="text-[11px] text-slate-400">
+                            {formatQuantityLabel(item.quantity, item.unit)}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <button
