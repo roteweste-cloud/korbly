@@ -1,6 +1,7 @@
 import type { ProductMemory, ShopLayout, ShoppingItem } from '../types/shopping';
 import { formatEur } from '../utils/priceMemory';
 import { formatQuantityLabel } from '../utils/voiceParser';
+import { ItemVisual } from './ItemVisual';
 import { QuantityBadge } from './QuantityBadge';
 
 interface ItemTileProps {
@@ -45,9 +46,13 @@ export function ItemTile({
             className="h-7 w-1 shrink-0 rounded-full"
             style={{ backgroundColor: categoryColor }}
           />
-          <span className="text-2xl leading-none select-none" aria-hidden="true">
-            {item.icon}
-          </span>
+          <ItemVisual
+            icon={item.icon}
+            name={item.name}
+            customIcon={item.customIcon}
+            sizePx={26}
+            className="text-2xl"
+          />
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
               {item.name}
@@ -108,14 +113,13 @@ export function ItemTile({
       />
 
       {/* Großes visuelles Artikel-Symbol */}
-      <span
-        className={`mt-1 select-none leading-none ${
-          isTwoCol ? 'text-[44px]' : 'text-[36px]'
-        }`}
-        aria-hidden="true"
-      >
-        {item.icon}
-      </span>
+      <ItemVisual
+        icon={item.icon}
+        name={item.name}
+        customIcon={item.customIcon}
+        sizePx={isTwoCol ? 44 : 36}
+        className={`mt-1 ${isTwoCol ? 'text-[44px]' : 'text-[36px]'}`}
+      />
 
       {/* Kurzer Artikelname + optionale Notiz */}
       <div className="mt-1 w-full">

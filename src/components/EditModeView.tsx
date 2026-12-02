@@ -37,7 +37,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { CATEGORY_COLORS } from '../data/defaultCategories';
 import { searchCatalog } from '../data/productCatalog';
 import { useVoiceInput } from '../hooks/useVoiceInput';
@@ -59,7 +59,26 @@ import {
 } from '../utils/priceMemory';
 import { getCanonicalProductKey } from '../utils/quantityMerge';
 import { formatQuantityLabel, parseGermanVoiceInput } from '../utils/voiceParser';
+import { ItemVisual } from './ItemVisual';
 import { QuantityBadge } from './QuantityBadge';
+
+function hexToRgbTriplet(hex: string): string {
+  const clean = hex.replace('#', '').trim();
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : clean;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) {
+    return '100, 116, 139';
+  }
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return `${r}, ${g}, ${b}`;
+}
 
 interface EditModeViewProps {
   categories: Category[];
@@ -101,6 +120,7 @@ interface EditModeViewProps {
 
 interface SortableItemRowProps {
   item: ShoppingItem;
+  canDrag: boolean;
   memory?: ProductMemory;
   priceEstimate?: ItemPriceEstimate | null;
   onStepQty: (item: ShoppingItem, delta: number) => void;
@@ -110,6 +130,7 @@ interface SortableItemRowProps {
 
 function SortableItemRow({
   item,
+  canDrag,
   memory,
   priceEstimate,
   onStepQty,
@@ -118,6 +139,7 @@ function SortableItemRow({
 }: SortableItemRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: `item:${item.id}`,
+    disabled: !canDrag,
   });
 
   const style = {
@@ -131,20 +153,22 @@ function SortableItemRow({
     <div
       ref={setNodeRef}
       style={style}
-      className={`flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-2 py-2 shadow-2xs transition dark:border-slate-800 dark:bg-slate-900 ${
+      className={`flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-2.5 py-2 shadow-2xs transition dark:border-slate-800 dark:bg-slate-900 ${
         isDragging ? 'z-20 opacity-40 ring-2 ring-indigo-500' : ''
       }`}
     >
-      {/* Touch-optimierter Drag-Handle */}
-      <button
-        type="button"
-        {...attributes}
-        {...listeners}
-        aria-label={`${item.name} verschieben`}
-        className="flex h-8 w-6 shrink-0 cursor-grab items-center justify-center rounded-md text-slate-400 touch-none hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing dark:hover:bg-slate-800"
-      >
-        <GripVertical className="h-4 w-4" />
-      </button>
+      {/* Touch-optimierter Drag-Handle (nur im Bearbeitungsmodus sichtbar) */}
+      {canDrag && (
+        <button
+          type="button"
+          {...attributes}
+          {...listeners}
+          aria-label={`${item.name} verschieben`}
+          className="flex h-8 w-6 shrink-0 cursor-grab items-center justify-center rounded-md text-slate-400 touch-none hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing dark:hover:bg-slate-800"
+        >
+          <GripVertical className="h-4 w-4" />
+        </button>
+      )}
 
       {/* Symbol + Name (Antippen öffnet Detail-Sheet) */}
       <button
@@ -152,8 +176,14 @@ function SortableItemRow({
         onClick={() => onEdit(item)}
         className="flex min-w-0 flex-1 items-center gap-2 text-left"
       >
-        <span className="relative shrink-0 text-2xl leading-none select-none">
-          {item.icon}
+        <span className="relative flex h-7 w-7 shrink-0 items-center justify-center text-2xl leading-none select-none">
+          <ItemVisual
+            icon={item.icon}
+            name={item.name}
+            customIcon={item.customIcon}
+            sizePx={26}
+            className="text-2xl"
+          />
           {memory?.photoDataUrl && (
             <img
               src={memory.photoDataUrl}
@@ -228,6 +258,8 @@ interface SortableCategoryBlockProps {
   category: Category;
   items: ShoppingItem[];
   sortCategoriesOnly: boolean;
+  canDragCategory: boolean;
+  canDragItems: boolean;
   isFirst: boolean;
   isLast: boolean;
   listName: string;
@@ -245,6 +277,8 @@ function SortableCategoryBlock({
   category,
   items,
   sortCategoriesOnly,
+  canDragCategory,
+  canDragItems,
   isFirst,
   isLast,
   listName,
@@ -261,33 +295,38 @@ function SortableCategoryBlock({
   const [draftName, setDraftName] = useState(category.name);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: `cat:${category.id}`,
+    disabled: !canDragCategory,
   });
 
-  const style = {
+  const style: CSSProperties & { '--cat-rgb'?: string } = {
     transform: CSS.Transform.toString(transform),
     transition,
+    '--cat-rgb': hexToRgbTriplet(category.color),
   };
 
   return (
     <section
       ref={setNodeRef}
       style={style}
-      className={`rounded-2xl border border-slate-200/80 bg-slate-100/60 p-2 dark:border-slate-800 dark:bg-slate-900/50 ${
+      data-category-id={category.id}
+      className={`category-tinted-card rounded-2xl border p-2 transition-colors ${
         isDragging ? 'z-20 opacity-45 ring-2 ring-indigo-500' : ''
       }`}
     >
-      {/* Kategorie-Kopf mit Drag-Handle zum Verschieben der gesamten Kategorie */}
+      {/* Kategorie-Kopf mit optionalem Drag-Handle im Bearbeitungsmodus */}
       <div className="flex items-center justify-between gap-2 px-1 py-1">
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
-          <button
-            type="button"
-            {...attributes}
-            {...listeners}
-            aria-label={`Kategorie ${category.name} verschieben`}
-            className="flex h-7 w-6 shrink-0 cursor-grab items-center justify-center rounded-md text-slate-400 touch-none hover:bg-white hover:text-slate-700 active:cursor-grabbing dark:hover:bg-slate-800"
-          >
-            <GripVertical className="h-4 w-4" />
-          </button>
+          {canDragCategory && (
+            <button
+              type="button"
+              {...attributes}
+              {...listeners}
+              aria-label={`Kategorie ${category.name} verschieben`}
+              className="flex h-7 w-6 shrink-0 cursor-grab items-center justify-center rounded-md text-slate-500 touch-none hover:bg-white/80 hover:text-slate-800 active:cursor-grabbing dark:text-slate-400 dark:hover:bg-slate-800"
+            >
+              <GripVertical className="h-4 w-4" />
+            </button>
+          )}
           <span
             className="h-2.5 w-2.5 shrink-0 rounded-full"
             style={{ backgroundColor: category.color }}
@@ -396,6 +435,7 @@ function SortableCategoryBlock({
                   <SortableItemRow
                     key={item.id}
                     item={item}
+                    canDrag={canDragItems}
                     memory={mem}
                     priceEstimate={est}
                     onStepQty={onStepQty}
@@ -445,6 +485,7 @@ export function EditModeView({
 }: EditModeViewProps) {
   const [query, setQuery] = useState('');
   const [sortCategoriesOnly, setSortCategoriesOnly] = useState(false);
+  const [reorderMode, setReorderMode] = useState(false);
   const [showNewCategory, setShowNewCategory] = useState(false);
   const [newCatName, setNewCatName] = useState('');
   const [newCatIcon, setNewCatIcon] = useState('🏷️');
@@ -553,13 +594,14 @@ export function EditModeView({
   };
 
   const handleDragStart = (event: DragStartEvent) => {
+    if (!reorderMode && !sortCategoriesOnly) return;
     setActiveDragId(String(event.active.id));
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveDragId(null);
-    if (!over) return;
+    if (!over || (!reorderMode && !sortCategoriesOnly)) return;
 
     const activeId = String(active.id);
     const overId = String(over.id);
@@ -754,7 +796,7 @@ export function EditModeView({
                   className="flex w-full items-center justify-between gap-2 border-b border-slate-100 px-3 py-2 text-left transition last:border-b-0 hover:bg-indigo-50/70 dark:border-slate-800 dark:hover:bg-indigo-950/40"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="text-xl leading-none">{sug.icon}</span>
+                    <ItemVisual icon={sug.icon} name={sug.name} sizePx={22} className="text-xl" />
                     <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {sug.name}
                     </span>
@@ -802,7 +844,7 @@ export function EditModeView({
                   onClick={() => onAcceptRestock(sug)}
                   className="flex items-center gap-1.5 py-1 pl-2.5 pr-1.5 text-left transition active:scale-95"
                 >
-                  <span className="text-sm leading-none">{sug.icon}</span>
+                  <ItemVisual icon={sug.icon} name={sug.name} sizePx={16} className="text-sm" />
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
                     + {sug.name}
                   </span>
@@ -849,7 +891,7 @@ export function EditModeView({
               }
               className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs transition active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
             >
-              <span>{r.icon}</span>
+              <ItemVisual icon={r.icon} name={r.name} sizePx={16} className="text-sm" />
               <span>+ {r.name}</span>
             </button>
           ))}
@@ -891,7 +933,10 @@ export function EditModeView({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setSortCategoriesOnly((v) => !v)}
+            onClick={() => {
+              setSortCategoriesOnly((v) => !v);
+              setReorderMode(false);
+            }}
             className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
               sortCategoriesOnly
                 ? 'bg-indigo-600 text-white shadow-xs'
@@ -900,6 +945,24 @@ export function EditModeView({
           >
             <ArrowUpDown className="h-3.5 w-3.5" />
             {sortCategoriesOnly ? 'Laufweg fertig' : 'Kategorien'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setReorderMode((v) => !v);
+              setSortCategoriesOnly(false);
+            }}
+            aria-pressed={reorderMode}
+            title="Kategorien und Artikel per Drag & Drop sortieren"
+            className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
+              reorderMode
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'bg-white text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'
+            }`}
+          >
+            {reorderMode ? <Check className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}
+            {reorderMode ? 'Fertig' : 'Bearbeiten'}
           </button>
 
           {budget.knownCount > 0 && (
@@ -1021,6 +1084,8 @@ export function EditModeView({
                   category={cat}
                   items={itemsByCategory.get(cat.id) ?? []}
                   sortCategoriesOnly={sortCategoriesOnly}
+                  canDragCategory={reorderMode || sortCategoriesOnly}
+                  canDragItems={reorderMode}
                   isFirst={index === 0}
                   isLast={index === visibleCategories.length - 1}
                   listName={listName}
@@ -1041,7 +1106,13 @@ export function EditModeView({
         <DragOverlay>
           {draggedItem ? (
             <div className="flex items-center gap-2 rounded-xl border border-indigo-400 bg-white px-3 py-2 shadow-xl dark:bg-slate-900">
-              <span className="text-2xl">{draggedItem.icon}</span>
+              <ItemVisual
+                icon={draggedItem.icon}
+                name={draggedItem.name}
+                customIcon={draggedItem.customIcon}
+                sizePx={24}
+                className="text-2xl"
+              />
               <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 {draggedItem.name}
               </span>

@@ -44,3 +44,13 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+.category-tinted-card {
+  background-color: rgba(var(--cat-rgb, 100, 116, 139), 0.085);
+  border-color: rgba(var(--cat-rgb, 100, 116, 139), 0.22);
+}
+
+.dark .category-tinted-card {
+  background-color: rgba(var(--cat-rgb, 100, 116, 139), 0.14);
+  border-color: rgba(var(--cat-rgb, 100, 116, 139), 0.30);
+}

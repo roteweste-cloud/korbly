@@ -219,4 +219,43 @@ describe('Feature #17: Kassenbon-Scanner, Preis-Gedächtnis & WG-Split', () => {
     });
     expect(state.priceHistory.lippenbalsam).toBeUndefined();
   });
+
+  it('erkennt Lidl-Abkürzungen & zweizeilige Mengenzeilen und speichert Foto-only-Bons', () => {
+    const lidlReceipt = `
+      LIDL Dienstleistung GmbH
+      MILBONA SAUERRAHM         0,79 A
+      BELBAKE MANDELN GEM.
+        2 x 1,49                2,98 A
+      SUMME                     3,77
+    `;
+    const parsed = parseReceiptTextLocally(lidlReceipt);
+    expect(parsed.storeName).toBe('Lidl');
+    expect(parsed.totalEur).toBe(3.77);
+    expect(parsed.items).toHaveLength(2);
+    expect(parsed.items[0].normalizedName).toBe('Sauerrahm');
+    expect(parsed.items[1]).toMatchObject({
+      normalizedName: 'Mandeln Gemahlen',
+      quantity: 2,
+      totalPriceEur: 2.98,
+    });
+
+    const store = useShoppingStore.getState();
+    store.saveReceiptAndPrices({
+      storeName: 'Lidl',
+      listId: store.activeListId,
+      totalEur: 24.8,
+      items: [],
+      photoDataUrl: 'data:image/webp;base64,AAAA',
+      note: 'Wocheneinkauf',
+    });
+
+    const state = useShoppingStore.getState();
+    expect(state.receipts[0]).toMatchObject({
+      storeName: 'Lidl',
+      totalEur: 24.8,
+      itemCount: 0,
+      photoDataUrl: 'data:image/webp;base64,AAAA',
+      note: 'Wocheneinkauf',
+    });
+  });
 });

@@ -230,6 +230,8 @@ export interface ShoppingState {
     purchasedAt?: number;
     items: ReceiptLineItem[];
     totalEur: number;
+    photoDataUrl?: string;
+    note?: string;
   }) => void;
   recordSingleItemPrice: (
     itemName: string,
@@ -1236,7 +1238,7 @@ export const useShoppingStore = create<ShoppingState>()(
         });
       },
 
-      saveReceiptAndPrices: ({ storeName, listId, purchasedAt, items, totalEur }) => {
+      saveReceiptAndPrices: ({ storeName, listId, purchasedAt, items, totalEur, photoDataUrl, note }) => {
         const cleanStore = storeName.trim() || 'Supermarkt';
         const ts = purchasedAt ?? Date.now();
         const sharedTotalEur =
@@ -1256,6 +1258,8 @@ export const useShoppingStore = create<ShoppingState>()(
           sharedTotalEur,
           privateTotalEur,
           itemCount: items.length,
+          photoDataUrl: photoDataUrl || undefined,
+          note: note?.trim() || undefined,
         };
 
         setState((s) => {

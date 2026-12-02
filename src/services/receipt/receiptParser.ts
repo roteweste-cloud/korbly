@@ -7,6 +7,7 @@ export interface ParsedReceiptResult {
   totalEur: number;
   purchasedAt: number;
   items: ReceiptLineItem[];
+  rawOcrText?: string;
 }
 
 const KNOWN_STORES: Array<[RegExp, string]> = [
@@ -36,6 +37,28 @@ function makeReceiptItemId(idx: number): string {
   return `rcpt_item_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
 }
 
+const STORE_BRAND_PREFIX_RE =
+  /^(?:milbona|belbake|chef\s*select|freshona|vemondo|solevita|dulano|pikok|kania|combino|crownfield|alesto|fin\s*carre|snack\s*day|w5|cien|floralys|lupilu|gut\s*&\s*g\.?|ja!|k-classic|rewe\s*beste\s*wahl|milsani|goldähren)\s+/i;
+
+const RECEIPT_ABBREV_RULES: Array<[RegExp, string]> = [
+  [/\bgem\.?\b/gi, 'gemahlen'],
+  [/\bgeh\.?\b/gi, 'gehackt'],
+  [/\bgesch\.?\b/gi, 'geschält'],
+  [/\bsauerra\.?\b/gi, 'Sauerrahm'],
+  [/\bschlagsa\.?\b/gi, 'Schlagsahne'],
+  [/\bhaferdr\.?\b/gi, 'Hafermilch'],
+  [/\bvollm\.?\b/gi, 'Vollmilch'],
+  [/\bfrischk\.?\b/gi, 'Frischkäse'],
+  [/\bnaturjog\.?\b/gi, 'Naturjoghurt'],
+  [/\bhimb\.?\b/gi, 'Himbeer'],
+  [/\berdb\.?\b/gi, 'Erdbeer'],
+  [/\bkartof\.?\b/gi, 'Kartoffeln'],
+  [/\bbrötch\.?\b/gi, 'Brötchen'],
+  [/\bweizenm\.?\b/gi, 'Weizenmehl'],
+  [/\bhaseln\.?\b/gi, 'Haselnüsse'],
+  [/\bpass\.?\s+tom\.?\b/gi, 'Passierte Tomaten'],
+];
+
 function cleanProductName(raw: string): string {
   return raw
     .replace(/\s+/g, ' ')
@@ -43,8 +66,28 @@ function cleanProductName(raw: string): string {
     .trim();
 }
 
+export function normalizeReceiptProductName(raw: string): string {
+  let text = cleanProductName(raw);
+  const wasAllCaps = text === text.toUpperCase() && /[A-ZÄÖÜ]{3,}/.test(text);
+  text = text.replace(STORE_BRAND_PREFIX_RE, '').trim();
+  for (const [re, replacement] of RECEIPT_ABBREV_RULES) {
+    text = text.replace(re, replacement);
+  }
+  text = text.replace(/\s+/g, ' ').trim();
+  if (!text) return cleanProductName(raw);
+  // Groß-/Kleinschreibung glätten, wenn der Bon komplett in GROSSBUCHSTABEN war
+  if (wasAllCaps) {
+    text = text
+      .toLowerCase()
+      .replace(/(^|\s|-)([a-zäöüß])/g, (_, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`);
+  }
+  return text;
+}
+
 /**
- * Offline-Parser für kopierten deutschen eBon-/Kassenbon-Text (ohne KI-Aufruf).
+ * Offline-Parser für kopierten oder per lokalem OCR erkannten deutschen Kassenbon-Text (ohne KI-Aufruf).
+ * Unterstützt einzeilige ("Milbona Sauerrahm 0,79 A") sowie zweizeilige Lidl/Aldi-Mengenzeilen
+ * ("Belbake Mandeln gem." + nächste Zeile "2 x 1,49  2,98 A").
  */
 export function parseReceiptTextLocally(
   rawText: string,
@@ -56,7 +99,7 @@ export function parseReceiptTextLocally(
     .filter(Boolean);
 
   let storeName = fallbackStoreName;
-  for (const line of lines.slice(0, 8)) {
+  for (const line of lines.slice(0, 10)) {
     const found = KNOWN_STORES.find(([re]) => re.test(line));
     if (found) {
       storeName = found[1];
@@ -66,6 +109,7 @@ export function parseReceiptTextLocally(
 
   let explicitTotal: number | null = null;
   const items: ReceiptLineItem[] = [];
+  let pendingNameLine: string | null = null;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -76,15 +120,52 @@ export function parseReceiptTextLocally(
       if (Number.isFinite(parsedSum) && parsedSum > 0) {
         explicitTotal = Math.round(parsedSum * 100) / 100;
       }
+      pendingNameLine = null;
       continue;
     }
 
-    if (SKIP_LINE_RE.test(line)) continue;
+    if (SKIP_LINE_RE.test(line)) {
+      pendingNameLine = null;
+      continue;
+    }
+
+    // Zweizeiliges Discounter-Muster: Zeile enthält nur "2 x 1,49   2,98 A" (Artikelname stand eine Zeile drüber)
+    const qtyOnlyLine = line.match(
+      /^(\d+)\s*[x×*]\s*\d{1,4}[.,]\d{2}\s+(-?\d{1,4}[.,]\d{2})\s*(?:€|EUR)?\s*[AB12*]?\s*$/i,
+    );
+    if (qtyOnlyLine && pendingNameLine) {
+      const qty = parseInt(qtyOnlyLine[1], 10);
+      const totalPriceEur = parseFloat(qtyOnlyLine[2].replace(',', '.'));
+      if (Number.isFinite(qty) && qty > 0 && Number.isFinite(totalPriceEur) && totalPriceEur > 0) {
+        const cleanedRaw = cleanProductName(pendingNameLine);
+        items.push({
+          id: makeReceiptItemId(items.length),
+          rawName: cleanedRaw,
+          normalizedName: normalizeReceiptProductName(cleanedRaw),
+          quantity: qty,
+          unit: '×',
+          totalPriceEur: Math.round(totalPriceEur * 100) / 100,
+          isPrivate: false,
+          includeInHistory: true,
+        });
+      }
+      pendingNameLine = null;
+      continue;
+    }
 
     // Preis am Zeilenende extrahieren: z. B. "Bio Haferdrink 1,49 A" oder "2 x Milch 2,98 €"
     const priceMatch = line.match(/(-?\d{1,4}[.,]\d{2})\s*(?:€|EUR)?\s*[AB12*]?\s*$/i);
-    if (!priceMatch) continue;
+    if (!priceMatch) {
+      // Merken als möglicher Artikelname für eine folgende Mengenzeile ("2 x 1,49  2,98")
+      if (/[a-zA-ZäöüÄÖÜ]{3,}/.test(line) && !/^\d{2}[./-]\d{2}[./-]\d{2,4}/.test(line)) {
+        pendingNameLine = line;
+      } else {
+        pendingNameLine = null;
+      }
+      continue;
+    }
 
+    pendingNameLine = null;
     const totalPriceEur = parseFloat(priceMatch[1].replace(',', '.'));
     if (!Number.isFinite(totalPriceEur) || totalPriceEur <= 0) continue;
 
@@ -124,7 +205,7 @@ export function parseReceiptTextLocally(
     items.push({
       id: makeReceiptItemId(items.length),
       rawName: cleaned,
-      normalizedName: cleaned,
+      normalizedName: normalizeReceiptProductName(cleaned),
       quantity,
       unit,
       totalPriceEur: Math.round(totalPriceEur * 100) / 100,
@@ -142,6 +223,92 @@ export function parseReceiptTextLocally(
     purchasedAt: Date.now(),
     items,
   };
+}
+
+/**
+ * Kontrast-Vorbereitung für Thermopapier-Kassenbons (Graustufen + Kontrastanhebung),
+ * damit lokale OCR-Erkennung ohne KI möglichst viele Zeilen sauber liest.
+ */
+async function preprocessReceiptImageForOcr(file: File): Promise<string | File> {
+  if (typeof document === 'undefined' || typeof Image === 'undefined') return file;
+  try {
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('Bild konnte nicht geladen werden.'));
+        el.src = objectUrl;
+      });
+
+      const maxDim = 1800;
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      const scale = Math.min(1, maxDim / Math.max(w, h));
+      const targetW = Math.max(1, Math.round(w * scale));
+      const targetH = Math.max(1, Math.round(h * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return file;
+
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+      const imgData = ctx.getImageData(0, 0, targetW, targetH);
+      const data = imgData.data;
+
+      // Graustufen + sanfte Kontrastspreizung für Thermopapier
+      for (let i = 0; i < data.length; i += 4) {
+        const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        const contrasted = Math.max(0, Math.min(255, (lum - 128) * 1.45 + 135));
+        data[i] = contrasted;
+        data[i + 1] = contrasted;
+        data[i + 2] = contrasted;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return canvas.toDataURL('image/png');
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  } catch {
+    return file;
+  }
+}
+
+/**
+ * Analysiert ein Kassenbon-Foto lokal im Browser per Tesseract.js OCR — komplett ohne KI-API-Key.
+ */
+export async function parseReceiptWithLocalOcr(
+  file: File,
+  fallbackStoreName = 'Supermarkt',
+  onProgress?: (percent: number) => void,
+): Promise<ParsedReceiptResult> {
+  onProgress?.(5);
+  const prepared = await preprocessReceiptImageForOcr(file);
+  onProgress?.(15);
+
+  const { createWorker } = await import('tesseract.js');
+  const worker = await createWorker('deu', 1, {
+    logger: (m) => {
+      if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+        onProgress?.(Math.min(98, Math.round(20 + m.progress * 78)));
+      }
+    },
+  });
+
+  try {
+    const { data } = await worker.recognize(prepared);
+    const rawOcrText = data?.text ?? '';
+    onProgress?.(100);
+    const parsed = parseReceiptTextLocally(rawOcrText, fallbackStoreName);
+    return {
+      ...parsed,
+      rawOcrText,
+    };
+  } finally {
+    await worker.terminate();
+  }
 }
 
 interface GeminiReceiptResponse {

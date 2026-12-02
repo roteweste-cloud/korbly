@@ -137,7 +137,7 @@ jobs:
               webBundleUrl: '${BASE_DL}/${WEB_FILE}',
               webBundleSha256: '${WEB_SHA}',
               publishedAt: '${PUBLISHED_AT}',
-              releaseNotes: 'Korbly ${TAG} — Selbstlernender Laufweg (Auto-Route), Nachkauf-Vorhersage, Merk-Foto & EAN-Barcode-Scan, Kassenbon-Preisgedächtnis & WG-Split'
+              releaseNotes: 'Korbly ${TAG} — Lokale Offline-OCR für Kassenbons, Bon-Foto-Archiv, Produkt-Illustrationen & aufgeräumter Eintragen-Modus'
             };
             fs.writeFileSync('update-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
           "
@@ -164,15 +164,13 @@ jobs:
             > **Hinweis beim ersten Wechsel auf v2.0.0:** Falls du noch eine ältere Version (`v1.x`) installiert hast, deinstalliere sie einmalig vor der Installation von `v2.0.0` (Daten vorher über Sync-Raum oder JSON-Backup sichern). Ab `v2.0.0` ist Korbly fest signiert und aktualisiert sich bei neuen GitHub-Releases automatisch!
 
             ### Neu in ${{ steps.version.outputs.tag }}
-            - **🔄 Selbstlernender Laufweg („Auto-Route“):**
-              - Lernt aus deiner realen Abhak-Reihenfolge im Supermarkt automatisch die optimale Kategorie- und Artikelreihenfolge (robust gegen Ausreißer per Median) und schlägt sie per 1-Tap vor.
-            - **🧠 Smarte Nachkauf-Vorhersage („Bald leer?“):**
-              - Lernt nebenbei deinen Kauf-Rhythmus und deine typischen Mengen (ohne Vorrats-Buchhaltung) und schlägt fällige Artikel als 1-Tap-Chips inkl. „Hab noch“-Snooze vor.
-            - **🖼️ Merk-Foto, Lieblingsmarke & EAN-Barcode-Scan:**
-              - Speichere komprimierte Produkt-Merkfotos & Lieblingsmarken (werden beim Hinzufügen automatisch vorgemerkt und lassen sich im Laden direkt auf der Kachel öffnen).
-              - Scanne leere Packungen per EAN-Barcode (lokales Offline-Gedächtnis zuerst, sonst OpenFoodFacts v2).
-            - **🧾 Kassenbon-Scanner, Preis-Gedächtnis & WG-/Paar-Split:**
-              - Bon-Fotos & eBon-PDFs per Gemini Vision oder kopierten eBon-Text komplett offline auswerten, Preise je Markt speichern, Live-Budget schätzen, günstigere Märkte erkennen und Einkäufe per 1-Tap in *Gemeinsam* vs. *Privat* aufteilen.
+            - **🧾 Lokale Offline-OCR für Kassenbons & Bon-Foto-Archiv:**
+              - Kassenbon-Fotos lassen sich jetzt auch komplett ohne Gemini-API-Key direkt lokal auf dem Gerät per Tesseract-OCR auslesen.
+              - Komprimierte Bon-Fotos, manuelle Gesamtsummen und Notizen werden direkt am gespeicherten Kassenbon archiviert und sind jederzeit abrufbar.
+            - **🎨 Neue Produkt-Illustrationen & erweitertes Symbol-Set:**
+              - Vektorisierte Produkt-Illustrationen (u. a. Milchbecher, Marmeladenglas, Mehltüte, Öl-/Essigflaschen, Gewürze & Reiniger) sowie erweiterter deutscher Produktkatalog.
+            - **✏️ Aufgeräumter Eintragen-Modus:**
+              - Drag-Handles werden nur noch im Sortier-/Bearbeitungsmodus eingeblendet; verbesserte Kategoriefarben und ruhigere Listenansicht.
           files: |
             Korbly-${{ steps.version.outputs.tag }}.apk
             korbly-web-${{ steps.version.outputs.tag }}.zip

@@ -127,6 +127,8 @@ export interface SavedReceipt {
   sharedTotalEur: number;
   privateTotalEur: number;
   itemCount: number;
+  photoDataUrl?: string;
+  note?: string;
 }
 
 export interface ShoppingList {
