@@ -22,6 +22,7 @@ import type { JoinRoomResult, SyncStatus } from '../hooks/useAutoSync';
 import { createSyncRoom } from '../services/sync/cloudflareSync';
 import type {
   GeminiConfig,
+  InputBarPosition,
   ShopLayout,
   ShoppingList,
   SyncConfig,
@@ -34,6 +35,7 @@ interface SettingsModalProps {
   initialTab?: 'general' | 'gemini' | 'sync';
   theme: ThemeMode;
   shopLayout: ShopLayout;
+  inputBarPosition: InputBarPosition;
   wakeLockEnabled: boolean;
   autoUpdateEnabled: boolean;
   updater: AppUpdaterState;
@@ -45,6 +47,7 @@ interface SettingsModalProps {
   lists: ShoppingList[];
   onSetTheme: (theme: ThemeMode) => void;
   onSetShopLayout: (layout: ShopLayout) => void;
+  onSetInputBarPosition: (position: InputBarPosition) => void;
   onSetWakeLock: (val: boolean) => void;
   onSetAutoUpdate: (val: boolean) => void;
   onAddPantryStaple: (name: string) => void;
@@ -62,6 +65,7 @@ export function SettingsModal({
   initialTab = 'general',
   theme,
   shopLayout,
+  inputBarPosition,
   wakeLockEnabled,
   autoUpdateEnabled,
   updater,
@@ -73,6 +77,7 @@ export function SettingsModal({
   lists,
   onSetTheme,
   onSetShopLayout,
+  onSetInputBarPosition,
   onSetWakeLock,
   onSetAutoUpdate,
   onAddPantryStaple,
@@ -335,6 +340,33 @@ Dabei ist <URL_ENCODED_LIST> eine kommagetrennte deutsche Liste (z. B. "500 g Ha
               </div>
             </div>
 
+            <div>
+              <label className="mb-1.5 block text-xs font-bold text-slate-500">
+                Position der Eingabeleiste (Eintragen)
+              </label>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(
+                  [
+                    ['top', 'Oben (Standard)'],
+                    ['bottom', 'Unten'],
+                  ] as Array<[InputBarPosition, string]>
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => onSetInputBarPosition(val)}
+                    className={`rounded-xl border py-2 text-xs font-bold ${
+                      inputBarPosition === val
+                        ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                        : 'border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <label className="flex items-center justify-between rounded-2xl border border-slate-200 p-3 dark:border-slate-800">
               <div>
                 <div className="text-sm font-semibold">Bildschirm beim Einkaufen anlassen</div>
@@ -543,6 +575,33 @@ Dabei ist <URL_ENCODED_LIST> eine kommagetrennte deutsche Liste (z. B. "500 g Ha
                 onChange={(e) => onSetGeminiConfig({ model: e.target.value })}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
               />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-bold text-slate-500">
+                Position der Eingabeleiste (Eintragen)
+              </label>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(
+                  [
+                    ['top', 'Oben (Standard)'],
+                    ['bottom', 'Unten'],
+                  ] as Array<[InputBarPosition, string]>
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => onSetInputBarPosition(val)}
+                    className={`rounded-xl border py-2 text-xs font-bold ${
+                      inputBarPosition === val
+                        ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                        : 'border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <label className="flex items-center justify-between rounded-2xl border border-slate-200 p-3 dark:border-slate-800">

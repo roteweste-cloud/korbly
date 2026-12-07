@@ -1,4 +1,4 @@
-import { Check, Copy, Plus, Trash2, X } from 'lucide-react';
+import { ArrowUpDown, Check, Copy, Plus, Receipt, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import type { ShoppingList } from '../types/shopping';
 
@@ -10,6 +10,8 @@ interface ListsDrawerProps {
   onRenameList: (listId: string, name: string) => void;
   onDeleteList: (listId: string) => void;
   onCopyOrder: (fromListId: string, toListId: string) => void;
+  onOpenReceiptScanner?: () => void;
+  onOpenCategoryManager?: () => void;
   onClose: () => void;
 }
 
@@ -23,9 +25,12 @@ export function ListsDrawer({
   onRenameList,
   onDeleteList,
   onCopyOrder,
+  onOpenReceiptScanner,
+  onOpenCategoryManager,
   onClose,
 }: ListsDrawerProps) {
   const activeLists = lists.filter((l) => !l.deletedAt);
+  const activeList = activeLists.find((l) => l.id === activeListId) ?? activeLists[0];
   const [newName, setNewName] = useState('');
   const [newIcon, setNewIcon] = useState('🛒');
   const [copyFromId, setCopyFromId] = useState(activeListId);
@@ -157,6 +162,62 @@ export function ListsDrawer({
             );
           })}
         </div>
+
+        {/* Werkzeuge für die aktuelle Liste */}
+        {(onOpenReceiptScanner || onOpenCategoryManager) && (
+          <div className="mt-4 space-y-1.5">
+            <div className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Werkzeuge{activeList ? ` · ${activeList.name}` : ''}
+            </div>
+            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              {onOpenReceiptScanner && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenReceiptScanner();
+                  }}
+                  className="flex items-center gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/60 p-2.5 text-left transition hover:bg-amber-50 active:scale-[0.99] dark:border-amber-900/60 dark:bg-amber-950/25"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300">
+                    <Receipt className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                      Bon & Preise
+                    </div>
+                    <div className="truncate text-[11px] text-slate-500">
+                      Kassenbon & Verlauf
+                    </div>
+                  </div>
+                </button>
+              )}
+
+              {onOpenCategoryManager && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenCategoryManager();
+                  }}
+                  className="flex items-center gap-2.5 rounded-2xl border border-indigo-200/80 bg-indigo-50/60 p-2.5 text-left transition hover:bg-indigo-50 active:scale-[0.99] dark:border-indigo-900/60 dark:bg-indigo-950/25"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">
+                    <ArrowUpDown className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                      Kategorien & Laufweg
+                    </div>
+                    <div className="truncate text-[11px] text-slate-500">
+                      Sortieren & anlegen
+                    </div>
+                  </div>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Neue Liste anlegen */}
         <form

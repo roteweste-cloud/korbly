@@ -1,6 +1,7 @@
 export type AppMode = 'edit' | 'shop';
 export type ShopLayout = 'grid-3' | 'grid-2' | 'compact-list';
 export type ThemeMode = 'system' | 'light' | 'dark';
+export type InputBarPosition = 'top' | 'bottom';
 
 export interface Category {
   id: string;
@@ -37,6 +38,7 @@ export interface RecentItem {
   lastUsedAt: number;
   typicalQuantity?: number;
   purchaseTimestamps?: number[]; // ascending ms timestamps, deduped >= 12h apart, max 12
+  purchaseMonthCounts?: Record<number, number>; // calendar month 0..11 -> purchase count
   avgIntervalDays?: number;
   snoozedUntil?: number;
   intervalStretchFactor?: number; // default 1.0, *1.25 on "Hab noch" (max 2.5)
@@ -76,6 +78,20 @@ export interface RestockSuggestion {
   dueRatio: number;
   confidence: 'learned' | 'estimated';
   reasonLabel: string;
+}
+
+export interface SmartHistoryItem {
+  name: string;
+  categoryId: string;
+  icon: string;
+  quantity: number;
+  unit: string;
+  score: number;
+  tier: 'regular-due' | 'seasonal' | 'frequent' | 'occasional';
+  isDue: boolean;
+  isSeasonal: boolean;
+  hintLabel?: string;
+  snoozed: boolean;
 }
 
 // Feature #12: Produkt-Merk-Foto, Lieblingsmarke & EAN

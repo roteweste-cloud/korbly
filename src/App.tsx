@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BarcodeScannerModal } from './components/BarcodeScannerModal';
+import { CategoryManagerModal } from './components/CategoryManagerModal';
 import { EditModeView } from './components/EditModeView';
 import { GeminiImportModal } from './components/GeminiImportModal';
 import { HeaderBar } from './components/HeaderBar';
@@ -19,8 +20,9 @@ import { parseWithGemini } from './services/gemini/geminiParser';
 import { useShoppingStore } from './store/useShoppingStore';
 import type { ProductMemory, ShoppingItem } from './types/shopping';
 import { getCanonicalProductKey } from './utils/quantityMerge';
-import { getRestockSuggestions } from './utils/restockPredictor';
+import { getSmartHistoryItems } from './utils/restockPredictor';
 import { computeRouteSuggestion, extractTripRouteSample } from './utils/routeLearning';
+import { syncSystemBars } from './utils/systemBars';
 import { parseGermanVoiceInput } from './utils/voiceParser';
 
 export function App() {
@@ -28,6 +30,7 @@ export function App() {
   const activeListId = useShoppingStore((s) => s.activeListId);
   const mode = useShoppingStore((s) => s.mode);
   const shopLayout = useShoppingStore((s) => s.shopLayout);
+  const inputBarPosition = useShoppingStore((s) => s.inputBarPosition);
   const theme = useShoppingStore((s) => s.theme);
   const wakeLockEnabled = useShoppingStore((s) => s.wakeLockEnabled);
   const autoUpdateEnabled = useShoppingStore((s) => s.autoUpdateEnabled);
@@ -44,6 +47,7 @@ export function App() {
 
   const setMode = useShoppingStore((s) => s.setMode);
   const setShopLayout = useShoppingStore((s) => s.setShopLayout);
+  const setInputBarPosition = useShoppingStore((s) => s.setInputBarPosition);
   const setTheme = useShoppingStore((s) => s.setTheme);
   const setWakeLockEnabled = useShoppingStore((s) => s.setWakeLockEnabled);
   const setAutoUpdateEnabled = useShoppingStore((s) => s.setAutoUpdateEnabled);
@@ -65,7 +69,6 @@ export function App() {
   const clearUndo = useShoppingStore((s) => s.clearUndo);
   const reorderCategories = useShoppingStore((s) => s.reorderCategories);
   const moveCategoryStep = useShoppingStore((s) => s.moveCategoryStep);
-  const moveItem = useShoppingStore((s) => s.moveItem);
   const addCustomCategory = useShoppingStore((s) => s.addCustomCategory);
   const renameCategory = useShoppingStore((s) => s.renameCategory);
   const deleteCategory = useShoppingStore((s) => s.deleteCategory);
@@ -88,6 +91,10 @@ export function App() {
   const [geminiModalOpen, setGeminiModalOpen] = useState(false);
   const [barcodeModalOpen, setBarcodeModalOpen] = useState(false);
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
+  const [categoryManagerState, setCategoryManagerState] = useState<{
+    open: boolean;
+    focusCategoryId?: string;
+  }>({ open: false });
   const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
   const [inspectingMemory, setInspectingMemory] = useState<{
     item: ShoppingItem;
@@ -102,11 +109,12 @@ export function App() {
     [lists, activeListId],
   );
 
-  // Dark/Light Theme anwenden
+  // Dark/Light Theme & System-Statusleiste anwenden
   useEffect(() => {
     const root = document.documentElement;
     const apply = (isDark: boolean) => {
       root.classList.toggle('dark', isDark);
+      void syncSystemBars(isDark);
     };
     if (theme === 'dark') {
       apply(true);
@@ -159,8 +167,8 @@ export function App() {
     );
   }, [activeList.id, activeList.categories, activeList.items, routeLearning]);
 
-  const restockSuggestions = useMemo(
-    () => getRestockSuggestions(activeList.recentItems, activeList.items),
+  const smartHistory = useMemo(
+    () => getSmartHistoryItems(activeList.recentItems, activeList.items),
     [activeList.recentItems, activeList.items],
   );
 
@@ -250,12 +258,12 @@ export function App() {
             categories={activeList.categories}
             items={activeList.items}
             recentItems={activeList.recentItems}
+            smartHistory={smartHistory}
+            inputBarPosition={inputBarPosition}
             customIcons={customIcons}
             customCategories={customCategories}
             geminiConfig={geminiConfig}
             listName={activeList.name}
-            restockSuggestions={restockSuggestions}
-            routeSuggestion={routeSuggestion}
             productMemories={productMemories}
             priceHistory={priceHistory}
             onAddItem={addItem}
@@ -263,32 +271,22 @@ export function App() {
             onUpdateItem={updateItem}
             onDeleteItem={deleteItem}
             onEditItem={setEditingItem}
-            onReorderCategories={reorderCategories}
-            onMoveCategoryStep={moveCategoryStep}
-            onMoveItem={moveItem}
-            onAddCategory={addCustomCategory}
-            onRenameCategory={renameCategory}
-            onDeleteCategory={deleteCategory}
-            onOpenGeminiModal={() => setGeminiModalOpen(true)}
-            onAcceptRestock={(sug) =>
-              addItem({
-                name: sug.name,
-                quantity: sug.quantity,
-                unit: sug.unit,
-                categoryId: sug.categoryId,
-                icon: sug.icon,
-              })
+            onOpenCategoryManager={(categoryId) =>
+              setCategoryManagerState({ open: true, focusCategoryId: categoryId })
             }
+            onOpenGeminiModal={() => setGeminiModalOpen(true)}
             onSnoozeRestock={snoozeRestockSuggestion}
-            onApplyRouteSuggestion={(sug) => applyLearnedRoute(activeList.id, sug)}
-            onDismissRouteSuggestion={(sig) => dismissRouteSuggestion(activeList.id, sig)}
             onOpenBarcodeScanner={() => setBarcodeModalOpen(true)}
-            onOpenReceiptScanner={() => setReceiptModalOpen(true)}
           />
         )}
       </main>
 
-      <UndoToast entry={undoEntry} onUndo={undoLastAction} onDismiss={clearUndo} />
+      <UndoToast
+        entry={undoEntry}
+        lifted={mode === 'edit' && inputBarPosition === 'bottom'}
+        onUndo={undoLastAction}
+        onDismiss={clearUndo}
+      />
 
       {editingItem && (
         <ItemEditorSheet
@@ -374,7 +372,26 @@ export function App() {
           onRenameList={renameList}
           onDeleteList={deleteList}
           onCopyOrder={copyCategoryOrder}
+          onOpenReceiptScanner={() => setReceiptModalOpen(true)}
+          onOpenCategoryManager={() => setCategoryManagerState({ open: true })}
           onClose={() => setListsOpen(false)}
+        />
+      )}
+
+      {categoryManagerState.open && (
+        <CategoryManagerModal
+          categories={activeList.categories}
+          listName={activeList.name}
+          initialFocusCategoryId={categoryManagerState.focusCategoryId}
+          routeSuggestion={routeSuggestion}
+          onReorderCategories={reorderCategories}
+          onMoveCategoryStep={moveCategoryStep}
+          onAddCategory={addCustomCategory}
+          onRenameCategory={renameCategory}
+          onDeleteCategory={deleteCategory}
+          onApplyRouteSuggestion={(sug) => applyLearnedRoute(activeList.id, sug)}
+          onDismissRouteSuggestion={(sig) => dismissRouteSuggestion(activeList.id, sig)}
+          onClose={() => setCategoryManagerState({ open: false })}
         />
       )}
 
@@ -408,6 +425,7 @@ export function App() {
           initialTab={settingsTab}
           theme={theme}
           shopLayout={shopLayout}
+          inputBarPosition={inputBarPosition}
           wakeLockEnabled={wakeLockEnabled}
           autoUpdateEnabled={autoUpdateEnabled}
           updater={updater}
@@ -419,6 +437,7 @@ export function App() {
           lists={lists}
           onSetTheme={setTheme}
           onSetShopLayout={setShopLayout}
+          onSetInputBarPosition={setInputBarPosition}
           onSetWakeLock={setWakeLockEnabled}
           onSetAutoUpdate={setAutoUpdateEnabled}
           onAddPantryStaple={addCustomPantryStaple}

@@ -20,6 +20,7 @@ import type {
   AppMode,
   Category,
   GeminiConfig,
+  InputBarPosition,
   ParsedItem,
   PriceRecord,
   ProductMemory,
@@ -159,6 +160,7 @@ export interface ShoppingState {
   activeListId: string;
   mode: AppMode;
   shopLayout: ShopLayout;
+  inputBarPosition: InputBarPosition;
   theme: ThemeMode;
   wakeLockEnabled: boolean;
   autoUpdateEnabled: boolean;
@@ -177,6 +179,7 @@ export interface ShoppingState {
   setHasHydrated: (val: boolean) => void;
   setMode: (mode: AppMode) => void;
   setShopLayout: (layout: ShopLayout) => void;
+  setInputBarPosition: (position: InputBarPosition) => void;
   setTheme: (theme: ThemeMode) => void;
   setWakeLockEnabled: (enabled: boolean) => void;
   setAutoUpdateEnabled: (enabled: boolean) => void;
@@ -290,6 +293,22 @@ function upsertRecent(
     const purchaseTimestamps = item.recordPurchase
       ? appendPurchaseTimestamp(prev.purchaseTimestamps, now)
       : prev.purchaseTimestamps;
+    const addedNewTimestamp =
+      Boolean(item.recordPurchase) &&
+      (purchaseTimestamps?.length ?? 0) !== (prev.purchaseTimestamps?.length ?? 0) ||
+      (Boolean(item.recordPurchase) &&
+        purchaseTimestamps &&
+        prev.purchaseTimestamps &&
+        purchaseTimestamps[purchaseTimestamps.length - 1] !==
+          prev.purchaseTimestamps[prev.purchaseTimestamps.length - 1]);
+    let purchaseMonthCounts = prev.purchaseMonthCounts;
+    if (addedNewTimestamp) {
+      const month = new Date(now).getMonth();
+      purchaseMonthCounts = {
+        ...(prev.purchaseMonthCounts ?? {}),
+        [month]: (prev.purchaseMonthCounts?.[month] ?? 0) + 1,
+      };
+    }
     const avgIntervalDays = item.recordPurchase
       ? computeAvgIntervalDays(purchaseTimestamps) ?? prev.avgIntervalDays
       : prev.avgIntervalDays;
@@ -304,12 +323,16 @@ function upsertRecent(
       lastUsedAt: now,
       typicalQuantity: validQty ?? prev.typicalQuantity,
       purchaseTimestamps,
+      purchaseMonthCounts,
       avgIntervalDays,
       snoozedUntil: item.recordPurchase ? undefined : prev.snoozedUntil,
     };
   } else {
     const purchaseTimestamps = item.recordPurchase
       ? appendPurchaseTimestamp(undefined, now)
+      : undefined;
+    const purchaseMonthCounts = item.recordPurchase
+      ? { [new Date(now).getMonth()]: 1 }
       : undefined;
     next.unshift({
       name: item.name,
@@ -320,6 +343,7 @@ function upsertRecent(
       lastUsedAt: now,
       typicalQuantity: validQty,
       purchaseTimestamps,
+      purchaseMonthCounts,
     });
   }
   return next.sort((a, b) => b.lastUsedAt - a.lastUsedAt).slice(0, 80);
@@ -357,6 +381,7 @@ export const useShoppingStore = create<ShoppingState>()(
       activeListId: initialStarter.id,
       mode: 'shop',
       shopLayout: 'grid-3',
+      inputBarPosition: 'top',
       theme: 'system',
       wakeLockEnabled: true,
       autoUpdateEnabled: true,
@@ -387,6 +412,7 @@ export const useShoppingStore = create<ShoppingState>()(
       setHasHydrated: (val) => setState({ hasHydrated: val }),
       setMode: (mode) => setState({ mode }),
       setShopLayout: (shopLayout) => setState({ shopLayout }),
+      setInputBarPosition: (inputBarPosition) => setState({ inputBarPosition }),
       setTheme: (theme) => setState({ theme }),
       setWakeLockEnabled: (wakeLockEnabled) => setState({ wakeLockEnabled }),
       setAutoUpdateEnabled: (autoUpdateEnabled) => setState({ autoUpdateEnabled }),
@@ -1430,6 +1456,7 @@ export const useShoppingStore = create<ShoppingState>()(
         activeListId: state.activeListId,
         mode: state.mode,
         shopLayout: state.shopLayout,
+        inputBarPosition: state.inputBarPosition,
         theme: state.theme,
         wakeLockEnabled: state.wakeLockEnabled,
         autoUpdateEnabled: state.autoUpdateEnabled,

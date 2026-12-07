@@ -5,11 +5,12 @@ import type { UndoEntry } from '../types/shopping';
 
 interface UndoToastProps {
   entry: UndoEntry | null;
+  lifted?: boolean;
   onUndo: () => void;
   onDismiss: () => void;
 }
 
-export function UndoToast({ entry, onUndo, onDismiss }: UndoToastProps) {
+export function UndoToast({ entry, lifted = false, onUndo, onDismiss }: UndoToastProps) {
   useEffect(() => {
     if (!entry) return;
     const timer = window.setTimeout(onDismiss, APP_CONFIG.undoDurationMs);
@@ -19,7 +20,11 @@ export function UndoToast({ entry, onUndo, onDismiss }: UndoToastProps) {
   if (!entry) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 safe-bottom">
+    <div
+      className={`pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 safe-bottom ${
+        lifted ? 'bottom-20' : 'bottom-4'
+      }`}
+    >
       <div className="animate-pop-in pointer-events-auto flex w-full max-w-sm items-center justify-between gap-3 rounded-2xl bg-slate-900/95 px-3.5 py-2.5 text-white shadow-xl backdrop-blur-md dark:bg-slate-800">
         <span className="truncate text-sm font-medium">{entry.label}</span>
         <div className="flex shrink-0 items-center gap-1.5">

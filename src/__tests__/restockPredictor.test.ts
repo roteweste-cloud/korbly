@@ -6,6 +6,7 @@ import {
   computeAvgIntervalDays,
   DAY_MS,
   getRestockSuggestions,
+  getSmartHistoryItems,
 } from '../utils/restockPredictor';
 
 describe('Feature #2: Smarte Nachkauf-Vorhersage ("Bald leer?")', () => {
@@ -130,5 +131,100 @@ describe('Feature #2: Smarte Nachkauf-Vorhersage ("Bald leer?")', () => {
 
     expect(updatedRecent.intervalStretchFactor).toBe(1.25);
     expect(updatedRecent.snoozedUntil).toBeGreaterThan(Date.now());
+  });
+});
+
+describe('Einheitliche intelligente Historie (getSmartHistoryItems)', () => {
+  it('sortiert regelmäßig wöchentlich gekaufte fehlende Artikel ganz oben vor selten gekauften', () => {
+    const now = new Date('2026-12-07T12:00:00Z').getTime();
+    const recent: RecentItem[] = [
+      {
+        name: 'Trüffelöl',
+        categoryId: 'pantry',
+        icon: '🫒',
+        defaultUnit: '×',
+        useCount: 1,
+        lastUsedAt: now - 3 * DAY_MS,
+      },
+      {
+        name: 'Vollmilch',
+        categoryId: 'dairy',
+        icon: '🥛',
+        defaultUnit: 'L',
+        useCount: 8,
+        lastUsedAt: now - 7 * DAY_MS,
+        typicalQuantity: 2,
+        purchaseTimestamps: [now - 21 * DAY_MS, now - 14 * DAY_MS, now - 7 * DAY_MS],
+        avgIntervalDays: 7,
+      },
+    ];
+
+    const history = getSmartHistoryItems(recent, [], now);
+    expect(history.map((h) => h.name)).toEqual(['Vollmilch', 'Trüffelöl']);
+    expect(history[0].isDue).toBe(true);
+    expect(history[0].tier).toBe('regular-due');
+    expect(history[1].tier).toBe('occasional');
+  });
+
+  it('hebt saisonal passende Artikel im Dezember (Mandarinen/Lebkuchen) an und stuft Sommerartikel (Wassermelone) ab', () => {
+    const decemberNow = new Date('2026-12-07T12:00:00Z').getTime();
+    const recent: RecentItem[] = [
+      {
+        name: 'Wassermelone',
+        categoryId: 'produce',
+        icon: '🍉',
+        defaultUnit: '×',
+        useCount: 2,
+        lastUsedAt: decemberNow - 150 * DAY_MS,
+      },
+      {
+        name: 'Backpulver',
+        categoryId: 'baking',
+        icon: '🧂',
+        defaultUnit: 'Pkg',
+        useCount: 1,
+        lastUsedAt: decemberNow - 40 * DAY_MS,
+      },
+      {
+        name: 'Mandarinen',
+        categoryId: 'produce',
+        icon: '🍊',
+        defaultUnit: 'Netz',
+        useCount: 2,
+        lastUsedAt: decemberNow - 20 * DAY_MS,
+      },
+    ];
+
+    const history = getSmartHistoryItems(recent, [], decemberNow);
+    expect(history[0].name).toBe('Mandarinen');
+    expect(history[0].isSeasonal).toBe(true);
+    expect(history[history.length - 1].name).toBe('Wassermelone');
+  });
+
+  it('erkennt persönlich gelernte Saisonalität über purchaseMonthCounts', () => {
+    const juneNow = new Date('2026-06-15T12:00:00Z').getTime();
+    const recent: RecentItem[] = [
+      {
+        name: 'Spezialgewürz',
+        categoryId: 'baking',
+        icon: '🧂',
+        defaultUnit: '×',
+        useCount: 2,
+        lastUsedAt: juneNow - 30 * DAY_MS,
+      },
+      {
+        name: 'Eistee Pfirsich',
+        categoryId: 'drinks',
+        icon: '🧋',
+        defaultUnit: 'L',
+        useCount: 3,
+        lastUsedAt: juneNow - 360 * DAY_MS,
+        purchaseMonthCounts: { 5: 3, 6: 2 }, // Juni/Juli
+      },
+    ];
+
+    const history = getSmartHistoryItems(recent, [], juneNow);
+    expect(history[0].name).toBe('Eistee Pfirsich');
+    expect(history[0].isSeasonal).toBe(true);
   });
 });

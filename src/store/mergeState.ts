@@ -37,6 +37,16 @@ function mergeRecentItems(localRecent: RecentItem[], remoteRecent: RecentItem[])
         existing.intervalStretchFactor ?? 1,
         r.intervalStretchFactor ?? 1,
       );
+      const mergedMonthCounts: Record<number, number> = {};
+      for (const src of [existing.purchaseMonthCounts, r.purchaseMonthCounts]) {
+        if (!src) continue;
+        for (const [mStr, count] of Object.entries(src)) {
+          const m = Number(mStr);
+          if (Number.isInteger(m) && m >= 0 && m <= 11 && count > 0) {
+            mergedMonthCounts[m] = Math.max(mergedMonthCounts[m] ?? 0, count);
+          }
+        }
+      }
 
       map.set(key, {
         ...existing,
@@ -44,6 +54,8 @@ function mergeRecentItems(localRecent: RecentItem[], remoteRecent: RecentItem[])
         useCount: Math.max(existing.useCount, r.useCount),
         typicalQuantity: newer.typicalQuantity ?? existing.typicalQuantity ?? r.typicalQuantity,
         purchaseTimestamps: mergedTimestamps.length > 0 ? mergedTimestamps : undefined,
+        purchaseMonthCounts:
+          Object.keys(mergedMonthCounts).length > 0 ? mergedMonthCounts : undefined,
         avgIntervalDays: avgIntervalDays ?? newer.avgIntervalDays,
         snoozedUntil,
         intervalStretchFactor: maxStretch > 1 ? maxStretch : undefined,
