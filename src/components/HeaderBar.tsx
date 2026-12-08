@@ -36,7 +36,7 @@ export function HeaderBar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md safe-top dark:border-slate-800 dark:bg-slate-900/90">
-      <div className="mx-auto flex h-13 max-w-2xl items-center justify-between gap-2 px-3">
+      <div className="mx-auto flex h-13 max-w-2xl items-center justify-between gap-2 px-3 lg:max-w-5xl lg:px-5">
         {/* Listen-Auswahl */}
         <button
           type="button"

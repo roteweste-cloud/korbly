@@ -1,5 +1,5 @@
 import jsQR from 'jsqr';
-import { Camera, X } from 'lucide-react';
+import { Camera, ImageUp, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { parseSyncInvite, type SyncInvite } from '../utils/syncLink';
 
@@ -19,6 +19,45 @@ export function QrScannerModal({
   const [error, setError] = useState<string | null>(null);
   const [statusText, setStatusText] = useState('Kamera wird gestartet...');
   const detectedRef = useRef(false);
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth || img.width;
+        canvas.height = img.naturalHeight || img.height;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imgData.data, imgData.width, imgData.height, {
+          inversionAttempts: 'attemptBoth',
+        });
+        if (!code?.data) {
+          setError('Kein QR-Code im gewählten Bild erkannt.');
+          return;
+        }
+        const invite = parseSyncInvite(code.data, defaultWorkerUrl);
+        if (!invite) {
+          setError('Der QR-Code enthält keinen gültigen Korbly-Sync-Link.');
+          return;
+        }
+        detectedRef.current = true;
+        onDetected(invite);
+      };
+      img.onerror = () => setError('Bild konnte nicht geladen werden.');
+      if (typeof reader.result === 'string') {
+        img.src = reader.result;
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -145,6 +184,17 @@ export function QrScannerModal({
         <p className="mt-3 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
           {statusText}
         </p>
+
+        <label className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+          <ImageUp className="h-4 w-4 text-emerald-600" />
+          QR-Bild / Screenshot vom PC wählen
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleImageUpload}
+            className="hidden"
+          />
+        </label>
       </div>
     </div>
   );

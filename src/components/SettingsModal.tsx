@@ -466,7 +466,11 @@ Dabei ist <URL_ENCODED_LIST> eine kommagetrennte deutsche Liste (z. B. "500 g Ha
                     App-Version & Automatische Updates
                   </div>
                   <div className="text-[11px] text-slate-500">
-                    Installiert: <strong className="text-emerald-700 dark:text-emerald-400">v{updater.currentVersion}</strong>
+                    Installiert:{' '}
+                    <strong className="text-emerald-700 dark:text-emerald-400">
+                      v{updater.currentVersion}
+                    </strong>
+                    {updater.desktopRuntimeLabel ? ` · ${updater.desktopRuntimeLabel}` : ''}
                     {updater.lastCheckedAt
                       ? ` · Geprüft: ${new Date(updater.lastCheckedAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`
                       : ''}
@@ -710,7 +714,7 @@ Dabei ist <URL_ENCODED_LIST> eine kommagetrennte deutsche Liste (z. B. "500 g Ha
                           : 'text-slate-500'
                       }`}
                     >
-                      Android-App
+                      App (Android / PC)
                     </button>
                     <button
                       type="button"
@@ -737,7 +741,7 @@ Dabei ist <URL_ENCODED_LIST> eine kommagetrennte deutsche Liste (z. B. "500 g Ha
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
                       {qrTarget === 'app'
-                        ? 'Öffnet die Korbly Android-App direkt — oder scanne ihn über „QR-Code in der App scannen“.'
+                        ? 'Öffnet die Korbly-App (Android & Windows) direkt — oder scanne ihn mit dem Smartphone über „QR-Code in der App scannen“.'
                         : 'Öffnet die Web-App direkt im Browser oder auf dem iPhone.'}
                     </p>
                     <button
@@ -769,14 +773,43 @@ Dabei ist <URL_ENCODED_LIST> eine kommagetrennte deutsche Liste (z. B. "500 g Ha
                 Bestehendem Raum beitreten (Gerät 2)
               </div>
 
-              <button
-                type="button"
-                onClick={() => setScannerOpen(true)}
-                className="mb-2.5 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 py-2.5 text-xs font-bold text-white shadow-xs transition active:scale-[0.99] dark:bg-indigo-600"
-              >
-                <Camera className="h-4 w-4" />
-                QR-Code direkt in der App scannen
-              </button>
+              <div className="mb-2.5 flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setScannerOpen(true)}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 py-2.5 text-xs font-bold text-white shadow-xs transition active:scale-[0.99] dark:bg-indigo-600"
+                >
+                  <Camera className="h-4 w-4" />
+                  QR-Code scannen / Bild laden
+                </button>
+                <button
+                  type="button"
+                  disabled={roomBusy}
+                  onClick={() => {
+                    void navigator.clipboard
+                      ?.readText()
+                      .then((clip) => {
+                        const text = clip.trim();
+                        if (!text) {
+                          setSyncError('Zwischenablage ist leer.');
+                          return;
+                        }
+                        setInviteInput(text);
+                        void handleConnectInvite(parseSyncInvite(text, workerUrlEffective));
+                      })
+                      .catch(() => {
+                        setSyncError(
+                          'Zwischenablage konnte nicht gelesen werden — bitte Link unten per Strg+V einfügen.',
+                        );
+                      });
+                  }}
+                  title="Einladungs-Link oder Token aus Zwischenablage einfügen und sofort verbinden"
+                  className="inline-flex shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 active:scale-[0.99] disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                  Einfügen
+                </button>
+              </div>
 
               <form
                 onSubmit={(e) => {

@@ -112,13 +112,13 @@ export function ShopModeView({
 
   const gridClass =
     layout === 'grid-3'
-      ? 'grid grid-cols-3 gap-2'
+      ? 'grid grid-cols-3 gap-2 md:grid-cols-4 xl:grid-cols-5'
       : layout === 'grid-2'
-        ? 'grid grid-cols-2 gap-2.5'
-        : 'flex flex-col gap-1.5';
+        ? 'grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-4'
+        : 'grid grid-cols-1 gap-1.5 lg:grid-cols-2';
 
   return (
-    <div className="mx-auto max-w-2xl px-2.5 pb-24 pt-2">
+    <div className="mx-auto max-w-2xl px-2.5 pb-24 pt-2 lg:max-w-5xl lg:px-5">
       {/* Ultra-schlanke Status- & Layout-Leiste (~34 px) */}
       <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl bg-white/80 px-2.5 py-1.5 shadow-xs ring-1 ring-slate-200/70 dark:bg-slate-900/80 dark:ring-slate-800">
         <div className="flex min-w-0 flex-1 items-center gap-2">

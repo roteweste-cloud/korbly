@@ -1,11 +1,14 @@
 {
   "name": "korbly",
   "private": true,
-  "version": "2.3.0",
+  "version": "2.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:desktop": "node -e \"process.env.VITE_BASE_PATH='./'; process.env.VITE_TARGET='desktop'; require('node:child_process').execSync('npx tsc -b && npx vite build', { stdio: 'inherit', env: process.env })\"",
+    "icons:generate": "node scripts/generate-icons.mjs",
+    "tauri": "tauri",
     "preview": "vite preview",
     "test": "vitest"
   },
@@ -13,6 +16,8 @@
     "@capacitor-community/speech-recognition": "^7.0.0",
     "@capacitor/app": "^7.0.0",
     "@capacitor/core": "^7.0.0",
+    "@tauri-apps/api": "^2.4.0",
+    "@tauri-apps/plugin-deep-link": "^2.2.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
@@ -30,6 +35,7 @@
   "devDependencies": {
     "@capacitor/android": "^7.0.0",
     "@capacitor/cli": "^7.0.0",
+    "@tauri-apps/cli": "^2.4.0",
     "@tailwindcss/vite": "^4.0.9",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",

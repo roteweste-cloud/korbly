@@ -420,3 +420,59 @@ if (fs.existsSync(androidResDir)) {
     console.log(`Generated branded splash ${entry.name}/splash.png (${width}x${height})`);
   }
 }
+
+/**
+ * Erzeugt eine Windows-.ico-Datei (Multi-Resolution PNG-in-ICO, kompatibel ab Windows Vista / Tauri / NSIS)
+ */
+function encodeIco(pngBuffersWithSize) {
+  const count = pngBuffersWithSize.length;
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0); // Reserved
+  header.writeUInt16LE(1, 2); // Type: 1 = ICO
+  header.writeUInt16LE(count, 4);
+
+  const dirEntries = [];
+  let offset = 6 + count * 16;
+
+  for (const { size, data } of pngBuffersWithSize) {
+    const entry = Buffer.alloc(16);
+    entry[0] = size >= 256 ? 0 : size; // width (0 = 256)
+    entry[1] = size >= 256 ? 0 : size; // height (0 = 256)
+    entry[2] = 0; // color palette
+    entry[3] = 0; // reserved
+    entry.writeUInt16LE(1, 4); // color planes
+    entry.writeUInt16LE(32, 6); // bits per pixel
+    entry.writeUInt32LE(data.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    dirEntries.push(entry);
+    offset += data.length;
+  }
+
+  return Buffer.concat([header, ...dirEntries, ...pngBuffersWithSize.map((p) => p.data)]);
+}
+
+const tauriIconsDir = path.resolve(process.cwd(), 'src-tauri', 'icons');
+if (fs.existsSync(path.resolve(process.cwd(), 'src-tauri'))) {
+  fs.mkdirSync(tauriIconsDir, { recursive: true });
+  const tauriPngs = [
+    { name: '32x32.png', size: 32 },
+    { name: '128x128.png', size: 128 },
+    { name: '128x128@2x.png', size: 256 },
+    { name: 'icon.png', size: 512 },
+  ];
+  for (const file of tauriPngs) {
+    const img = applyMask(resampleRgba(master, file.size, file.size, 1.0), 'squircle');
+    const png = encodePng(img.width, img.height, img.rgba);
+    fs.writeFileSync(path.join(tauriIconsDir, file.name), png);
+    console.log(`Generated Tauri ${file.name} (${png.length} bytes)`);
+  }
+
+  const icoSizes = [16, 32, 48, 64, 128, 256];
+  const icoFrames = icoSizes.map((size) => {
+    const img = applyMask(resampleRgba(master, size, size, 1.0), 'squircle');
+    return { size, data: encodePng(img.width, img.height, img.rgba) };
+  });
+  const icoBuf = encodeIco(icoFrames);
+  fs.writeFileSync(path.join(tauriIconsDir, 'icon.ico'), icoBuf);
+  console.log(`Generated Tauri icon.ico (${icoBuf.length} bytes)`);
+}

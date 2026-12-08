@@ -6,6 +6,7 @@ import { GeminiImportModal } from './components/GeminiImportModal';
 import { HeaderBar } from './components/HeaderBar';
 import { ItemEditorSheet } from './components/ItemEditorSheet';
 import { ListsDrawer } from './components/ListsDrawer';
+import { ListsSidebar } from './components/ListsSidebar';
 import { ProductMemoryModal } from './components/ProductMemoryModal';
 import { ReceiptScannerModal } from './components/ReceiptScannerModal';
 import { SettingsModal } from './components/SettingsModal';
@@ -14,6 +15,7 @@ import { UndoToast } from './components/UndoToast';
 import { UpdateBanner } from './components/UpdateBanner';
 import { useAppUpdater } from './hooks/useAppUpdater';
 import { useAutoSync } from './hooks/useAutoSync';
+import { useDesktopShortcuts } from './hooks/useDesktopShortcuts';
 import { useImportFromUrl } from './hooks/useImportFromUrl';
 import { useWakeLock } from './hooks/useWakeLock';
 import { parseWithGemini } from './services/gemini/geminiParser';
@@ -136,6 +138,29 @@ export function App() {
   const updater = useAppUpdater(autoUpdateEnabled);
   const urlImport = useImportFromUrl(sync.joinRoom);
 
+  useDesktopShortcuts({
+    hasUndo: Boolean(undoEntry),
+    onChangeMode: setMode,
+    onFocusInput: () => {
+      window.dispatchEvent(new CustomEvent('korbly:focus-input'));
+    },
+    onUndo: undoLastAction,
+    onSyncNow: () => void sync.pullNow(),
+    onOpenSettings: () => setSettingsTab('general'),
+    onEscape: () => {
+      if (inspectingMemory) setInspectingMemory(null);
+      else if (editingItem) setEditingItem(null);
+      else if (barcodeModalOpen) setBarcodeModalOpen(false);
+      else if (receiptModalOpen) setReceiptModalOpen(false);
+      else if (categoryManagerState.open) setCategoryManagerState({ open: false });
+      else if (geminiModalOpen) {
+        setGeminiModalOpen(false);
+        urlImport.clearPendingImport();
+      } else if (settingsTab) setSettingsTab(null);
+      else if (listsOpen) setListsOpen(false);
+    },
+  });
+
   useEffect(() => {
     if (urlImport.pendingImportItems && urlImport.pendingImportItems.length > 0) {
       setGeminiModalOpen(true);
@@ -205,34 +230,52 @@ export function App() {
   };
 
   return (
-    <div className="min-h-dvh bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <HeaderBar
-        listName={activeList.name}
-        listIcon={activeList.icon}
-        openCount={openCount}
-        mode={mode}
+    <div className="min-h-dvh bg-slate-50 text-slate-900 lg:flex dark:bg-slate-950 dark:text-slate-100">
+      <ListsSidebar
+        lists={lists}
+        activeListId={activeList.id}
         syncStatus={sync.status}
-        onChangeMode={setMode}
-        onOpenLists={() => setListsOpen(true)}
+        roomCode={syncConfig.roomCode}
+        onSelectList={setActiveList}
+        onCreateList={createList}
+        onRenameList={renameList}
+        onDeleteList={deleteList}
+        onCopyOrder={copyCategoryOrder}
+        onOpenReceiptScanner={() => setReceiptModalOpen(true)}
+        onOpenCategoryManager={() => setCategoryManagerState({ open: true })}
+        onOpenSyncSettings={() => setSettingsTab('sync')}
         onOpenSettings={() => setSettingsTab('general')}
+        onSyncNow={() => void sync.pullNow()}
       />
 
-      {urlImport.joinedRoomMsg && (
-        <div className="mx-auto mt-2 flex max-w-2xl items-center justify-between gap-2 rounded-2xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm">
-          <span>{urlImport.joinedRoomMsg}</span>
-          <button
-            type="button"
-            onClick={urlImport.clearJoinedRoom}
-            className="shrink-0 rounded-lg bg-white/20 px-2 py-0.5"
-          >
-            OK
-          </button>
-        </div>
-      )}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <HeaderBar
+          listName={activeList.name}
+          listIcon={activeList.icon}
+          openCount={openCount}
+          mode={mode}
+          syncStatus={sync.status}
+          onChangeMode={setMode}
+          onOpenLists={() => setListsOpen(true)}
+          onOpenSettings={() => setSettingsTab('general')}
+        />
 
-      <UpdateBanner updater={updater} />
+        {urlImport.joinedRoomMsg && (
+          <div className="mx-auto mt-2 flex max-w-2xl items-center justify-between gap-2 rounded-2xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm lg:max-w-5xl">
+            <span>{urlImport.joinedRoomMsg}</span>
+            <button
+              type="button"
+              onClick={urlImport.clearJoinedRoom}
+              className="shrink-0 rounded-lg bg-white/20 px-2 py-0.5"
+            >
+              OK
+            </button>
+          </div>
+        )}
 
-      <main>
+        <UpdateBanner updater={updater} />
+
+        <main className="flex-1">
         {mode === 'shop' ? (
           <ShopModeView
             categories={activeList.categories}
@@ -279,7 +322,8 @@ export function App() {
             onOpenBarcodeScanner={() => setBarcodeModalOpen(true)}
           />
         )}
-      </main>
+        </main>
+      </div>
 
       <UndoToast
         entry={undoEntry}

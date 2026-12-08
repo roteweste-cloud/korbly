@@ -1,0 +1,24 @@
+[package]
+name = "korbly"
+version = "2.4.0"
+description = "Korbly — Schnelle, visuelle Einkaufsliste für Windows"
+authors = ["Korbly"]
+edition = "2021"
+
+[lib]
+name = "korbly_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-deep-link = "2"
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
+sha2 = "0.10"
+hex = "0.4"
+futures-util = "0.3"

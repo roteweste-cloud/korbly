@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   compareSemVer,
+  decideDesktopUpdateStrategy,
   decideUpdateStrategy,
   isNewerVersion,
   parseGithubReleaseToManifest,
@@ -66,5 +67,65 @@ describe('githubUpdater — SemVer & Update-Strategie', () => {
       'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789',
     );
     expect(fallback?.webBundleUrl).toContain('korbly-web-v2.0.0.zip');
+  });
+
+  it('parst Windows-x64-Assets (Installer & Portable) und wählt die richtige Desktop-Strategie', () => {
+    const manifest = parseUpdateManifest(
+      JSON.stringify({
+        version: '2.4.0',
+        versionCode: 4,
+        minNativeVersionCode: 4,
+        windowsX64InstallerName: 'Korbly-v2.4.0-x64-setup.exe',
+        windowsX64InstallerUrl: 'https://example.com/Korbly-v2.4.0-x64-setup.exe',
+        windowsX64InstallerSha256: '1111111111111111111111111111111111111111111111111111111111111111',
+        windowsX64PortableName: 'Korbly-v2.4.0-x64-portable.exe',
+        windowsX64PortableUrl: 'https://example.com/Korbly-v2.4.0-x64-portable.exe',
+        windowsX64PortableSha256: '2222222222222222222222222222222222222222222222222222222222222222',
+      }),
+    )!;
+
+    expect(manifest.windowsX64InstallerUrl).toContain('x64-setup.exe');
+    expect(manifest.windowsX64PortableUrl).toContain('x64-portable.exe');
+
+    expect(
+      decideDesktopUpdateStrategy(manifest, { currentVersion: '2.3.0', isPortable: false }),
+    ).toBe('windows-installer');
+
+    expect(
+      decideDesktopUpdateStrategy(manifest, { currentVersion: '2.3.0', isPortable: true }),
+    ).toBe('windows-portable');
+
+    expect(
+      decideDesktopUpdateStrategy(manifest, { currentVersion: '2.4.0', isPortable: false }),
+    ).toBe('up-to-date');
+  });
+
+  it('erkennt Windows-.exe-Assets auch im GitHub-API-Fallback', () => {
+    const fallback = parseGithubReleaseToManifest(
+      JSON.stringify({
+        tag_name: 'v2.4.0',
+        assets: [
+          {
+            name: 'Korbly-v2.4.0-x64-setup.exe',
+            browser_download_url: 'https://github.com/roteweste-cloud/korbly/releases/download/v2.4.0/Korbly-v2.4.0-x64-setup.exe',
+            digest: 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+          },
+          {
+            name: 'Korbly-v2.4.0-x64-portable.exe',
+            browser_download_url: 'https://github.com/roteweste-cloud/korbly/releases/download/v2.4.0/Korbly-v2.4.0-x64-portable.exe',
+            digest: 'sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+          },
+        ],
+      }),
+    );
+
+    expect(fallback?.windowsX64InstallerName).toBe('Korbly-v2.4.0-x64-setup.exe');
+    expect(fallback?.windowsX64InstallerSha256).toBe(
+      'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    );
+    expect(fallback?.windowsX64PortableName).toBe('Korbly-v2.4.0-x64-portable.exe');
+    expect(fallback?.windowsX64PortableSha256).toBe(
+      'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+    );
   });
 });

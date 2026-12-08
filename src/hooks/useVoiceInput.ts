@@ -224,7 +224,7 @@ export function useVoiceInput(onFinalTranscript: (transcript: string) => void) {
     const Ctor = getSpeechRecognitionCtor();
     if (!Ctor) {
       setError(
-        'Dieser Browser unterstützt leider keine direkte Web-Spracherkennung. Tipp: Nutze Chrome, die Android-APK oder das Mikrofon deiner Handy-Tastatur!',
+        'Diese Umgebung unterstützt keine direkte Web-Spracherkennung. Tipp: Nutze unter Windows Win+H (Windows-Diktat), Chrome oder die Android-App!',
       );
       return;
     }

@@ -1,6 +1,11 @@
 import { Capacitor } from '@capacitor/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { APP_CONFIG } from '../config/app';
+import {
+  getPendingDesktopDeepLinks,
+  isTauriDesktop,
+  listenDesktopDeepLinks,
+} from '../services/desktop/tauriBridge';
 import { useShoppingStore } from '../store/useShoppingStore';
 import type { ParsedItem } from '../types/shopping';
 import { decodeImportPayload } from '../utils/importCodec';
@@ -131,6 +136,38 @@ export function useImportFromUrl(joinRoom: (invite: SyncInvite) => Promise<JoinR
       if (removeListener) {
         void removeListener().catch(() => {});
       }
+    };
+  }, [hasHydrated, processIncomingUrl]);
+
+  // 3. Tauri Windows Desktop Deep-Links (korbly://sync?...)
+  useEffect(() => {
+    if (!hasHydrated || !isTauriDesktop()) return;
+
+    let cancelled = false;
+    let unlisten: (() => void) | undefined;
+
+    void getPendingDesktopDeepLinks()
+      .then(async (urls) => {
+        if (cancelled) return;
+        for (const url of urls) {
+          await processIncomingUrl(url);
+        }
+      })
+      .catch(() => {});
+
+    void listenDesktopDeepLinks((url) => {
+      if (!cancelled) {
+        void processIncomingUrl(url);
+      }
+    })
+      .then((fn) => {
+        unlisten = fn;
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+      if (unlisten) unlisten();
     };
   }, [hasHydrated, processIncomingUrl]);
 

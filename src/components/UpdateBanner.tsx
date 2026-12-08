@@ -21,7 +21,7 @@ export function UpdateBanner({ updater }: UpdateBannerProps) {
   if (!visibleStatuses.has(status)) return null;
 
   return (
-    <div className="mx-auto mt-2 max-w-2xl px-3">
+    <div className="mx-auto mt-2 max-w-2xl px-3 lg:max-w-5xl">
       <div className="animate-pop-in flex flex-col gap-2 rounded-2xl border border-emerald-300/80 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-950 shadow-sm dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-100">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -36,7 +36,12 @@ export function UpdateBanner({ updater }: UpdateBannerProps) {
             <span className="font-bold">
               {status === 'downloading' &&
                 `Update v${latestVersion ?? ''} wird heruntergeladen${progressPercent > 0 ? ` (${progressPercent} %)` : '...'}`}
-              {status === 'applying' && `Update v${latestVersion ?? ''} wird aktiviert...`}
+              {status === 'applying' &&
+                (updater.strategy === 'windows-installer'
+                  ? `Installer für v${latestVersion ?? ''} wird gestartet...`
+                  : updater.strategy === 'windows-portable'
+                    ? `Portable-Update v${latestVersion ?? ''} wird eingespielt...`
+                    : `Update v${latestVersion ?? ''} wird aktiviert...`)}
               {status === 'ready-apk' &&
                 `Korbly v${latestVersion ?? ''} heruntergeladen — bereit zur Installation`}
               {status === 'permission-required' &&

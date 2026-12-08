@@ -1,4 +1,4 @@
-name: Android APK & GitHub Release bauen
+name: Korbly Release bauen (Android APK & Windows x64)
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Optionaler Release-Tag (z. B. v2.0.0)'
+        description: 'Optionaler Release-Tag (z. B. v2.4.0)'
         required: false
       min_native_version_code:
         description: 'Minimale APK versionCode für lautlose OTA-Web-Updates (leer = aktuelle versionCode)'
@@ -17,8 +17,13 @@ permissions:
   contents: write
 
 jobs:
-  build-apk:
+  build-android:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+      version_code: ${{ steps.version.outputs.version_code }}
+      min_native: ${{ steps.version.outputs.min_native }}
     steps:
       - name: Repository auschecken
         uses: actions/checkout@v4
@@ -64,9 +69,6 @@ jobs:
           VC="${VC:-4}"
           MIN_NATIVE="${{ inputs.min_native_version_code }}"
           if [ -z "$MIN_NATIVE" ]; then
-            # Reines Web-/UI-Release ohne nativen Android-Code:
-            # minNativeVersionCode bleibt auf 4 (v2.0.0), damit bestehende Android-Apps
-            # das Update automatisch als lautloses OTA-Web-Bundle einspielen.
             MIN_NATIVE="4"
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
@@ -83,7 +85,7 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 --decode > android/app/release.keystore
@@ -101,7 +103,7 @@ jobs:
         env:
           ANDROID_KEYSTORE_PATH: release.keystore
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
@@ -114,65 +116,180 @@ jobs:
             cp app/build/outputs/apk/debug/app-debug.apk "../Korbly-${{ steps.version.outputs.tag }}.apk"
           fi
 
-      - name: Update-Manifest mit SHA-256-Prüfsummen erzeugen
+      - name: Android-Artefakte zwischenspeichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-artifacts
+          path: |
+            Korbly-${{ steps.version.outputs.tag }}.apk
+            korbly-web-${{ steps.version.outputs.tag }}.zip
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Rust Toolchain (x86_64-pc-windows-msvc) einrichten
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Rust Build-Cache aktivieren
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Version bestimmen & in Tauri-Konfiguration synchronisieren
+        id: version
+        shell: pwsh
         run: |
-          APK_FILE="Korbly-${{ steps.version.outputs.tag }}.apk"
-          WEB_FILE="korbly-web-${{ steps.version.outputs.tag }}.zip"
-          APK_SHA=$(sha256sum "$APK_FILE" | awk '{print $1}')
-          WEB_SHA=$(sha256sum "$WEB_FILE" | awk '{print $1}')
-          TAG="${{ steps.version.outputs.tag }}"
+          if ("${{ github.ref }}" -like "refs/tags/*") {
+            $tag = "${{ github.ref_name }}"
+          } elseif ("${{ inputs.tag }}") {
+            $tag = "${{ inputs.tag }}"
+          } else {
+            $tag = "dev-${{ github.run_number }}"
+          }
+          $cleanVer = $tag -replace '^v', ''
+          if ($cleanVer -notmatch '^\d+\.\d+\.\d+') {
+            $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+            $tauriVer = $pkg.version
+          } else {
+            $tauriVer = $cleanVer
+          }
+          echo "tag=$tag" >> $env:GITHUB_OUTPUT
+          echo "version=$tauriVer" >> $env:GITHUB_OUTPUT
+
+          $conf = Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
+          $conf.version = $tauriVer
+          $conf | ConvertTo-Json -Depth 12 | Set-Content src-tauri/tauri.conf.json -Encoding UTF8
+
+          $cargo = Get-Content src-tauri/Cargo.toml -Raw
+          $cargo = $cargo -replace '(?m)^version\s*=\s*"[^"]+"', "version = `"$tauriVer`""
+          Set-Content src-tauri/Cargo.toml $cargo -Encoding UTF8
+
+      - name: Abhängigkeiten installieren & Icons prüfen
+        run: |
+          npm ci
+          node scripts/generate-icons.mjs
+
+      - name: Windows x64 App (NSIS Installer & Portable) bauen
+        run: npx tauri build --target x86_64-pc-windows-msvc --bundles nsis
+
+      - name: Windows x64 Release-Dateien sammeln
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.version.outputs.tag }}"
+          New-Item -ItemType Directory -Force -Path win-out | Out-Null
+
+          $nsis = Get-ChildItem "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis" -Filter "*-setup.exe" | Select-Object -First 1
+          if (-not $nsis) {
+            throw "NSIS Installer (.exe) wurde nicht gefunden!"
+          }
+          Copy-Item $nsis.FullName "win-out/Korbly-$tag-x64-setup.exe"
+
+          $portableSrc = "src-tauri/target/x86_64-pc-windows-msvc/release/korbly.exe"
+          if (-not (Test-Path $portableSrc)) {
+            throw "Standalone korbly.exe für Portable-Build wurde nicht gefunden!"
+          }
+          Copy-Item $portableSrc "win-out/Korbly-$tag-x64-portable.exe"
+
+          Get-ChildItem win-out
+
+      - name: Windows-Artefakte zwischenspeichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-artifacts
+          path: win-out/*
+
+  publish-release:
+    needs: [build-android, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Android-Artefakte laden
+        uses: actions/download-artifact@v4
+        with:
+          name: android-artifacts
+          path: release-assets
+
+      - name: Windows-Artefakte laden
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-artifacts
+          path: release-assets
+
+      - name: Einheitliches Update-Manifest mit SHA-256-Prüfsummen erzeugen
+        run: |
+          cd release-assets
+          TAG="${{ needs.build-android.outputs.tag }}"
+          VER="${{ needs.build-android.outputs.version }}"
+          VC="${{ needs.build-android.outputs.version_code }}"
+          MIN_NATIVE="${{ needs.build-android.outputs.min_native }}"
           REPO="${{ github.repository }}"
           BASE_DL="https://github.com/${REPO}/releases/download/${TAG}"
           PUBLISHED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
+          APK_FILE="Korbly-${TAG}.apk"
+          WEB_FILE="korbly-web-${TAG}.zip"
+          WIN_SETUP_FILE="Korbly-${TAG}-x64-setup.exe"
+          WIN_PORTABLE_FILE="Korbly-${TAG}-x64-portable.exe"
+
+          APK_SHA=$(sha256sum "$APK_FILE" | awk '{print $1}')
+          WEB_SHA=$(sha256sum "$WEB_FILE" | awk '{print $1}')
+          WIN_SETUP_SHA=$(sha256sum "$WIN_SETUP_FILE" | awk '{print $1}')
+          WIN_PORTABLE_SHA=$(sha256sum "$WIN_PORTABLE_FILE" | awk '{print $1}')
+
           node -e "
             const fs = require('node:fs');
             const manifest = {
-              version: '${{ steps.version.outputs.version }}',
-              versionCode: Number('${{ steps.version.outputs.version_code }}'),
-              minNativeVersionCode: Number('${{ steps.version.outputs.min_native }}'),
+              version: '${VER}',
+              versionCode: Number('${VC}'),
+              minNativeVersionCode: Number('${MIN_NATIVE}'),
               apkName: '${APK_FILE}',
               apkUrl: '${BASE_DL}/${APK_FILE}',
               apkSha256: '${APK_SHA}',
               webBundleUrl: '${BASE_DL}/${WEB_FILE}',
               webBundleSha256: '${WEB_SHA}',
+              windowsX64InstallerName: '${WIN_SETUP_FILE}',
+              windowsX64InstallerUrl: '${BASE_DL}/${WIN_SETUP_FILE}',
+              windowsX64InstallerSha256: '${WIN_SETUP_SHA}',
+              windowsX64PortableName: '${WIN_PORTABLE_FILE}',
+              windowsX64PortableUrl: '${BASE_DL}/${WIN_PORTABLE_FILE}',
+              windowsX64PortableSha256: '${WIN_PORTABLE_SHA}',
               publishedAt: '${PUBLISHED_AT}',
-              releaseNotes: 'Korbly ${TAG} — Lokale Offline-OCR für Kassenbons, Bon-Foto-Archiv, Produkt-Illustrationen & aufgeräumter Eintragen-Modus'
+              releaseNotes: 'Korbly ${TAG} — Android APK & neue Windows x64/amd64 Desktop-App (Installer & Portable) mit Smartphone-Sync'
             };
             fs.writeFileSync('update-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
           "
           cat update-manifest.json
 
-      - name: APK als Workflow-Artefakt speichern
+      - name: Alle Release-Assets als Workflow-Artefakt speichern
         uses: actions/upload-artifact@v4
         with:
-          name: Korbly-${{ steps.version.outputs.tag }}-release-assets
-          path: |
-            Korbly-${{ steps.version.outputs.tag }}.apk
-            korbly-web-${{ steps.version.outputs.tag }}.zip
-            update-manifest.json
+          name: Korbly-${{ needs.build-android.outputs.tag }}-release-assets
+          path: release-assets/*
 
-      - name: GitHub Release mit APK & Auto-Update-Assets veröffentlichen
+      - name: GitHub Release mit Android APK & Windows x64 Assets veröffentlichen
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: "${{ steps.version.outputs.tag }} — Korbly (PWA & Android APK)"
+          name: "${{ needs.build-android.outputs.tag }} — Korbly (Android, Windows x64 & PWA)"
           body: |
             **Live-Web-App (PWA):** https://roteweste-cloud.github.io/korbly/
-            **Android-App:** Lade unten **`Korbly-${{ steps.version.outputs.tag }}.apk`** herunter und installiere sie auf deinem Android-Smartphone.
+            **Android-App:** Lade **`Korbly-${{ needs.build-android.outputs.tag }}.apk`** herunter.
+            **Windows-Desktop-App (x64 / amd64 – Intel & AMD 64-Bit):**
+            - **Installer (empfohlen):** **`Korbly-${{ needs.build-android.outputs.tag }}-x64-setup.exe`** (installiert ohne Admin-Rechte & registriert `korbly://`-Sync-Links)
+            - **Portable (ohne Installation):** **`Korbly-${{ needs.build-android.outputs.tag }}-x64-portable.exe`** (speichert alle Daten im Ordner `Korbly-Data\` direkt neben der `.exe`)
 
-            > **Hinweis beim ersten Wechsel auf v2.0.0:** Falls du noch eine ältere Version (`v1.x`) installiert hast, deinstalliere sie einmalig vor der Installation von `v2.0.0` (Daten vorher über Sync-Raum oder JSON-Backup sichern). Ab `v2.0.0` ist Korbly fest signiert und aktualisiert sich bei neuen GitHub-Releases automatisch!
-
-            ### Neu in ${{ steps.version.outputs.tag }}
-            - **🧾 Lokale Offline-OCR für Kassenbons & Bon-Foto-Archiv:**
-              - Kassenbon-Fotos lassen sich jetzt auch komplett ohne Gemini-API-Key direkt lokal auf dem Gerät per Tesseract-OCR auslesen.
-              - Komprimierte Bon-Fotos, manuelle Gesamtsummen und Notizen werden direkt am gespeicherten Kassenbon archiviert und sind jederzeit abrufbar.
-            - **🎨 Neue Produkt-Illustrationen & erweitertes Symbol-Set:**
-              - Vektorisierte Produkt-Illustrationen (u. a. Milchbecher, Marmeladenglas, Mehltüte, Öl-/Essigflaschen, Gewürze & Reiniger) sowie erweiterter deutscher Produktkatalog.
-            - **✏️ Aufgeräumter Eintragen-Modus:**
-              - Drag-Handles werden nur noch im Sortier-/Bearbeitungsmodus eingeblendet; verbesserte Kategoriefarben und ruhigere Listenansicht.
-          files: |
-            Korbly-${{ steps.version.outputs.tag }}.apk
-            korbly-web-${{ steps.version.outputs.tag }}.zip
-            update-manifest.json
+            ### Highlights
+            - **🖥️ Native Windows x64/amd64 Desktop-App (Tauri v2):** Nur ~10 MB groß, dauerhafte Listen-Seitenleiste ab breitem Fenster, Tastenkürzel (`Strg+K`, `Strg+1/2`, `Strg+Z`, `Strg+R`), gemerkte Fensterposition und eingebautes GitHub-Auto-Update mit SHA-256-Prüfung.
+            - **🔄 Nahtlose Smartphone ↔ Desktop Synchronisation:** Verbinde Smartphone und PC in Sekunden per QR-Code, `korbly://`-Link oder Zwischenablage über deinen bestehenden Cloudflare-Sync-Raum.
+          files: release-assets/*
           make_latest: true

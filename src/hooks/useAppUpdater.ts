@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { APP_CONFIG } from '../config/app';
 import {
+  downloadAndLaunchDesktopUpdate,
+  fetchDesktopUpdateManifest,
+  getDesktopInfo,
+  isTauriDesktop,
+  listenDesktopUpdateProgress,
+} from '../services/desktop/tauriBridge';
+import {
+  decideDesktopUpdateStrategy,
   decideUpdateStrategy,
   isNativeAndroid,
   isNewerVersion,
@@ -33,6 +41,8 @@ export interface AppUpdaterState {
   error: string | null;
   bannerDismissed: boolean;
   isNative: boolean;
+  isDesktop: boolean;
+  desktopRuntimeLabel: string | null;
   checkForUpdates: (opts?: { manual?: boolean }) => Promise<void>;
   triggerInstall: () => Promise<void>;
   openInstallSettings: () => Promise<void>;
@@ -41,8 +51,11 @@ export interface AppUpdaterState {
 
 export function useAppUpdater(autoUpdateEnabled: boolean): AppUpdaterState {
   const native = isNativeAndroid();
+  const desktop = isTauriDesktop();
 
   const [currentVersion, setCurrentVersion] = useState<string>(APP_CONFIG.version);
+  const [desktopIsPortable, setDesktopIsPortable] = useState<boolean>(false);
+  const [desktopRuntimeLabel, setDesktopRuntimeLabel] = useState<string | null>(null);
   const [status, setStatus] = useState<UpdaterStatus>('idle');
   const [latestVersion, setLatestVersion] = useState<string | null>(null);
   const [strategy, setStrategy] = useState<UpdateStrategy>('up-to-date');
@@ -90,6 +103,36 @@ export function useAppUpdater(autoUpdateEnabled: boolean): AppUpdaterState {
         } else {
           setStatus('ready-apk');
         }
+        return;
+      }
+
+      if (chosenStrategy === 'windows-installer' && manifest.windowsX64InstallerUrl) {
+        setStatus('downloading');
+        setProgressPercent(0);
+        setBannerDismissed(false);
+        await downloadAndLaunchDesktopUpdate({
+          url: manifest.windowsX64InstallerUrl,
+          sha256: manifest.windowsX64InstallerSha256,
+          fileName:
+            manifest.windowsX64InstallerName ?? `Korbly-v${manifest.version}-x64-setup.exe`,
+          isPortable: false,
+        });
+        setStatus('applying');
+        return;
+      }
+
+      if (chosenStrategy === 'windows-portable' && manifest.windowsX64PortableUrl) {
+        setStatus('downloading');
+        setProgressPercent(0);
+        setBannerDismissed(false);
+        await downloadAndLaunchDesktopUpdate({
+          url: manifest.windowsX64PortableUrl,
+          sha256: manifest.windowsX64PortableSha256,
+          fileName:
+            manifest.windowsX64PortableName ?? `Korbly-v${manifest.version}-x64-portable.exe`,
+          isPortable: true,
+        });
+        setStatus('applying');
       }
     },
     [],
@@ -111,6 +154,55 @@ export function useAppUpdater(autoUpdateEnabled: boolean): AppUpdaterState {
       }
 
       try {
+        if (desktop) {
+          const info = await getDesktopInfo();
+          const portable = info?.isPortable ?? desktopIsPortable;
+          const installedVer = info?.version || effectiveVersionRef.current || APP_CONFIG.version;
+          effectiveVersionRef.current = installedVer;
+          setCurrentVersion(installedVer);
+          setDesktopIsPortable(portable);
+          if (info) {
+            setDesktopRuntimeLabel(
+              `Windows ${info.arch === 'x86_64' ? 'x64' : info.arch} (${info.isPortable ? 'Portable' : 'Installiert'})`,
+            );
+          }
+
+          const res = await fetchDesktopUpdateManifest(
+            APP_CONFIG.updateManifestUrl,
+            APP_CONFIG.githubLatestReleaseApiUrl,
+          );
+          setLastCheckedAt(Date.now());
+
+          const manifest =
+            res.source === 'manifest'
+              ? parseUpdateManifest(res.body) ?? parseGithubReleaseToManifest(res.body)
+              : parseGithubReleaseToManifest(res.body);
+
+          if (!manifest) {
+            setStrategy('up-to-date');
+            if (manual) setStatus('up-to-date');
+            return;
+          }
+
+          const nextStrategy = decideDesktopUpdateStrategy(manifest, {
+            currentVersion: installedVer,
+            isPortable: portable,
+          });
+          setLatestVersion(manifest.version);
+          setStrategy(nextStrategy);
+
+          if (nextStrategy === 'up-to-date') {
+            pendingManifestRef.current = null;
+            if (manual) setStatus('up-to-date');
+            return;
+          }
+
+          pendingManifestRef.current = manifest;
+          setStatus('available');
+          setBannerDismissed(false);
+          return;
+        }
+
         if (!native) {
           // Web / PWA: GitHub Release-Stand prüfen + ServiceWorker-Update anstoßen
           const resp = await fetch(APP_CONFIG.githubLatestReleaseApiUrl, {
@@ -197,12 +289,20 @@ export function useAppUpdater(autoUpdateEnabled: boolean): AppUpdaterState {
         checkingRef.current = false;
       }
     },
-    [applyUpdateWithStrategy, native],
+    [applyUpdateWithStrategy, desktop, desktopIsPortable, native],
   );
 
   const triggerInstall = useCallback(async () => {
     setError(null);
     try {
+      if (desktop) {
+        if (pendingManifestRef.current && strategy !== 'up-to-date') {
+          await applyUpdateWithStrategy(pendingManifestRef.current, strategy);
+        } else {
+          await checkForUpdates({ manual: true });
+        }
+        return;
+      }
       if (!native) {
         if ('serviceWorker' in navigator) {
           const reg = await navigator.serviceWorker.getRegistration();
@@ -231,7 +331,7 @@ export function useAppUpdater(autoUpdateEnabled: boolean): AppUpdaterState {
       setError(err instanceof Error ? err.message : 'Installation fehlgeschlagen');
       setStatus('error');
     }
-  }, [applyUpdateWithStrategy, checkForUpdates, native, strategy]);
+  }, [applyUpdateWithStrategy, checkForUpdates, desktop, native, strategy]);
 
   const openInstallSettings = useCallback(async () => {
     if (!native) return;
@@ -242,9 +342,9 @@ export function useAppUpdater(autoUpdateEnabled: boolean): AppUpdaterState {
     }
   }, [native]);
 
-  // PWA Service Worker Auto-Update registrieren
+  // PWA Service Worker Auto-Update registrieren (nicht in Android oder Tauri Desktop)
   useEffect(() => {
-    if (native) return;
+    if (native || desktop) return;
     let active = true;
     void import('virtual:pwa-register')
       .then(({ registerSW }) => {
@@ -268,10 +368,57 @@ export function useAppUpdater(autoUpdateEnabled: boolean): AppUpdaterState {
     return () => {
       active = false;
     };
-  }, [native]);
+  }, [desktop, native]);
+
+  // Tauri Desktop: Laufzeitinfos, Download-Fortschritt & periodischer Update-Check
+  useEffect(() => {
+    if (!desktop) return;
+    let cancelled = false;
+    let unlistenProgress: (() => void) | undefined;
+
+    void getDesktopInfo()
+      .then((info) => {
+        if (cancelled || !info) return;
+        setDesktopIsPortable(info.isPortable);
+        setDesktopRuntimeLabel(
+          `Windows ${info.arch === 'x86_64' ? 'x64' : info.arch} (${info.isPortable ? 'Portable' : 'Installiert'})`,
+        );
+        if (info.version) {
+          effectiveVersionRef.current = info.version;
+          setCurrentVersion(info.version);
+        }
+      })
+      .catch(() => {});
+
+    void listenDesktopUpdateProgress((ev) => {
+      if (!cancelled) {
+        setProgressPercent(Math.max(0, Math.min(100, ev.percent)));
+      }
+    })
+      .then((fn) => {
+        unlistenProgress = fn;
+      })
+      .catch(() => {});
+
+    const startupTimer = autoUpdateEnabled
+      ? window.setTimeout(() => void checkForUpdates({ manual: false }), 2500)
+      : undefined;
+
+    const periodicTimer = autoUpdateEnabled
+      ? window.setInterval(() => void checkForUpdates({ manual: false }), APP_CONFIG.updateCheckIntervalMs)
+      : undefined;
+
+    return () => {
+      cancelled = true;
+      if (startupTimer) window.clearTimeout(startupTimer);
+      if (periodicTimer) window.clearInterval(periodicTimer);
+      if (unlistenProgress) unlistenProgress();
+    };
+  }, [autoUpdateEnabled, checkForUpdates, desktop]);
 
   // Native: Bundle bestätigen, Progress-Events & App-Resume-Checks registrieren
   useEffect(() => {
+    if (desktop) return;
     if (!native) {
       if (autoUpdateEnabled) {
         const t = window.setTimeout(() => void checkForUpdates({ manual: false }), 2500);
@@ -341,7 +488,7 @@ export function useAppUpdater(autoUpdateEnabled: boolean): AppUpdaterState {
       if (removeProgress) void removeProgress().catch(() => {});
       if (removeAppState) void removeAppState().catch(() => {});
     };
-  }, [autoUpdateEnabled, checkForUpdates, native]);
+  }, [autoUpdateEnabled, checkForUpdates, desktop, native]);
 
   return {
     currentVersion,
@@ -353,6 +500,8 @@ export function useAppUpdater(autoUpdateEnabled: boolean): AppUpdaterState {
     error,
     bannerDismissed,
     isNative: native,
+    isDesktop: desktop,
+    desktopRuntimeLabel,
     checkForUpdates,
     triggerInstall,
     openInstallSettings,

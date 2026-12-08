@@ -104,6 +104,8 @@ describe('ListsDrawer, CategoryManagerModal & SettingsModal', () => {
           lastCheckedAt: null,
           bannerDismissed: false,
           isNative: false,
+          isDesktop: false,
+          desktopRuntimeLabel: null,
           checkForUpdates: vi.fn().mockResolvedValue(undefined),
           triggerInstall: vi.fn().mockResolvedValue(undefined),
           openInstallSettings: vi.fn().mockResolvedValue(undefined),

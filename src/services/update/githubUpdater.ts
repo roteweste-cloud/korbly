@@ -9,6 +9,12 @@ export interface UpdateManifest {
   apkSha256?: string;
   webBundleUrl?: string;
   webBundleSha256?: string;
+  windowsX64InstallerName?: string;
+  windowsX64InstallerUrl?: string;
+  windowsX64InstallerSha256?: string;
+  windowsX64PortableName?: string;
+  windowsX64PortableUrl?: string;
+  windowsX64PortableSha256?: string;
   publishedAt?: string;
   releaseNotes?: string;
 }
@@ -28,7 +34,12 @@ export interface UpdateProgressEvent {
   totalBytes: number;
 }
 
-export type UpdateStrategy = 'up-to-date' | 'ota-web' | 'native-apk';
+export type UpdateStrategy =
+  | 'up-to-date'
+  | 'ota-web'
+  | 'native-apk'
+  | 'windows-installer'
+  | 'windows-portable';
 
 export interface KorblyUpdaterPluginInterface {
   getAppVersion(): Promise<InstalledAppVersion>;
@@ -124,6 +135,28 @@ export function parseUpdateManifest(rawJson: string): UpdateManifest | null {
       webBundleUrl: typeof parsed.webBundleUrl === 'string' ? parsed.webBundleUrl : undefined,
       webBundleSha256:
         typeof parsed.webBundleSha256 === 'string' ? parsed.webBundleSha256 : undefined,
+      windowsX64InstallerName:
+        typeof parsed.windowsX64InstallerName === 'string'
+          ? parsed.windowsX64InstallerName
+          : undefined,
+      windowsX64InstallerUrl:
+        typeof parsed.windowsX64InstallerUrl === 'string'
+          ? parsed.windowsX64InstallerUrl
+          : undefined,
+      windowsX64InstallerSha256:
+        typeof parsed.windowsX64InstallerSha256 === 'string'
+          ? parsed.windowsX64InstallerSha256
+          : undefined,
+      windowsX64PortableName:
+        typeof parsed.windowsX64PortableName === 'string'
+          ? parsed.windowsX64PortableName
+          : undefined,
+      windowsX64PortableUrl:
+        typeof parsed.windowsX64PortableUrl === 'string' ? parsed.windowsX64PortableUrl : undefined,
+      windowsX64PortableSha256:
+        typeof parsed.windowsX64PortableSha256 === 'string'
+          ? parsed.windowsX64PortableSha256
+          : undefined,
       publishedAt: typeof parsed.publishedAt === 'string' ? parsed.publishedAt : undefined,
       releaseNotes: typeof parsed.releaseNotes === 'string' ? parsed.releaseNotes : undefined,
     };
@@ -166,6 +199,14 @@ export function parseGithubReleaseToManifest(rawJson: string): UpdateManifest | 
       (a) =>
         a.name?.toLowerCase().includes('korbly-web') && a.name?.toLowerCase().endsWith('.zip'),
     );
+    const winInstallerAsset = assets.find((a) => {
+      const n = a.name?.toLowerCase() ?? '';
+      return n.endsWith('.exe') && (n.includes('setup') || n.includes('installer'));
+    });
+    const winPortableAsset = assets.find((a) => {
+      const n = a.name?.toLowerCase() ?? '';
+      return n.endsWith('.exe') && n.includes('portable');
+    });
 
     return {
       version,
@@ -176,6 +217,12 @@ export function parseGithubReleaseToManifest(rawJson: string): UpdateManifest | 
       apkSha256: extractSha256Digest(apkAsset?.digest),
       webBundleUrl: webAsset?.browser_download_url,
       webBundleSha256: extractSha256Digest(webAsset?.digest),
+      windowsX64InstallerName: winInstallerAsset?.name,
+      windowsX64InstallerUrl: winInstallerAsset?.browser_download_url,
+      windowsX64InstallerSha256: extractSha256Digest(winInstallerAsset?.digest),
+      windowsX64PortableName: winPortableAsset?.name,
+      windowsX64PortableUrl: winPortableAsset?.browser_download_url,
+      windowsX64PortableSha256: extractSha256Digest(winPortableAsset?.digest),
       publishedAt: rel.published_at,
       releaseNotes: rel.body,
     };
@@ -201,5 +248,22 @@ export function decideUpdateStrategy(
   if (manifest.apkUrl) {
     return 'native-apk';
   }
+  return 'up-to-date';
+}
+
+export function decideDesktopUpdateStrategy(
+  manifest: UpdateManifest,
+  installed: { currentVersion: string; isPortable: boolean },
+): UpdateStrategy {
+  if (!isNewerVersion(manifest.version, installed.currentVersion)) {
+    return 'up-to-date';
+  }
+  if (installed.isPortable) {
+    if (manifest.windowsX64PortableUrl) return 'windows-portable';
+    if (manifest.windowsX64InstallerUrl) return 'windows-installer';
+    return 'up-to-date';
+  }
+  if (manifest.windowsX64InstallerUrl) return 'windows-installer';
+  if (manifest.windowsX64PortableUrl) return 'windows-portable';
   return 'up-to-date';
 }

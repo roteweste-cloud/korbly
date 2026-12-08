@@ -10,7 +10,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { searchCatalog } from '../data/productCatalog';
 import { useVoiceInput } from '../hooks/useVoiceInput';
 import type {
@@ -286,6 +286,15 @@ export function EditModeView({
   const [voiceBusy, setVoiceBusy] = useState(false);
   const [voiceFeedback, setVoiceFeedback] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const onFocusInput = () => {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    };
+    window.addEventListener('korbly:focus-input', onFocusInput);
+    return () => window.removeEventListener('korbly:focus-input', onFocusInput);
+  }, []);
 
   const isBottomInput = inputBarPosition === 'bottom';
 
@@ -567,7 +576,9 @@ export function EditModeView({
   );
 
   return (
-    <div className={`mx-auto max-w-2xl px-3 pt-2.5 ${isBottomInput ? 'pb-28' : 'pb-24'}`}>
+    <div
+      className={`mx-auto max-w-2xl px-3 pt-2.5 lg:max-w-4xl lg:px-5 ${isBottomInput ? 'pb-28' : 'pb-24'}`}
+    >
       {!isBottomInput && inputBarBlock}
 
       {/* Nach Kategorien gruppierte Einkaufsliste */}

@@ -183,14 +183,21 @@ export function useAutoSync() {
 
     const onOnline = () => void pushNow();
     const onFocus = () => void pullNow();
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void pullNow();
+      }
+    };
 
     window.addEventListener('online', onOnline);
     window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
       window.clearInterval(interval);
       window.removeEventListener('online', onOnline);
       window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [isConfigured, pullNow, pushNow]);
 
