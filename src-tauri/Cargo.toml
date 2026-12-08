@@ -1,6 +1,6 @@
 [package]
 name = "korbly"
-version = "2.4.0"
+version = "2.4.1"
 description = "Korbly — Schnelle, visuelle Einkaufsliste für Windows"
 authors = ["Korbly"]
 edition = "2021"

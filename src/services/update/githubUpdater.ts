@@ -15,6 +15,12 @@ export interface UpdateManifest {
   windowsX64PortableName?: string;
   windowsX64PortableUrl?: string;
   windowsX64PortableSha256?: string;
+  windowsArm64InstallerName?: string;
+  windowsArm64InstallerUrl?: string;
+  windowsArm64InstallerSha256?: string;
+  windowsArm64PortableName?: string;
+  windowsArm64PortableUrl?: string;
+  windowsArm64PortableSha256?: string;
   publishedAt?: string;
   releaseNotes?: string;
 }
@@ -157,6 +163,30 @@ export function parseUpdateManifest(rawJson: string): UpdateManifest | null {
         typeof parsed.windowsX64PortableSha256 === 'string'
           ? parsed.windowsX64PortableSha256
           : undefined,
+      windowsArm64InstallerName:
+        typeof parsed.windowsArm64InstallerName === 'string'
+          ? parsed.windowsArm64InstallerName
+          : undefined,
+      windowsArm64InstallerUrl:
+        typeof parsed.windowsArm64InstallerUrl === 'string'
+          ? parsed.windowsArm64InstallerUrl
+          : undefined,
+      windowsArm64InstallerSha256:
+        typeof parsed.windowsArm64InstallerSha256 === 'string'
+          ? parsed.windowsArm64InstallerSha256
+          : undefined,
+      windowsArm64PortableName:
+        typeof parsed.windowsArm64PortableName === 'string'
+          ? parsed.windowsArm64PortableName
+          : undefined,
+      windowsArm64PortableUrl:
+        typeof parsed.windowsArm64PortableUrl === 'string'
+          ? parsed.windowsArm64PortableUrl
+          : undefined,
+      windowsArm64PortableSha256:
+        typeof parsed.windowsArm64PortableSha256 === 'string'
+          ? parsed.windowsArm64PortableSha256
+          : undefined,
       publishedAt: typeof parsed.publishedAt === 'string' ? parsed.publishedAt : undefined,
       releaseNotes: typeof parsed.releaseNotes === 'string' ? parsed.releaseNotes : undefined,
     };
@@ -201,11 +231,19 @@ export function parseGithubReleaseToManifest(rawJson: string): UpdateManifest | 
     );
     const winInstallerAsset = assets.find((a) => {
       const n = a.name?.toLowerCase() ?? '';
-      return n.endsWith('.exe') && (n.includes('setup') || n.includes('installer'));
+      return n.endsWith('.exe') && !n.includes('arm64') && (n.includes('setup') || n.includes('installer'));
     });
     const winPortableAsset = assets.find((a) => {
       const n = a.name?.toLowerCase() ?? '';
-      return n.endsWith('.exe') && n.includes('portable');
+      return n.endsWith('.exe') && !n.includes('arm64') && n.includes('portable');
+    });
+    const winArm64InstallerAsset = assets.find((a) => {
+      const n = a.name?.toLowerCase() ?? '';
+      return n.endsWith('.exe') && n.includes('arm64') && (n.includes('setup') || n.includes('installer'));
+    });
+    const winArm64PortableAsset = assets.find((a) => {
+      const n = a.name?.toLowerCase() ?? '';
+      return n.endsWith('.exe') && n.includes('arm64') && n.includes('portable');
     });
 
     return {
@@ -223,6 +261,12 @@ export function parseGithubReleaseToManifest(rawJson: string): UpdateManifest | 
       windowsX64PortableName: winPortableAsset?.name,
       windowsX64PortableUrl: winPortableAsset?.browser_download_url,
       windowsX64PortableSha256: extractSha256Digest(winPortableAsset?.digest),
+      windowsArm64InstallerName: winArm64InstallerAsset?.name,
+      windowsArm64InstallerUrl: winArm64InstallerAsset?.browser_download_url,
+      windowsArm64InstallerSha256: extractSha256Digest(winArm64InstallerAsset?.digest),
+      windowsArm64PortableName: winArm64PortableAsset?.name,
+      windowsArm64PortableUrl: winArm64PortableAsset?.browser_download_url,
+      windowsArm64PortableSha256: extractSha256Digest(winArm64PortableAsset?.digest),
       publishedAt: rel.published_at,
       releaseNotes: rel.body,
     };
@@ -251,19 +295,63 @@ export function decideUpdateStrategy(
   return 'up-to-date';
 }
 
+export function resolveDesktopUpdateAsset(
+  manifest: UpdateManifest,
+  opts: { isPortable: boolean; arch?: string },
+): { url: string; sha256?: string; fileName: string; strategy: 'windows-installer' | 'windows-portable' } | null {
+  const isArm64 = opts.arch === 'aarch64' || opts.arch === 'arm64';
+  const installerUrl = isArm64
+    ? manifest.windowsArm64InstallerUrl ?? manifest.windowsX64InstallerUrl
+    : manifest.windowsX64InstallerUrl;
+  const installerSha = isArm64 && manifest.windowsArm64InstallerUrl
+    ? manifest.windowsArm64InstallerSha256
+    : manifest.windowsX64InstallerSha256;
+  const installerName =
+    (isArm64 && manifest.windowsArm64InstallerUrl
+      ? manifest.windowsArm64InstallerName
+      : manifest.windowsX64InstallerName) ??
+    `Korbly-v${manifest.version}-${isArm64 ? 'arm64' : 'x64'}-setup.exe`;
+
+  const portableUrl = isArm64
+    ? manifest.windowsArm64PortableUrl ?? manifest.windowsX64PortableUrl
+    : manifest.windowsX64PortableUrl;
+  const portableSha = isArm64 && manifest.windowsArm64PortableUrl
+    ? manifest.windowsArm64PortableSha256
+    : manifest.windowsX64PortableSha256;
+  const portableName =
+    (isArm64 && manifest.windowsArm64PortableUrl
+      ? manifest.windowsArm64PortableName
+      : manifest.windowsX64PortableName) ??
+    `Korbly-v${manifest.version}-${isArm64 ? 'arm64' : 'x64'}-portable.exe`;
+
+  if (opts.isPortable) {
+    if (portableUrl) {
+      return { url: portableUrl, sha256: portableSha, fileName: portableName, strategy: 'windows-portable' };
+    }
+    if (installerUrl) {
+      return { url: installerUrl, sha256: installerSha, fileName: installerName, strategy: 'windows-installer' };
+    }
+    return null;
+  }
+  if (installerUrl) {
+    return { url: installerUrl, sha256: installerSha, fileName: installerName, strategy: 'windows-installer' };
+  }
+  if (portableUrl) {
+    return { url: portableUrl, sha256: portableSha, fileName: portableName, strategy: 'windows-portable' };
+  }
+  return null;
+}
+
 export function decideDesktopUpdateStrategy(
   manifest: UpdateManifest,
-  installed: { currentVersion: string; isPortable: boolean },
+  installed: { currentVersion: string; isPortable: boolean; arch?: string },
 ): UpdateStrategy {
   if (!isNewerVersion(manifest.version, installed.currentVersion)) {
     return 'up-to-date';
   }
-  if (installed.isPortable) {
-    if (manifest.windowsX64PortableUrl) return 'windows-portable';
-    if (manifest.windowsX64InstallerUrl) return 'windows-installer';
-    return 'up-to-date';
-  }
-  if (manifest.windowsX64InstallerUrl) return 'windows-installer';
-  if (manifest.windowsX64PortableUrl) return 'windows-portable';
-  return 'up-to-date';
+  const asset = resolveDesktopUpdateAsset(manifest, {
+    isPortable: installed.isPortable,
+    arch: installed.arch,
+  });
+  return asset?.strategy ?? 'up-to-date';
 }

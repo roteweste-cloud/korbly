@@ -15,6 +15,7 @@ import {
   KorblyUpdater,
   parseGithubReleaseToManifest,
   parseUpdateManifest,
+  resolveDesktopUpdateAsset,
   type UpdateManifest,
   type UpdateStrategy,
 } from '../services/update/githubUpdater';
@@ -55,6 +56,7 @@ export function useAppUpdater(autoUpdateEnabled: boolean): AppUpdaterState {
 
   const [currentVersion, setCurrentVersion] = useState<string>(APP_CONFIG.version);
   const [desktopIsPortable, setDesktopIsPortable] = useState<boolean>(false);
+  const [desktopArch, setDesktopArch] = useState<string>('x86_64');
   const [desktopRuntimeLabel, setDesktopRuntimeLabel] = useState<string | null>(null);
   const [status, setStatus] = useState<UpdaterStatus>('idle');
   const [latestVersion, setLatestVersion] = useState<string | null>(null);
@@ -106,36 +108,25 @@ export function useAppUpdater(autoUpdateEnabled: boolean): AppUpdaterState {
         return;
       }
 
-      if (chosenStrategy === 'windows-installer' && manifest.windowsX64InstallerUrl) {
-        setStatus('downloading');
-        setProgressPercent(0);
-        setBannerDismissed(false);
-        await downloadAndLaunchDesktopUpdate({
-          url: manifest.windowsX64InstallerUrl,
-          sha256: manifest.windowsX64InstallerSha256,
-          fileName:
-            manifest.windowsX64InstallerName ?? `Korbly-v${manifest.version}-x64-setup.exe`,
-          isPortable: false,
+      if (chosenStrategy === 'windows-installer' || chosenStrategy === 'windows-portable') {
+        const asset = resolveDesktopUpdateAsset(manifest, {
+          isPortable: chosenStrategy === 'windows-portable',
+          arch: desktopArch,
         });
-        setStatus('applying');
-        return;
-      }
-
-      if (chosenStrategy === 'windows-portable' && manifest.windowsX64PortableUrl) {
+        if (!asset) return;
         setStatus('downloading');
         setProgressPercent(0);
         setBannerDismissed(false);
         await downloadAndLaunchDesktopUpdate({
-          url: manifest.windowsX64PortableUrl,
-          sha256: manifest.windowsX64PortableSha256,
-          fileName:
-            manifest.windowsX64PortableName ?? `Korbly-v${manifest.version}-x64-portable.exe`,
-          isPortable: true,
+          url: asset.url,
+          sha256: asset.sha256,
+          fileName: asset.fileName,
+          isPortable: asset.strategy === 'windows-portable',
         });
         setStatus('applying');
       }
     },
-    [],
+    [desktopArch],
   );
 
   const checkForUpdates = useCallback(
@@ -157,13 +148,16 @@ export function useAppUpdater(autoUpdateEnabled: boolean): AppUpdaterState {
         if (desktop) {
           const info = await getDesktopInfo();
           const portable = info?.isPortable ?? desktopIsPortable;
+          const arch = info?.arch ?? desktopArch;
           const installedVer = info?.version || effectiveVersionRef.current || APP_CONFIG.version;
           effectiveVersionRef.current = installedVer;
           setCurrentVersion(installedVer);
           setDesktopIsPortable(portable);
+          setDesktopArch(arch);
           if (info) {
+            const archLabel = info.arch === 'aarch64' ? 'ARM64' : info.arch === 'x86_64' ? 'x64' : info.arch;
             setDesktopRuntimeLabel(
-              `Windows ${info.arch === 'x86_64' ? 'x64' : info.arch} (${info.isPortable ? 'Portable' : 'Installiert'})`,
+              `Windows ${archLabel} (${info.isPortable ? 'Portable' : 'Installiert'})`,
             );
           }
 
@@ -187,6 +181,7 @@ export function useAppUpdater(autoUpdateEnabled: boolean): AppUpdaterState {
           const nextStrategy = decideDesktopUpdateStrategy(manifest, {
             currentVersion: installedVer,
             isPortable: portable,
+            arch,
           });
           setLatestVersion(manifest.version);
           setStrategy(nextStrategy);
@@ -380,8 +375,10 @@ export function useAppUpdater(autoUpdateEnabled: boolean): AppUpdaterState {
       .then((info) => {
         if (cancelled || !info) return;
         setDesktopIsPortable(info.isPortable);
+        setDesktopArch(info.arch);
+        const archLabel = info.arch === 'aarch64' ? 'ARM64' : info.arch === 'x86_64' ? 'x64' : info.arch;
         setDesktopRuntimeLabel(
-          `Windows ${info.arch === 'x86_64' ? 'x64' : info.arch} (${info.isPortable ? 'Portable' : 'Installiert'})`,
+          `Windows ${archLabel} (${info.isPortable ? 'Portable' : 'Installiert'})`,
         );
         if (info.version) {
           effectiveVersionRef.current = info.version;

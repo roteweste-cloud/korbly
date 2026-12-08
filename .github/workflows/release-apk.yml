@@ -1,4 +1,4 @@
-name: Korbly Release bauen (Android APK & Windows x64)
+name: Korbly Release bauen (Android APK & Windows x64/ARM64)
 
 on:
   push:
@@ -125,7 +125,17 @@ jobs:
             korbly-web-${{ steps.version.outputs.tag }}.zip
 
   build-windows:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-latest
+            target: x86_64-pc-windows-msvc
+          - arch: arm64
+            runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Repository auschecken
         uses: actions/checkout@v4
@@ -136,15 +146,16 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Rust Toolchain (x86_64-pc-windows-msvc) einrichten
+      - name: Rust Toolchain (${{ matrix.target }}) einrichten
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-pc-windows-msvc
+          targets: ${{ matrix.target }}
 
       - name: Rust Build-Cache aktivieren
         uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+          key: ${{ matrix.arch }}
 
       - name: Version bestimmen & in Tauri-Konfiguration synchronisieren
         id: version
@@ -180,33 +191,35 @@ jobs:
           npm ci
           node scripts/generate-icons.mjs
 
-      - name: Windows x64 App (NSIS Installer & Portable) bauen
-        run: npx tauri build --target x86_64-pc-windows-msvc --bundles nsis
+      - name: Windows ${{ matrix.arch }} App (NSIS Installer & Portable) bauen
+        run: npx tauri build --target ${{ matrix.target }} --bundles nsis
 
-      - name: Windows x64 Release-Dateien sammeln
+      - name: Windows ${{ matrix.arch }} Release-Dateien sammeln
         shell: pwsh
         run: |
           $tag = "${{ steps.version.outputs.tag }}"
+          $arch = "${{ matrix.arch }}"
+          $target = "${{ matrix.target }}"
           New-Item -ItemType Directory -Force -Path win-out | Out-Null
 
-          $nsis = Get-ChildItem "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis" -Filter "*-setup.exe" | Select-Object -First 1
+          $nsis = Get-ChildItem "src-tauri/target/$target/release/bundle/nsis" -Filter "*-setup.exe" | Select-Object -First 1
           if (-not $nsis) {
-            throw "NSIS Installer (.exe) wurde nicht gefunden!"
+            throw "NSIS Installer (.exe) für $arch wurde nicht gefunden!"
           }
-          Copy-Item $nsis.FullName "win-out/Korbly-$tag-x64-setup.exe"
+          Copy-Item $nsis.FullName "win-out/Korbly-$tag-$arch-setup.exe"
 
-          $portableSrc = "src-tauri/target/x86_64-pc-windows-msvc/release/korbly.exe"
+          $portableSrc = "src-tauri/target/$target/release/korbly.exe"
           if (-not (Test-Path $portableSrc)) {
-            throw "Standalone korbly.exe für Portable-Build wurde nicht gefunden!"
+            throw "Standalone korbly.exe für $arch Portable-Build wurde nicht gefunden!"
           }
-          Copy-Item $portableSrc "win-out/Korbly-$tag-x64-portable.exe"
+          Copy-Item $portableSrc "win-out/Korbly-$tag-$arch-portable.exe"
 
           Get-ChildItem win-out
 
-      - name: Windows-Artefakte zwischenspeichern
+      - name: Windows ${{ matrix.arch }}-Artefakte zwischenspeichern
         uses: actions/upload-artifact@v4
         with:
-          name: windows-artifacts
+          name: windows-${{ matrix.arch }}-artifacts
           path: win-out/*
 
   publish-release:
@@ -219,10 +232,16 @@ jobs:
           name: android-artifacts
           path: release-assets
 
-      - name: Windows-Artefakte laden
+      - name: Windows x64-Artefakte laden
         uses: actions/download-artifact@v4
         with:
-          name: windows-artifacts
+          name: windows-x64-artifacts
+          path: release-assets
+
+      - name: Windows ARM64-Artefakte laden
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-arm64-artifacts
           path: release-assets
 
       - name: Einheitliches Update-Manifest mit SHA-256-Prüfsummen erzeugen
@@ -238,13 +257,17 @@ jobs:
 
           APK_FILE="Korbly-${TAG}.apk"
           WEB_FILE="korbly-web-${TAG}.zip"
-          WIN_SETUP_FILE="Korbly-${TAG}-x64-setup.exe"
-          WIN_PORTABLE_FILE="Korbly-${TAG}-x64-portable.exe"
+          WIN_X64_SETUP="Korbly-${TAG}-x64-setup.exe"
+          WIN_X64_PORTABLE="Korbly-${TAG}-x64-portable.exe"
+          WIN_ARM64_SETUP="Korbly-${TAG}-arm64-setup.exe"
+          WIN_ARM64_PORTABLE="Korbly-${TAG}-arm64-portable.exe"
 
           APK_SHA=$(sha256sum "$APK_FILE" | awk '{print $1}')
           WEB_SHA=$(sha256sum "$WEB_FILE" | awk '{print $1}')
-          WIN_SETUP_SHA=$(sha256sum "$WIN_SETUP_FILE" | awk '{print $1}')
-          WIN_PORTABLE_SHA=$(sha256sum "$WIN_PORTABLE_FILE" | awk '{print $1}')
+          WIN_X64_SETUP_SHA=$(sha256sum "$WIN_X64_SETUP" | awk '{print $1}')
+          WIN_X64_PORTABLE_SHA=$(sha256sum "$WIN_X64_PORTABLE" | awk '{print $1}')
+          WIN_ARM64_SETUP_SHA=$(sha256sum "$WIN_ARM64_SETUP" | awk '{print $1}')
+          WIN_ARM64_PORTABLE_SHA=$(sha256sum "$WIN_ARM64_PORTABLE" | awk '{print $1}')
 
           node -e "
             const fs = require('node:fs');
@@ -257,14 +280,20 @@ jobs:
               apkSha256: '${APK_SHA}',
               webBundleUrl: '${BASE_DL}/${WEB_FILE}',
               webBundleSha256: '${WEB_SHA}',
-              windowsX64InstallerName: '${WIN_SETUP_FILE}',
-              windowsX64InstallerUrl: '${BASE_DL}/${WIN_SETUP_FILE}',
-              windowsX64InstallerSha256: '${WIN_SETUP_SHA}',
-              windowsX64PortableName: '${WIN_PORTABLE_FILE}',
-              windowsX64PortableUrl: '${BASE_DL}/${WIN_PORTABLE_FILE}',
-              windowsX64PortableSha256: '${WIN_PORTABLE_SHA}',
+              windowsX64InstallerName: '${WIN_X64_SETUP}',
+              windowsX64InstallerUrl: '${BASE_DL}/${WIN_X64_SETUP}',
+              windowsX64InstallerSha256: '${WIN_X64_SETUP_SHA}',
+              windowsX64PortableName: '${WIN_X64_PORTABLE}',
+              windowsX64PortableUrl: '${BASE_DL}/${WIN_X64_PORTABLE}',
+              windowsX64PortableSha256: '${WIN_X64_PORTABLE_SHA}',
+              windowsArm64InstallerName: '${WIN_ARM64_SETUP}',
+              windowsArm64InstallerUrl: '${BASE_DL}/${WIN_ARM64_SETUP}',
+              windowsArm64InstallerSha256: '${WIN_ARM64_SETUP_SHA}',
+              windowsArm64PortableName: '${WIN_ARM64_PORTABLE}',
+              windowsArm64PortableUrl: '${BASE_DL}/${WIN_ARM64_PORTABLE}',
+              windowsArm64PortableSha256: '${WIN_ARM64_PORTABLE_SHA}',
               publishedAt: '${PUBLISHED_AT}',
-              releaseNotes: 'Korbly ${TAG} — Android APK & neue Windows x64/amd64 Desktop-App (Installer & Portable) mit Smartphone-Sync'
+              releaseNotes: 'Korbly ${TAG} — Android APK & Windows x64/ARM64 Desktop-App (Installer & Portable) mit Smartphone-Sync'
             };
             fs.writeFileSync('update-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
           "
@@ -276,20 +305,25 @@ jobs:
           name: Korbly-${{ needs.build-android.outputs.tag }}-release-assets
           path: release-assets/*
 
-      - name: GitHub Release mit Android APK & Windows x64 Assets veröffentlichen
+      - name: GitHub Release mit Android APK & Windows x64/ARM64 Assets veröffentlichen
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: "${{ needs.build-android.outputs.tag }} — Korbly (Android, Windows x64 & PWA)"
+          name: "${{ needs.build-android.outputs.tag }} — Korbly (Android, Windows x64/ARM64 & PWA)"
           body: |
             **Live-Web-App (PWA):** https://roteweste-cloud.github.io/korbly/
             **Android-App:** Lade **`Korbly-${{ needs.build-android.outputs.tag }}.apk`** herunter.
+
             **Windows-Desktop-App (x64 / amd64 – Intel & AMD 64-Bit):**
-            - **Installer (empfohlen):** **`Korbly-${{ needs.build-android.outputs.tag }}-x64-setup.exe`** (installiert ohne Admin-Rechte & registriert `korbly://`-Sync-Links)
-            - **Portable (ohne Installation):** **`Korbly-${{ needs.build-android.outputs.tag }}-x64-portable.exe`** (speichert alle Daten im Ordner `Korbly-Data\` direkt neben der `.exe`)
+            - **Installer:** **`Korbly-${{ needs.build-android.outputs.tag }}-x64-setup.exe`**
+            - **Portable:** **`Korbly-${{ needs.build-android.outputs.tag }}-x64-portable.exe`**
+
+            **Windows-Desktop-App (ARM64 – Snapdragon / Windows on ARM):**
+            - **Installer:** **`Korbly-${{ needs.build-android.outputs.tag }}-arm64-setup.exe`**
+            - **Portable:** **`Korbly-${{ needs.build-android.outputs.tag }}-arm64-portable.exe`**
 
             ### Highlights
-            - **🖥️ Native Windows x64/amd64 Desktop-App (Tauri v2):** Nur ~10 MB groß, dauerhafte Listen-Seitenleiste ab breitem Fenster, Tastenkürzel (`Strg+K`, `Strg+1/2`, `Strg+Z`, `Strg+R`), gemerkte Fensterposition und eingebautes GitHub-Auto-Update mit SHA-256-Prüfung.
-            - **🔄 Nahtlose Smartphone ↔ Desktop Synchronisation:** Verbinde Smartphone und PC in Sekunden per QR-Code, `korbly://`-Link oder Zwischenablage über deinen bestehenden Cloudflare-Sync-Raum.
+            - **🖥️ Native Windows x64 & ARM64 Desktop-App (Tauri v2):** Nur ~10 MB groß, dauerhafte Listen-Seitenleiste ab breitem Fenster, Tastenkürzel (`Strg+K`, `Strg+1/2`, `Strg+Z`, `Strg+R`), gemerkte Fensterposition und eingebautes GitHub-Auto-Update mit SHA-256-Prüfung.
+            - **🔄 Nahtlose Smartphone ↔ Desktop Synchronisation:** Verbinde Smartphone und PC in Sekunden per QR-Code, QR-Screenshot, `korbly://`-Link oder Zwischenablage über deinen bestehenden Cloudflare-Sync-Raum.
           files: release-assets/*
           make_latest: true
