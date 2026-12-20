@@ -1,3 +1,12 @@
+import {
+  getFoodBadgeColors,
+  getIconEntry,
+  getIconEntryForEmoji,
+  getIconViewBox,
+  getSpriteHref,
+  matchSpecificIconId,
+  type IconEntry,
+} from '../data/iconRegistry';
 import { normalizeItemName } from '../data/itemIcons';
 
 type VisualKind =
@@ -478,8 +487,50 @@ function renderSvg(visual: VisualKind, sizePx: number) {
   }
 }
 
+/** Rendert ein einzelnes Datenbank-SVG (farbig direkt oder `fi:*` mit harmonischer Pastell-Badge). */
+export function IconGlyph({
+  entry,
+  sizePx = 28,
+  className = '',
+}: {
+  entry: IconEntry;
+  sizePx?: number;
+  className?: string;
+}) {
+  const badge = getFoodBadgeColors(entry);
+  if (badge) {
+    const inner = Math.max(12, Math.round(sizePx * 0.72));
+    return (
+      <span
+        className={`inline-flex shrink-0 items-center justify-center rounded-xl leading-none select-none ${className}`}
+        style={{ width: sizePx, height: sizePx, backgroundColor: badge.bg, color: badge.fg }}
+        data-icon-id={entry.id}
+        aria-hidden="true"
+      >
+        <svg width={inner} height={inner} viewBox={getIconViewBox(entry)} fill="currentColor">
+          <use href={getSpriteHref(entry)} />
+        </svg>
+      </span>
+    );
+  }
+
+  return (
+    <svg
+      width={sizePx}
+      height={sizePx}
+      viewBox={getIconViewBox(entry)}
+      className={`inline-block shrink-0 align-middle ${className}`}
+      data-icon-id={entry.id}
+      aria-hidden="true"
+    >
+      <use href={getSpriteHref(entry)} />
+    </svg>
+  );
+}
+
 interface ItemVisualProps {
   icon: string;
+  iconId?: string;
   name: string;
   customIcon?: boolean;
   sizePx?: number;
@@ -488,11 +539,26 @@ interface ItemVisualProps {
 
 export function ItemVisual({
   icon,
+  iconId,
   name,
   customIcon = false,
   sizePx = 28,
   className = '',
 }: ItemVisualProps) {
+  // 1. Vom Nutzer explizit gewähltes Datenbank-Icon
+  const customEntry = customIcon && iconId ? getIconEntry(iconId) : undefined;
+  if (customEntry) {
+    return (
+      <span
+        className={`inline-flex items-center justify-center leading-none select-none ${className}`}
+        aria-hidden="true"
+      >
+        <IconGlyph entry={customEntry} sizePx={sizePx} />
+      </span>
+    );
+  }
+
+  // 2. Korbly-Verpackungs-SVGs (Sauerrahm, Marmelade, Mehl, Zucker, Öl, Tabs, etc.)
   const matched = !customIcon ? matchCustomVisual(name) : null;
   if (matched) {
     return (
@@ -505,9 +571,30 @@ export function ItemVisual({
     );
   }
 
+  // 3. Altdaten-Schutz: Speisepilze wurden früher mit dem roten Fliegenpilz gespeichert
+  const effectiveIcon =
+    !customIcon && !iconId && icon === '🍄' && !/fliegenpilz/i.test(name) ? '🍄‍🟫' : icon;
+
+  // 4. Explizite iconId -> spezifische Lidl/Edeka-Regel -> Emoji-zu-Fluent-Mapping
+  const specificId = !customIcon ? matchSpecificIconId(normalizeItemName(name)) : undefined;
+  const entry =
+    getIconEntry(iconId) ??
+    getIconEntry(specificId) ??
+    getIconEntryForEmoji(effectiveIcon);
+  if (entry) {
+    return (
+      <span
+        className={`inline-flex items-center justify-center leading-none select-none ${className}`}
+        aria-hidden="true"
+      >
+        <IconGlyph entry={entry} sizePx={sizePx} />
+      </span>
+    );
+  }
+
   return (
     <span className={`leading-none select-none ${className}`} aria-hidden="true">
-      {icon}
+      {effectiveIcon}
     </span>
   );
 }

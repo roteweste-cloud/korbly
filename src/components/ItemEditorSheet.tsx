@@ -1,7 +1,8 @@
 import { Camera, Check, Plus, ScanBarcode, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { CATEGORY_COLORS } from '../data/defaultCategories';
-import { ICON_PICKER_GROUPS } from '../data/itemIcons';
+import { IconPicker } from './IconPicker';
+import { ItemVisual } from './ItemVisual';
 import type {
   Category,
   ProductMemory,
@@ -56,6 +57,7 @@ export function ItemEditorSheet({
   const [note, setNote] = useState(item.note ?? '');
   const [categoryId, setCategoryId] = useState(item.categoryId);
   const [icon, setIcon] = useState(item.icon);
+  const [iconId, setIconId] = useState<string | undefined>(item.iconId);
   const [preferredBrand, setPreferredBrand] = useState(productMemory?.preferredBrand ?? '');
   const [photoDataUrl, setPhotoDataUrl] = useState(productMemory?.photoDataUrl);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -118,6 +120,7 @@ export function ItemEditorSheet({
         photoDataUrl,
       });
     }
+    const iconChanged = icon !== item.icon || iconId !== item.iconId;
     onSave(
       {
         name: cleanName,
@@ -126,9 +129,10 @@ export function ItemEditorSheet({
         note: note.trim() || undefined,
         categoryId,
         icon,
-        customIcon: icon !== item.icon || item.customIcon,
+        iconId,
+        customIcon: iconChanged || item.customIcon,
       },
-      icon !== item.icon && rememberIcon,
+      iconChanged && rememberIcon,
     );
   };
 
@@ -164,7 +168,14 @@ export function ItemEditorSheet({
               className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-3xl transition active:scale-95 dark:border-slate-700 dark:bg-slate-800"
               title="Symbol ändern"
             >
-              <span>{icon}</span>
+              <ItemVisual
+                icon={icon}
+                iconId={iconId}
+                name={name || item.name}
+                customIcon={icon !== item.icon || iconId !== item.iconId || Boolean(item.customIcon)}
+                sizePx={30}
+                className="text-3xl"
+              />
               <span className="text-[9px] font-semibold text-indigo-600 dark:text-indigo-400">
                 Symbol
               </span>
@@ -183,54 +194,29 @@ export function ItemEditorSheet({
             </div>
           </div>
 
-          {/* Visueller Icon-Picker */}
+          {/* Durchsuchbarer Icon-Picker */}
           {showIconPicker && (
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/70">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                  Symbol auswählen
-                </span>
-                <label className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
-                  <input
-                    type="checkbox"
-                    checked={rememberIcon}
-                    onChange={(e) => setRememberIcon(e.target.checked)}
-                    className="rounded accent-indigo-600"
-                  />
-                  Für „{name || item.name}“ merken
-                </label>
-              </div>
-              <div className="max-h-48 space-y-2.5 overflow-y-auto pr-1">
-                {ICON_PICKER_GROUPS.map((grp) => (
-                  <div key={grp.title}>
-                    <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      {grp.title}
-                    </div>
-                    <div className="grid grid-cols-8 gap-1">
-                      {grp.icons.map((ic) => (
-                        <button
-                          key={ic}
-                          type="button"
-                          onClick={() => {
-                            setIcon(ic);
-                            setShowIconPicker(false);
-                          }}
-                          className={`flex h-9 items-center justify-center rounded-lg text-xl transition hover:bg-white dark:hover:bg-slate-700 ${
-                            icon === ic
-                              ? 'bg-indigo-100 ring-2 ring-indigo-500 dark:bg-indigo-950'
-                              : ''
-                          }`}
-                        >
-                          {ic}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
+            <div>
+              <label className="mb-1.5 flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={rememberIcon}
+                  onChange={(e) => setRememberIcon(e.target.checked)}
+                  className="rounded accent-indigo-600"
+                />
+                Für „{name || item.name}“ merken
+              </label>
+              <IconPicker
+                itemName={name || item.name}
+                selectedEmoji={icon}
+                onSelect={({ emoji, iconId: chosenId }) => {
+                  setIcon(emoji);
+                  setIconId(chosenId);
+                  setShowIconPicker(false);
+                }}
+              />
             </div>
           )}
-
           {/* Menge & Einheit */}
           <div className="grid grid-cols-3 gap-2">
             <div>

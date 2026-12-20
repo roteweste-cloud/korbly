@@ -78,6 +78,8 @@ export function App() {
   const addCustomPantryStaple = useShoppingStore((s) => s.addCustomPantryStaple);
   const removeCustomPantryStaple = useShoppingStore((s) => s.removeCustomPantryStaple);
   const applyLearnedRoute = useShoppingStore((s) => s.applyLearnedRoute);
+  const setRouteLearningEnabled = useShoppingStore((s) => s.setRouteLearningEnabled);
+  const clearRouteSamplesForList = useShoppingStore((s) => s.clearRouteSamplesForList);
   const dismissRouteSuggestion = useShoppingStore((s) => s.dismissRouteSuggestion);
   const snoozeRestockSuggestion = useShoppingStore((s) => s.snoozeRestockSuggestion);
   const setProductMemory = useShoppingStore((s) => s.setProductMemory);
@@ -89,7 +91,7 @@ export function App() {
   const importBackupJson = useShoppingStore((s) => s.importBackupJson);
 
   const [listsOpen, setListsOpen] = useState(false);
-  const [settingsTab, setSettingsTab] = useState<'general' | 'gemini' | 'sync' | null>(null);
+  const [settingsTab, setSettingsTab] = useState<'general' | 'route' | 'gemini' | 'sync' | null>(null);
   const [geminiModalOpen, setGeminiModalOpen] = useState(false);
   const [barcodeModalOpen, setBarcodeModalOpen] = useState(false);
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
@@ -283,7 +285,6 @@ export function App() {
             layout={shopLayout}
             wakeLockActive={wakeLockActive}
             listName={activeList.name}
-            routeSuggestion={routeSuggestion}
             productMemories={productMemories}
             priceHistory={priceHistory}
             onChangeLayout={setShopLayout}
@@ -291,8 +292,6 @@ export function App() {
             onClearChecked={clearCheckedItems}
             onUncheckAll={uncheckAllItems}
             onSwitchToEdit={() => setMode('edit')}
-            onApplyRouteSuggestion={(sug) => applyLearnedRoute(activeList.id, sug)}
-            onDismissRouteSuggestion={(sig) => dismissRouteSuggestion(activeList.id, sig)}
             onOpenReceiptScanner={() => setReceiptModalOpen(true)}
             onInspectMemory={(item, memory) => setInspectingMemory({ item, memory })}
           />
@@ -346,8 +345,8 @@ export function App() {
             recordSingleItemPrice(itemName, priceEur, quantity, unit, storeName, activeList.id)
           }
           onSave={(patch, rememberIcon) => {
-            if (rememberIcon && patch.icon) {
-              setCustomIconOverride(patch.name ?? editingItem.name, patch.icon);
+            if (rememberIcon && (patch.iconId || patch.icon)) {
+              setCustomIconOverride(patch.name ?? editingItem.name, patch.iconId ?? patch.icon!);
             }
             updateItem(editingItem.id, patch);
             setEditingItem(null);
@@ -467,6 +466,11 @@ export function App() {
       {settingsTab && (
         <SettingsModal
           initialTab={settingsTab}
+          routeLearning={routeLearning}
+          activeListId={activeList.id}
+          onSetRouteLearningEnabled={setRouteLearningEnabled}
+          onApplyLearnedRoute={applyLearnedRoute}
+          onClearRouteSamples={clearRouteSamplesForList}
           theme={theme}
           shopLayout={shopLayout}
           inputBarPosition={inputBarPosition}

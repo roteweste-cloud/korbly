@@ -1,4 +1,5 @@
 import type { ShoppingItem } from '../types/shopping';
+import { ITEM_ICON_ENTRIES } from '../data/itemIcons';
 
 const UNIT_CANONICAL_MAP: Record<string, string> = {
   l: 'L',
@@ -199,13 +200,16 @@ export function normalizeUnitCanonical(unit: string | undefined): string {
   return mapped ?? trimmed;
 }
 
+const FILLER_PREFIX_RE =
+  /^(?:(?:(?:der|die|das|ein|eine|einen|einem|einer|mehrere|einige|etliche|diverse|noch|paar|frische[rsn]?|frisch|regionale[rsn]?|lose[rsn]?|reife[rsn]?|leckere[rsn]?)\s+)|bio[-\s]+)+/i;
+
 export function getCanonicalProductKey(name: string): string {
   const cleaned = name
     .trim()
     .toLowerCase()
     .replace(/[.,;:!?]+$/g, '')
-    .replace(/^(?:der|die|das|ein|eine|einen)\s+/i, '')
     .replace(/\s+/g, ' ')
+    .replace(FILLER_PREFIX_RE, '')
     .trim();
 
   if (!cleaned) return '';
@@ -283,6 +287,217 @@ export function combineQuantities(
   return null;
 }
 
+/* ------------------------------------------------------------------ */
+/*  Tolerantes Zusammenführen (Plural, Füllwörter, Farben, Tippfehler)  */
+/* ------------------------------------------------------------------ */
+
+function foldUmlauts(text: string): string {
+  return text.replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss');
+}
+
+const STEM_PROTECTED = new Set(['eis', 'mais', 'reis', 'glas', 'mus', 'gras', 'haus', 'tee', 'saft']);
+
+/** Leichter deutscher Plural-Stemmer (nur zum Vergleichen, nie zur Anzeige). */
+function stemWord(word: string): string {
+  let w = foldUmlauts(word);
+  if (STEM_PROTECTED.has(w)) return w;
+  for (let pass = 0; pass < 3; pass++) {
+    let changed = false;
+    for (const [suffix, cut] of [
+      ['en', 2],
+      ['n', 1],
+      ['e', 1],
+      ['s', 1],
+    ] as Array<[string, number]>) {
+      if (w.endsWith(suffix) && w.length - cut >= 4) {
+        w = w.slice(0, -cut);
+        changed = true;
+        break;
+      }
+    }
+    if (!changed) break;
+  }
+  return w;
+}
+
+const COLOR_WORD_RE = /^(?:rot|gelb|grün|weiss|weiß|braun|schwarz|lila)(?:e|er|es|en|em)?$/;
+/** Nur diese Produkte werden "Paprika" + "rote Paprika" zusammengefasst. */
+const COLOR_MERGE_BASES = new Set([
+  'paprika',
+  'spitzpaprika',
+  'apfel',
+  'birn',
+  'traub',
+  'gurk',
+  'tomat',
+  'peperoni',
+  'chil',
+]);
+
+function splitColor(key: string): { color: string; baseWords: string[] } {
+  const words = key.split(' ').filter(Boolean);
+  const colors = words.filter((w) => COLOR_WORD_RE.test(w));
+  const baseWords = words.filter((w) => !COLOR_WORD_RE.test(w));
+  return { color: colors.join(' '), baseWords: baseWords.length > 0 ? baseWords : words };
+}
+
+/** Vergleichsschlüssel: Kanonischer Schlüssel + gestemmtes letztes Wort. */
+export function getMatchKey(name: string): string {
+  const key = getCanonicalProductKey(name);
+  if (!key) return '';
+  const words = key.split(' ');
+  words[words.length - 1] = stemWord(words[words.length - 1]);
+  return words.map((w, i) => (i < words.length - 1 ? foldUmlauts(w) : w)).join(' ');
+}
+
+const KNOWN_WORDS = new Set(
+  ITEM_ICON_ENTRIES.flatMap(([k]) => k.split(' ')).map((w) => stemWord(w.toLowerCase())),
+);
+
+function editDistanceAtMostOne(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (a.length === b.length) {
+    // Ersetzung oder Vertauschung zweier Zeichen
+    if (a.slice(i + 1) === b.slice(i + 1)) return true;
+    return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+  }
+  const [longer, shorter] = a.length > b.length ? [a, b] : [b, a];
+  return longer.slice(i + 1) === shorter.slice(i);
+}
+
+/** Entscheidet, ob zwei Artikelnamen dasselbe Produkt meinen. */
+export function areMergeableProductNames(nameA: string, nameB: string): boolean {
+  const keyA = getMatchKey(nameA);
+  const keyB = getMatchKey(nameB);
+  if (!keyA || !keyB) return false;
+  if (keyA === keyB) return true;
+
+  // Unspezifisch + Farbe ("Paprika" + "rote Paprikas"), nur bei freigegebenen Produkten
+  const a = splitColor(keyA);
+  const b = splitColor(keyB);
+  const baseA = a.baseWords.join(' ');
+  const baseB = b.baseWords.join(' ');
+  if (baseA === baseB && COLOR_MERGE_BASES.has(a.baseWords[a.baseWords.length - 1])) {
+    if (!a.color || !b.color) return true;
+  }
+
+  // Tippfehler: nur wenn genau eines der Wörter ein bekanntes Produktwort ist
+  const lastA = keyA.split(' ').pop() ?? '';
+  const lastB = keyB.split(' ').pop() ?? '';
+  const prefixA = keyA.split(' ').slice(0, -1).join(' ');
+  const prefixB = keyB.split(' ').slice(0, -1).join(' ');
+  if (
+    prefixA === prefixB &&
+    lastA.length >= 7 &&
+    lastB.length >= 7 &&
+    editDistanceAtMostOne(lastA, lastB) &&
+    KNOWN_WORDS.has(lastA) !== KNOWN_WORDS.has(lastB)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function hasColor(name: string): boolean {
+  return splitColor(getMatchKey(name)).color !== '';
+}
+
+function stripFillerPrefix(name: string): string {
+  const stripped = name.trim().replace(FILLER_PREFIX_RE, '').trim();
+  if (!stripped) return name.trim();
+  return stripped.charAt(0).toUpperCase() + stripped.slice(1);
+}
+
+/** Wählt den Anzeigenamen nach dem Zusammenführen (Mehrzahl bei Stückzahl > 1, Farbe bleibt erhalten). */
+export function chooseMergedDisplayName(
+  existingName: string,
+  incomingName: string,
+  mergedQuantity: number,
+  mergedUnit: string,
+): string {
+  const a = stripFillerPrefix(existingName);
+  const b = stripFillerPrefix(incomingName);
+  if (a.toLowerCase() === b.toLowerCase()) return a;
+  const aColor = hasColor(a);
+  const bColor = hasColor(b);
+  if (aColor !== bColor) return aColor ? a : b;
+  if (normalizeUnitCanonical(mergedUnit) === '×' && mergedQuantity > 1) {
+    return b.length > a.length ? b : a;
+  }
+  return a;
+}
+
+export function mergeNotes(a?: string, b?: string): string | undefined {
+  const parts = [a, b]
+    .flatMap((n) => (n ?? '').split(' · '))
+    .map((n) => n.trim())
+    .filter(Boolean);
+  const seen = new Set<string>();
+  const unique = parts.filter((p) => {
+    const k = p.toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  return unique.length > 0 ? unique.join(' · ') : undefined;
+}
+
+interface MergeableItem {
+  id: string;
+  name: string;
+  quantity: number;
+  unit: string;
+  note?: string;
+  order: number;
+  checked: boolean;
+  deletedAt?: number;
+  updatedAt: number;
+}
+
+/**
+ * Führt doppelte OFFENE Artikel deterministisch zusammen (z. B. nach dem Sync zweier Geräte).
+ * Gleicher Input ergibt auf jedem Gerät und im Worker exakt dasselbe Ergebnis; Zeitstempel
+ * werden aus den vorhandenen abgeleitet, damit wiederholtes Mergen nichts doppelt addiert.
+ */
+export function consolidateDuplicateOpenItems<T extends MergeableItem>(items: T[]): T[] {
+  const open = items
+    .filter((it) => !it.deletedAt && !it.checked)
+    .sort((x, y) => x.order - y.order || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+  if (open.length < 2) return items;
+
+  const replacements = new Map<string, T>();
+  const winners: T[] = [];
+  for (const it of open) {
+    let absorbed = false;
+    for (let w = 0; w < winners.length; w++) {
+      const win = winners[w];
+      if (!areMergeableProductNames(win.name, it.name)) continue;
+      const combined = combineQuantities(win.quantity, win.unit, it.quantity, it.unit, win.name);
+      if (!combined) continue;
+      const ts = Math.max(win.updatedAt, it.updatedAt) + 1;
+      const updatedWinner = {
+        ...win,
+        name: chooseMergedDisplayName(win.name, it.name, combined.quantity, combined.unit),
+        quantity: combined.quantity,
+        unit: combined.unit,
+        note: mergeNotes(win.note, it.note),
+        updatedAt: ts,
+      };
+      winners[w] = updatedWinner;
+      replacements.set(win.id, updatedWinner);
+      replacements.set(it.id, { ...it, deletedAt: ts, updatedAt: ts });
+      absorbed = true;
+      break;
+    }
+    if (!absorbed) winners.push(it);
+  }
+  if (replacements.size === 0) return items;
+  return items.map((it) => replacements.get(it.id) ?? it);
+}
+
 export function findMergeableOpenItemIndex(
   items: ShoppingItem[],
   candidate: { name: string; quantity: number; unit: string },
@@ -293,7 +508,7 @@ export function findMergeableOpenItemIndex(
   for (let i = 0; i < items.length; i++) {
     const it = items[i];
     if (it.deletedAt || it.checked) continue;
-    if (getCanonicalProductKey(it.name) !== candidateKey) continue;
+    if (!areMergeableProductNames(it.name, candidate.name)) continue;
 
     const merged = combineQuantities(
       it.quantity,

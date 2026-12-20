@@ -3,11 +3,14 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { APP_CONFIG } from '../config/app';
 import { createDefaultCategories } from '../data/defaultCategories';
-import { normalizeItemName, resolveItemIcon } from '../data/itemIcons';
+import { normalizeItemName, resolveItemIcon, resolveItemVisual } from '../data/itemIcons';
 import { guessCategoryForItem } from '../data/productCatalog';
 import {
+  chooseMergedDisplayName,
+  consolidateDuplicateOpenItems,
   findMergeableOpenItemIndex,
   getCanonicalProductKey,
+  mergeNotes,
   normalizeUnitCanonical,
 } from '../utils/quantityMerge';
 import {
@@ -152,6 +155,7 @@ export interface AddItemInput {
   note?: string;
   categoryId?: string;
   icon?: string;
+  iconId?: string;
   listId?: string;
 }
 
@@ -220,6 +224,8 @@ export interface ShoppingState {
 
   // Feature #1, #2, #12, #17 Aktionen
   applyLearnedRoute: (listId: string, suggestion: RouteSuggestion) => void;
+  setRouteLearningEnabled: (enabled: boolean) => void;
+  clearRouteSamplesForList: (listId: string) => void;
   dismissRouteSuggestion: (listId: string, signature: string) => void;
   snoozeRestockSuggestion: (itemName: string) => void;
   setProductMemory: (
@@ -389,6 +395,7 @@ export const useShoppingStore = create<ShoppingState>()(
       customCategories: {},
       customPantryStaples: [],
       routeLearning: {
+        enabled: true,
         samplesByList: {},
         dismissedSignatureByList: {},
       },
@@ -532,8 +539,11 @@ export const useShoppingStore = create<ShoppingState>()(
           typeof input.quantity === 'number' && Number.isFinite(input.quantity) && input.quantity > 0
             ? input.quantity
             : 1;
-        const resolvedIcon =
-          input.icon || resolveItemIcon(cleanName, cat?.icon ?? '📦', state.customIcons);
+        const resolvedVisual = input.icon
+          ? { icon: input.icon, iconId: input.iconId }
+          : resolveItemVisual(cleanName, cat?.icon ?? '📦', state.customIcons);
+        const resolvedIcon = resolvedVisual.icon;
+        const resolvedIconId = resolvedVisual.iconId;
         const canonicalKey = getCanonicalProductKey(cleanName);
         const memory = canonicalKey ? state.productMemories[canonicalKey] : undefined;
         const memoryNote = memory
@@ -556,9 +566,15 @@ export const useShoppingStore = create<ShoppingState>()(
                 idx === mergeMatch.index
                   ? {
                       ...it,
+                      name: chooseMergedDisplayName(
+                        it.name,
+                        cleanName,
+                        mergeMatch.merged.quantity,
+                        mergeMatch.merged.unit,
+                      ),
                       quantity: mergeMatch.merged.quantity,
                       unit: mergeMatch.merged.unit,
-                      note: effectiveNote ? effectiveNote : it.note,
+                      note: mergeNotes(it.note, effectiveNote),
                       updatedAt: now,
                     }
                   : it,
@@ -576,7 +592,8 @@ export const useShoppingStore = create<ShoppingState>()(
                 note: effectiveNote,
                 categoryId: finalCatId,
                 icon: resolvedIcon,
-                customIcon: Boolean(input.icon),
+                iconId: resolvedIconId,
+                customIcon: Boolean(input.icon || input.iconId),
                 order: maxOrder + 1,
                 checked: false,
                 updatedAt: now,
@@ -615,6 +632,7 @@ export const useShoppingStore = create<ShoppingState>()(
               note: item.note,
               categoryId: item.categoryId,
               icon: item.icon,
+              iconId: item.iconId,
               listId: targetListId,
             });
             count++;
@@ -637,39 +655,46 @@ export const useShoppingStore = create<ShoppingState>()(
 
         setState({
           customCategories: nextCustomCategories,
-          lists: updateActiveList(state.lists, state.activeListId, (list, now) => ({
-            ...list,
-            items: list.items.map((it) => {
+          lists: updateActiveList(state.lists, state.activeListId, (list, now) => {
+            const updatedItems = list.items.map((it) => {
               if (it.id !== itemId) return it;
               const nextName = patch.name !== undefined ? patch.name : it.name;
               const nextCatId = patch.categoryId !== undefined ? patch.categoryId : it.categoryId;
               const cat = list.categories.find((c) => c.id === nextCatId);
-              const nextIcon =
+              const resolvedNext =
                 patch.icon !== undefined
-                  ? patch.icon
+                  ? { icon: patch.icon, iconId: patch.iconId }
                   : patch.name !== undefined && !it.customIcon
-                    ? resolveItemIcon(nextName, cat?.icon ?? '📦', state.customIcons)
-                    : it.icon;
+                    ? resolveItemVisual(nextName, cat?.icon ?? '📦', state.customIcons)
+                    : { icon: it.icon, iconId: it.iconId };
 
               return {
                 ...it,
                 ...patch,
                 name: nextName,
                 categoryId: nextCatId,
-                icon: nextIcon,
+                icon: resolvedNext.icon,
+                iconId: resolvedNext.iconId,
                 updatedAt: now,
               };
-            }),
-            recentItems:
-              existingItem && patch.categoryId
-                ? list.recentItems.map((r) =>
-                    r.name.toLowerCase() === (patch.name ?? existingItem.name).trim().toLowerCase()
-                      ? { ...r, categoryId: patch.categoryId! }
-                      : r,
-                  )
-                : list.recentItems,
-            updatedAt: now,
-          })),
+            });
+            return {
+              ...list,
+              items:
+                patch.name !== undefined
+                  ? consolidateDuplicateOpenItems(updatedItems)
+                  : updatedItems,
+              recentItems:
+                existingItem && patch.categoryId
+                  ? list.recentItems.map((r) =>
+                      r.name.toLowerCase() === (patch.name ?? existingItem.name).trim().toLowerCase()
+                        ? { ...r, categoryId: patch.categoryId! }
+                        : r,
+                    )
+                  : list.recentItems,
+              updatedAt: now,
+            };
+          }),
         });
       },
 
@@ -760,7 +785,7 @@ export const useShoppingStore = create<ShoppingState>()(
         const activeList = state.lists.find((l) => l.id === state.activeListId);
         let nextRouteLearning = state.routeLearning;
 
-        if (activeList) {
+        if (activeList && state.routeLearning.enabled !== false) {
           const sample = extractTripRouteSample(activeList.items, now);
           if (sample) {
             const prevSamples = state.routeLearning.samplesByList[activeList.id] ?? [];
@@ -774,7 +799,7 @@ export const useShoppingStore = create<ShoppingState>()(
                 ...state.routeLearning,
                 samplesByList: {
                   ...state.routeLearning.samplesByList,
-                  [activeList.id]: [...prevSamples, sample].slice(-8),
+                  [activeList.id]: [...prevSamples, sample].slice(-20),
                 },
               };
             }
@@ -1110,6 +1135,22 @@ export const useShoppingStore = create<ShoppingState>()(
         }));
       },
 
+      setRouteLearningEnabled: (enabled) =>
+        setState((s) => ({ routeLearning: { ...s.routeLearning, enabled } })),
+
+      clearRouteSamplesForList: (listId) =>
+        setState((s) => {
+          const { [listId]: _a, ...restSamples } = s.routeLearning.samplesByList;
+          const { [listId]: _b, ...restDismissed } = s.routeLearning.dismissedSignatureByList;
+          return {
+            routeLearning: {
+              ...s.routeLearning,
+              samplesByList: restSamples,
+              dismissedSignatureByList: restDismissed,
+            },
+          };
+        }),
+
       applyLearnedRoute: (listId, suggestion) => {
         const state = getState();
         const targetList = state.lists.find((l) => l.id === listId && !l.deletedAt);
@@ -1130,13 +1171,14 @@ export const useShoppingStore = create<ShoppingState>()(
           if (!isDup) {
             nextSamplesByList = {
               ...state.routeLearning.samplesByList,
-              [listId]: [...prevSamples, liveSample].slice(-8),
+              [listId]: [...prevSamples, liveSample].slice(-20),
             };
           }
         }
 
         setState({
           routeLearning: {
+            ...state.routeLearning,
             samplesByList: nextSamplesByList,
             dismissedSignatureByList: {
               ...state.routeLearning.dismissedSignatureByList,
@@ -1440,7 +1482,7 @@ export const useShoppingStore = create<ShoppingState>()(
           customIcons: {},
           customCategories: {},
           customPantryStaples: [],
-          routeLearning: { samplesByList: {}, dismissedSignatureByList: {} },
+          routeLearning: { enabled: true, samplesByList: {}, dismissedSignatureByList: {} },
           productMemories: {},
           priceHistory: {},
           receipts: [],

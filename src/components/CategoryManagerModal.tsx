@@ -29,6 +29,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORY_COLORS } from '../data/defaultCategories';
 import type { Category, RouteSuggestion } from '../types/shopping';
+import { IconPicker } from './IconPicker';
 
 interface CategoryManagerModalProps {
   categories: Category[];
@@ -252,6 +253,7 @@ export function CategoryManagerModal({
   const [newCatName, setNewCatName] = useState('');
   const [newCatIcon, setNewCatIcon] = useState('🏷️');
   const [newCatColor, setNewCatColor] = useState(CATEGORY_COLORS[0]);
+  const [showNewCatPicker, setShowNewCatPicker] = useState(false);
 
   const orderedCategories = useMemo(
     () => categories.filter((c) => !c.deletedAt).sort((a, b) => a.order - b.order),
@@ -379,14 +381,15 @@ export function CategoryManagerModal({
               Neue Kategorie anlegen
             </div>
             <div className="flex gap-2">
-              <input
-                type="text"
-                value={newCatIcon}
-                onChange={(e) => setNewCatIcon(e.target.value)}
-                className="w-12 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-center text-lg dark:border-slate-700 dark:bg-slate-900"
-                maxLength={4}
+              <button
+                type="button"
+                onClick={() => setShowNewCatPicker((v) => !v)}
+                className="flex h-10 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg dark:border-slate-700 dark:bg-slate-900"
                 aria-label="Symbol für neue Kategorie"
-              />
+                title="Symbol aus Datenbank wählen"
+              >
+                {newCatIcon}
+              </button>
               <input
                 type="text"
                 value={newCatName}
@@ -417,6 +420,18 @@ export function CategoryManagerModal({
                 />
               ))}
             </div>
+            {showNewCatPicker && (
+              <div className="mt-2.5">
+                <IconPicker
+                  itemName={newCatName}
+                  selectedEmoji={newCatIcon}
+                  onSelect={({ emoji }) => {
+                    setNewCatIcon(emoji);
+                    setShowNewCatPicker(false);
+                  }}
+                />
+              </div>
+            )}
           </form>
         </div>
       </div>

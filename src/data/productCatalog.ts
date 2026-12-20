@@ -1,5 +1,5 @@
 import { DEFAULT_CATEGORY_TEMPLATES } from './defaultCategories';
-import { normalizeItemName, resolveItemIcon } from './itemIcons';
+import { normalizeItemName, resolveItemVisual } from './itemIcons';
 import type { RecentItem } from '../types/shopping';
 
 export interface CatalogEntry {
@@ -56,6 +56,32 @@ export const PRODUCT_CATALOG: CatalogEntry[] = [
   { name: 'Basilikum', categoryId: 'produce', defaultUnit: '×' },
   { name: 'Petersilie', categoryId: 'produce', defaultUnit: 'Bund' },
   { name: 'Schnittlauch', categoryId: 'produce', defaultUnit: 'Bund' },
+  { name: 'Dill', categoryId: 'produce', defaultUnit: 'Bund' },
+  { name: 'Rosmarin', categoryId: 'produce', defaultUnit: 'Bund' },
+  { name: 'Thymian', categoryId: 'produce', defaultUnit: 'Bund' },
+  { name: 'Oregano', categoryId: 'produce', defaultUnit: 'Bund' },
+  { name: 'Minze', categoryId: 'produce', defaultUnit: 'Bund' },
+  { name: 'Koriander', categoryId: 'produce', defaultUnit: 'Bund' },
+  { name: 'Spargel', categoryId: 'produce', defaultUnit: 'Bund' },
+  { name: 'Fenchel', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Rosenkohl', categoryId: 'produce', defaultUnit: 'g' },
+  { name: 'Rotkohl', categoryId: 'produce', defaultUnit: '×', aliases: ['blaukraut'] },
+  { name: 'Weißkohl', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Chinakohl', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Sellerie', categoryId: 'produce', defaultUnit: '×', aliases: ['staudensellerie'] },
+  { name: 'Schalotten', categoryId: 'produce', defaultUnit: 'Netz' },
+  { name: 'Brombeeren', categoryId: 'produce', defaultUnit: 'g' },
+  { name: 'Pflaumen', categoryId: 'produce', defaultUnit: 'g', aliases: ['zwetschgen'] },
+  { name: 'Nektarinen', categoryId: 'produce', defaultUnit: 'g' },
+  { name: 'Aprikosen', categoryId: 'produce', defaultUnit: 'g' },
+  { name: 'Granatapfel', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Feigen', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Datteln', categoryId: 'produce', defaultUnit: 'Pkg' },
+  { name: 'Rhabarber', categoryId: 'produce', defaultUnit: 'Bund' },
+  { name: 'Grapefruit', categoryId: 'produce', defaultUnit: '×' },
+  { name: 'Braune Champignons', categoryId: 'produce', defaultUnit: 'g', aliases: ['pilze'] },
+  { name: 'Pfifferlinge', categoryId: 'produce', defaultUnit: 'g' },
+  { name: 'Kräuterseitlinge', categoryId: 'produce', defaultUnit: 'g' },
 
   // Backwaren (bakery)
   { name: 'Vollkornbrot', categoryId: 'bakery', defaultUnit: '×', aliases: ['brot'] },
@@ -72,6 +98,7 @@ export const PRODUCT_CATALOG: CatalogEntry[] = [
   // Milch & Kühlregal (dairy)
   { name: 'Vollmilch', categoryId: 'dairy', defaultUnit: 'L', aliases: ['milch'] },
   { name: 'Hafermilch', categoryId: 'dairy', defaultUnit: 'L', aliases: ['haferdrink'] },
+  { name: 'Sojamilch', categoryId: 'dairy', defaultUnit: 'L', aliases: ['sojadrink'] },
   { name: 'Mandelmilch', categoryId: 'dairy', defaultUnit: 'L' },
   { name: 'Butter', categoryId: 'dairy', defaultUnit: 'Pkg' },
   { name: 'Margarine', categoryId: 'dairy', defaultUnit: 'Becher' },
@@ -133,6 +160,12 @@ export const PRODUCT_CATALOG: CatalogEntry[] = [
   { name: 'Penne', categoryId: 'pantry', defaultUnit: 'Pkg' },
   { name: 'Fusilli', categoryId: 'pantry', defaultUnit: 'Pkg' },
   { name: 'Basmatireis', categoryId: 'pantry', defaultUnit: 'Pkg', aliases: ['reis'] },
+  { name: 'Gnocchi', categoryId: 'pantry', defaultUnit: 'Pkg' },
+  { name: 'Couscous', categoryId: 'pantry', defaultUnit: 'Pkg' },
+  { name: 'Quinoa', categoryId: 'pantry', defaultUnit: 'Pkg' },
+  { name: 'Sauerkraut', categoryId: 'pantry', defaultUnit: 'Dose' },
+  { name: 'Tahini', categoryId: 'pantry', defaultUnit: 'Glas' },
+  { name: 'Kapern', categoryId: 'pantry', defaultUnit: 'Glas' },
   { name: 'Haferflocken', categoryId: 'pantry', defaultUnit: 'Pkg' },
   { name: 'Müsli', categoryId: 'pantry', defaultUnit: 'Pkg' },
   { name: 'Passierte Tomaten', categoryId: 'pantry', defaultUnit: 'Pkg' },
@@ -224,7 +257,13 @@ export const PRODUCT_CATALOG: CatalogEntry[] = [
   { name: 'Taschentücher', categoryId: 'household', defaultUnit: 'Pkg' },
   { name: 'Spülmittel', categoryId: 'household', defaultUnit: 'Fl', aliases: ['spüli'] },
   { name: 'Spülmaschinentabs', categoryId: 'household', defaultUnit: 'Pkg' },
+  { name: 'Geschirrspülsalz', categoryId: 'household', defaultUnit: 'Pkg' },
+  { name: 'Klarspüler', categoryId: 'household', defaultUnit: 'Fl' },
   { name: 'Waschmittel', categoryId: 'household', defaultUnit: 'Pkg' },
+  { name: 'Weichspüler', categoryId: 'household', defaultUnit: 'Fl' },
+  { name: 'Alufolie', categoryId: 'household', defaultUnit: 'Rolle' },
+  { name: 'Frischhaltefolie', categoryId: 'household', defaultUnit: 'Rolle' },
+  { name: 'Gefrierbeutel', categoryId: 'household', defaultUnit: 'Pkg' },
   { name: 'Müllbeutel', categoryId: 'household', defaultUnit: 'Rolle' },
   { name: 'Backpapier', categoryId: 'household', defaultUnit: 'Rolle' },
   { name: 'Handseife', categoryId: 'household', defaultUnit: 'Fl', aliases: ['seife'] },
@@ -359,6 +398,7 @@ export interface CatalogSuggestion {
   categoryId: string;
   defaultUnit: string;
   icon: string;
+  iconId?: string;
   isRecent: boolean;
 }
 
@@ -381,11 +421,13 @@ export function searchCatalog(
       seen.add(key);
       const learnedCat =
         customCategories?.[key] ?? customCategories?.[normalizeItemName(r.name)] ?? r.categoryId;
+      const visual = resolveItemVisual(r.name, CATEGORY_FALLBACK_ICON.get(learnedCat) ?? '📦', customOverrides);
       results.push({
         name: r.name,
         categoryId: learnedCat,
         defaultUnit: r.defaultUnit,
-        icon: resolveItemIcon(r.name, CATEGORY_FALLBACK_ICON.get(learnedCat) ?? '📦', customOverrides),
+        icon: visual.icon,
+        iconId: visual.iconId,
         isRecent: true,
         score: (key.startsWith(q) ? 100 : 50) + Math.min(r.useCount, 20),
       });
@@ -404,11 +446,13 @@ export function searchCatalog(
         customCategories?.[normalizeItemName(entry.name)] ??
         entry.categoryId;
       const fallback = CATEGORY_FALLBACK_ICON.get(learnedCat) ?? '📦';
+      const visual = resolveItemVisual(entry.name, fallback, customOverrides);
       results.push({
         name: entry.name,
         categoryId: learnedCat,
         defaultUnit: entry.defaultUnit,
-        icon: resolveItemIcon(entry.name, fallback, customOverrides),
+        icon: visual.icon,
+        iconId: visual.iconId,
         isRecent: false,
         score: key.startsWith(q) ? 80 : matchesName ? 40 : 30,
       });

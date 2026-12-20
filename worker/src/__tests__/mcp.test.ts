@@ -116,6 +116,10 @@ describe('Cloudflare Worker Sync & Remote MCP', () => {
           { name: 'Milch', quantity: 2, unit: 'L', category: 'produce' },
           { name: 'Milch', quantity: 1, unit: 'L', category: 'produce' },
           { name: 'Tomaten', quantity: 500, unit: 'g', category: 'produce' },
+          { name: 'Champignon', quantity: 1, unit: '×', category: 'produce' },
+          { name: 'Champignons', quantity: 2, unit: '×', category: 'produce' },
+          { name: 'Paprika', quantity: 1, unit: '×', category: 'produce' },
+          { name: 'mehrere Paprikas', quantity: 2, unit: '×', category: 'produce' },
         ],
       },
     });
@@ -134,6 +138,17 @@ describe('Cloudflare Worker Sync & Remote MCP', () => {
     expect(parsedGet.items.find((i) => i.name === 'Tomaten')).toMatchObject({
       quantity: 1,
       unit: 'kg',
+    });
+    expect(parsedGet.items.find((i) => /champignon/i.test(i.name))).toMatchObject({
+      name: 'Champignons',
+      quantity: 3,
+      unit: '×',
+    });
+    expect(parsedGet.items.filter((i) => /paprika/i.test(i.name))).toHaveLength(1);
+    expect(parsedGet.items.find((i) => /paprika/i.test(i.name))).toMatchObject({
+      name: 'Paprikas',
+      quantity: 3,
+      unit: '×',
     });
 
     await mcpCall('tools/call', {

@@ -17,6 +17,7 @@ import { parseSharedText } from '../utils/importCodec';
 import { prepareRecipeItemsForShopping } from '../utils/packageRounding';
 import { previewMergeWithList } from '../utils/quantityMerge';
 import { formatQuantityLabel } from '../utils/voiceParser';
+import { ItemVisual } from './ItemVisual';
 import { QuantityBadge } from './QuantityBadge';
 
 interface GeminiImportModalProps {
@@ -408,7 +409,7 @@ export function GeminiImportModal({
                       onChange={() => toggleItemSelection(item)}
                       className="h-4 w-4 rounded accent-emerald-600"
                     />
-                    <span className="text-2xl leading-none">{item.icon}</span>
+                    <ItemVisual icon={item.icon} iconId={item.iconId} name={item.name} sizePx={26} className="text-2xl" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                         {item.name}
@@ -466,7 +467,7 @@ export function GeminiImportModal({
                             onChange={() => toggleItemSelection(item)}
                             className="h-3.5 w-3.5 rounded accent-emerald-600"
                           />
-                          <span>{item.icon}</span>
+                          <ItemVisual icon={item.icon} iconId={item.iconId} name={item.name} sizePx={18} />
                           <span className="flex-1 truncate font-medium text-slate-800 dark:text-slate-200">
                             {item.name}
                           </span>

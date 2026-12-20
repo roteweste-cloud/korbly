@@ -66,4 +66,61 @@ describe('mergeRoomLists', () => {
     expect(merged[0].items.find((i) => i.id === 'i1')?.checked).toBe(true);
     expect(merged[0].items.find((i) => i.id === 'i2')?.checked).toBe(true);
   });
+
+  it('fasst offline von zwei Personen angelegte Varianten (Paprika + Paprikas) beim Sync idempotent zusammen', () => {
+    const base = {
+      id: 'l1',
+      name: 'Edeka',
+      icon: '🛒',
+      categories: createDefaultCategories(100),
+      recentItems: [],
+      updatedAt: 200,
+    };
+    const personA: ShoppingList[] = [
+      {
+        ...base,
+        items: [
+          {
+            id: 'a1',
+            name: 'Paprika',
+            quantity: 1,
+            unit: '×',
+            categoryId: 'produce',
+            icon: '🫑',
+            order: 0,
+            checked: false,
+            updatedAt: 150,
+          },
+        ],
+      },
+    ];
+    const personB: ShoppingList[] = [
+      {
+        ...base,
+        items: [
+          {
+            id: 'b1',
+            name: 'Paprikas',
+            quantity: 2,
+            unit: '×',
+            categoryId: 'produce',
+            icon: '🫑',
+            order: 1,
+            checked: false,
+            updatedAt: 180,
+          },
+        ],
+      },
+    ];
+
+    const once = mergeRoomLists(personA, personB);
+    const openOnce = once[0].items.filter((i) => !i.deletedAt);
+    expect(openOnce).toHaveLength(1);
+    expect(openOnce[0]).toMatchObject({ id: 'a1', name: 'Paprikas', quantity: 3, unit: '×' });
+
+    const twice = mergeRoomLists(once, personB);
+    const openTwice = twice[0].items.filter((i) => !i.deletedAt);
+    expect(openTwice).toHaveLength(1);
+    expect(openTwice[0].quantity).toBe(3);
+  });
 });

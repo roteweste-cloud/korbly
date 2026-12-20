@@ -7,7 +7,6 @@ import {
   PenLine,
   Receipt,
   RotateCcw,
-  Route,
   Sparkles,
   Sun,
   Trash2,
@@ -17,13 +16,13 @@ import type {
   Category,
   ProductMemory,
   ProductPriceMemory,
-  RouteSuggestion,
   ShopLayout,
   ShoppingItem,
 } from '../types/shopping';
 import { estimateCartBudget, estimateItemPrice, formatEur } from '../utils/priceMemory';
 import { getCanonicalProductKey } from '../utils/quantityMerge';
 import { ItemTile } from './ItemTile';
+import { ItemVisual } from './ItemVisual';
 import { QuantityBadge } from './QuantityBadge';
 
 interface ShopModeViewProps {
@@ -32,7 +31,6 @@ interface ShopModeViewProps {
   layout: ShopLayout;
   wakeLockActive: boolean;
   listName: string;
-  routeSuggestion?: RouteSuggestion | null;
   productMemories?: Record<string, ProductMemory>;
   priceHistory?: Record<string, ProductPriceMemory>;
   onChangeLayout: (layout: ShopLayout) => void;
@@ -40,8 +38,6 @@ interface ShopModeViewProps {
   onClearChecked: () => void;
   onUncheckAll: () => void;
   onSwitchToEdit: () => void;
-  onApplyRouteSuggestion?: (suggestion: RouteSuggestion) => void;
-  onDismissRouteSuggestion?: (signature: string) => void;
   onOpenReceiptScanner?: () => void;
   onInspectMemory?: (item: ShoppingItem, memory: ProductMemory) => void;
 }
@@ -52,7 +48,6 @@ export function ShopModeView({
   layout,
   wakeLockActive,
   listName,
-  routeSuggestion,
   productMemories = {},
   priceHistory = {},
   onChangeLayout,
@@ -60,8 +55,6 @@ export function ShopModeView({
   onClearChecked,
   onUncheckAll,
   onSwitchToEdit,
-  onApplyRouteSuggestion,
-  onDismissRouteSuggestion,
   onOpenReceiptScanner,
   onInspectMemory,
 }: ShopModeViewProps) {
@@ -202,47 +195,6 @@ export function ShopModeView({
           </button>
         </div>
       </div>
-
-      {/* Feature #1: Selbstlernender Laufweg-Vorschlag */}
-      {routeSuggestion && onApplyRouteSuggestion && (
-        <div className="mb-3 rounded-2xl border border-indigo-200 bg-indigo-50/80 p-3 dark:border-indigo-900/70 dark:bg-indigo-950/35">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-900 dark:text-indigo-200">
-              <Route className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-              <span>
-                Laufweg für „{listName}“ gelernt ({routeSuggestion.tripCount} Einkäufe)
-              </span>
-            </div>
-          </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] font-semibold text-indigo-800 dark:text-indigo-300">
-            {routeSuggestion.previewCategories.map((c, idx) => (
-              <span key={c.id} className="inline-flex items-center gap-0.5">
-                {idx > 0 && <span className="text-indigo-400">→</span>}
-                <span>{c.icon}</span>
-                <span>{c.name}</span>
-              </span>
-            ))}
-          </div>
-          <div className="mt-2.5 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onApplyRouteSuggestion(routeSuggestion)}
-              className="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition active:scale-95"
-            >
-              Laufweg übernehmen
-            </button>
-            {onDismissRouteSuggestion && (
-              <button
-                type="button"
-                onClick={() => onDismissRouteSuggestion(routeSuggestion.signature)}
-                className="rounded-xl bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-              >
-                Ignorieren
-              </button>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Hauptbereich: Entweder erledigt-Zustand oder offene Kategorien */}
       {openItems.length === 0 ? (
@@ -386,7 +338,14 @@ export function ShopModeView({
                   className="flex items-center gap-1.5 rounded-xl bg-slate-100/80 px-2.5 py-1.5 text-left opacity-70 transition hover:opacity-100 active:scale-95 dark:bg-slate-800/80"
                   title="Antippen zum Zurückholen"
                 >
-                  <span className="text-base leading-none">{item.icon}</span>
+                  <ItemVisual
+                    icon={item.icon}
+                    iconId={item.iconId}
+                    name={item.name}
+                    customIcon={item.customIcon}
+                    sizePx={18}
+                    className="text-base"
+                  />
                   <span className="min-w-0 flex-1 truncate text-xs text-slate-600 line-through dark:text-slate-300">
                     {item.name}
                   </span>

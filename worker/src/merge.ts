@@ -1,3 +1,4 @@
+import { consolidateDuplicateOpenItems } from '../../src/utils/quantityMerge';
 import type { Category, ShoppingItem, ShoppingList } from './types';
 
 function mergeByUpdatedAt<T extends { id: string; updatedAt: number }>(
@@ -43,9 +44,9 @@ export function mergeRoomLists(
     const categories: Category[] = mergeByUpdatedAt(a.categories, b.categories).sort(
       (x, y) => x.order - y.order,
     );
-    const items: ShoppingItem[] = mergeByUpdatedAt(a.items, b.items).sort(
-      (x, y) => x.order - y.order,
-    );
+    const items: ShoppingItem[] = consolidateDuplicateOpenItems(
+      mergeByUpdatedAt(a.items, b.items),
+    ).sort((x, y) => x.order - y.order);
 
     out.push({
       id: a.id,

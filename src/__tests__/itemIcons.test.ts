@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { matchCustomVisual } from '../components/ItemVisual';
-import { resolveItemIcon } from '../data/itemIcons';
+import { ICON_REGISTRY, searchIcons } from '../data/iconRegistry';
+import { resolveItemIcon, resolveItemVisual } from '../data/itemIcons';
 import { guessCategoryForItem } from '../data/productCatalog';
 
 describe('resolveItemIcon', () => {
@@ -39,6 +40,37 @@ describe('resolveItemIcon', () => {
 
   it('respektiert manuelle Symbol-Überschreibungen und Kategorie-Fallback', () => {
     expect(resolveItemIcon('Spezialprodukt', '📦', { spezialprodukt: '⭐' })).toBe('⭐');
+    expect(resolveItemVisual('Spezialprodukt', '📦', { spezialprodukt: 'fi:cauliflower' })).toEqual({
+      icon: '🥦',
+      iconId: 'fi:cauliflower',
+    });
     expect(resolveItemIcon('Unbekanntes Teil', '📦')).toBe('📦');
+  });
+
+  it('nutzt niemals den roten Fliegenpilz für Champignons/Speisepilze und bietet 1.000+ Symbole', () => {
+    for (const name of ['Champignon', 'Champignons', 'Braune Champignons', 'Pilz', 'Pilze', 'Pfifferling', 'Steinpilz']) {
+      const res = resolveItemVisual(name, '📦');
+      expect(res.icon).not.toBe('🍄');
+      expect(res.iconId).toBe('fe:brown-mushroom');
+    }
+    expect(resolveItemVisual('Fliegenpilz', '📦')).toMatchObject({
+      icon: '🍄',
+      iconId: 'fe:mushroom',
+    });
+
+    expect(resolveItemVisual('Blumenkohl', '📦').iconId).toBe('fi:cauliflower');
+    expect(resolveItemVisual('Zucchini', '📦').iconId).toBe('ff:zucchini');
+    expect(resolveItemVisual('Lauch', '📦').iconId).toBe('fi:leek');
+    expect(resolveItemVisual('Himbeeren', '📦').iconId).toBe('fi:raspberry');
+    expect(resolveItemVisual('Hafermilch', '📦').iconId).toBe('fi:bev-oat-milk');
+    expect(resolveItemVisual('Feta', '📦').iconId).toBe('fi:feta');
+
+    expect(ICON_REGISTRY.length).toBeGreaterThanOrEqual(1000);
+    const mushroomResults = searchIcons('pilz');
+    expect(mushroomResults.length).toBeGreaterThanOrEqual(3);
+    expect(mushroomResults.map((r) => r.id)).toContain('fe:brown-mushroom');
+    expect(mushroomResults.map((r) => r.id)).not.toContain('fe:mushroom');
+    expect(mushroomResults.map((r) => r.id)).not.toContain('fe:red-apple');
+    expect(searchIcons('fliegenpilz').map((r) => r.id)).toContain('fe:mushroom');
   });
 });

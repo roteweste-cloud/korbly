@@ -23,6 +23,8 @@ import { createSyncRoom } from '../services/sync/cloudflareSync';
 import type {
   GeminiConfig,
   InputBarPosition,
+  RouteLearningState,
+  RouteSuggestion,
   ShopLayout,
   ShoppingList,
   SyncConfig,
@@ -30,9 +32,17 @@ import type {
 } from '../types/shopping';
 import { buildRoomShareUrl, parseSyncInvite, type SyncInvite } from '../utils/syncLink';
 import { QrScannerModal } from './QrScannerModal';
+import { RouteSettingsTab } from './RouteSettingsTab';
+
+type SettingsTabId = 'general' | 'route' | 'gemini' | 'sync';
 
 interface SettingsModalProps {
-  initialTab?: 'general' | 'gemini' | 'sync';
+  initialTab?: SettingsTabId;
+  routeLearning?: RouteLearningState;
+  activeListId?: string;
+  onSetRouteLearningEnabled?: (enabled: boolean) => void;
+  onApplyLearnedRoute?: (listId: string, suggestion: RouteSuggestion) => void;
+  onClearRouteSamples?: (listId: string) => void;
   theme: ThemeMode;
   shopLayout: ShopLayout;
   inputBarPosition: InputBarPosition;
@@ -63,6 +73,11 @@ interface SettingsModalProps {
 
 export function SettingsModal({
   initialTab = 'general',
+  routeLearning,
+  activeListId,
+  onSetRouteLearningEnabled,
+  onApplyLearnedRoute,
+  onClearRouteSamples,
   theme,
   shopLayout,
   inputBarPosition,
@@ -90,7 +105,7 @@ export function SettingsModal({
   onImportJson,
   onClose,
 }: SettingsModalProps) {
-  const [tab, setTab] = useState<'general' | 'gemini' | 'sync'>(initialTab);
+  const [tab, setTab] = useState<SettingsTabId>(initialTab);
   const [copiedMsg, setCopiedMsg] = useState<string | null>(null);
   const [roomBusy, setRoomBusy] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -245,7 +260,7 @@ Dabei ist <URL_ENCODED_LIST> eine kommagetrennte deutsche Liste (z. B. "500 g Ha
         </div>
 
         {/* Tabs */}
-        <div className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
+        <div className="mb-4 grid grid-cols-4 gap-1 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
           <button
             type="button"
             onClick={() => setTab('general')}
@@ -256,6 +271,17 @@ Dabei ist <URL_ENCODED_LIST> eine kommagetrennte deutsche Liste (z. B. "500 g Ha
             }`}
           >
             Allgemein
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('route')}
+            className={`rounded-xl py-1.5 text-xs font-bold transition ${
+              tab === 'route'
+                ? 'bg-white text-indigo-600 shadow-xs dark:bg-slate-700 dark:text-indigo-300'
+                : 'text-slate-500'
+            }`}
+          >
+            Laufweg
           </button>
           <button
             type="button"
@@ -547,7 +573,32 @@ Dabei ist <URL_ENCODED_LIST> eine kommagetrennte deutsche Liste (z. B. "500 g Ha
                 </div>
               )}
             </div>
+
+            <p className="px-1 text-center text-[10px] text-slate-400">
+              Symbole: Fluent Emoji Flat (MIT), Iconito Free Food (MIT) &amp; Icons by{' '}
+              <a
+                href="https://foodiconpack.com"
+                target="_blank"
+                rel="noreferrer"
+                className="underline hover:text-slate-600"
+              >
+                Food Icon Pack
+              </a>{' '}
+              (CC BY 4.0)
+            </p>
           </div>
+        )}
+
+        {/* Tab Laufweg */}
+        {tab === 'route' && routeLearning && onSetRouteLearningEnabled && onApplyLearnedRoute && onClearRouteSamples && (
+          <RouteSettingsTab
+            lists={lists}
+            activeListId={activeListId}
+            routeLearning={routeLearning}
+            onSetEnabled={onSetRouteLearningEnabled}
+            onApply={onApplyLearnedRoute}
+            onClear={onClearRouteSamples}
+          />
         )}
 
         {/* Tab Gemini */}

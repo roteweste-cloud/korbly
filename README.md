@@ -5,8 +5,9 @@ Eine schnelle, aufgeräumte und vollständig selbst anpassbare Alternative zu *E
 ## Highlights
 - **Zwei klare Modi:**
   - **✏️ Eintragen:** Schnelle Eingabe mit deutschem Autocomplete (~400 Produkte), funktionierender **Spracheingabe** (inkl. Mengen- & Einheiten-Parser), **✨ Gemini-Assistent** und Touch-Drag-and-Drop.
-  - **🛒 Einkaufen:** Maximale Bildschirmfläche für Artikel! 3-Spalten-Kacheln (umschaltbar auf 2-Spalten & Kompakt-Liste) mit **350+ artikelspezifischen Symbolen** (🍎, 🥔, 🧀, 🥛 …), fetten Mengen-Badges und **1-Tap-Abhaken** inkl. Rückgängig.
-- **Gespeicherter Laufweg:** Sowohl ganze **Kategorien** (z. B. *Obst & Gemüse*, *Wurst & Fleisch*) als auch einzelne **Artikel** (innerhalb und zwischen Kategorien) lassen sich verschieben und werden dauerhaft pro Liste in IndexedDB gespeichert.
+  - **🛒 Einkaufen:** Maximale Bildschirmfläche für Artikel! 3-Spalten-Kacheln (umschaltbar auf 2-Spalten & Kompakt-Liste) mit **1.000+ artikelspezifischen Offline-SVG-Symbolen** (Fluent Emoji Flat, Iconito Free Food & Food Icon Pack — inkl. echtem braunem Champignon statt Fliegenpilz), fetten Mengen-Badges, durchsuchbarem Symbol-Picker und **1-Tap-Abhaken** inkl. Rückgängig.
+- **Gespeicherter & optionaler Laufweg:** Sowohl ganze **Kategorien** als auch einzelne **Artikel** lassen sich verschieben. Beim Einkaufen merkt sich Korbly deine Reihenfolge still im Hintergrund (ohne nerviges Pop-up); unter *Einstellungen → Laufweg* kannst du die optimale Route optional prüfen und übernehmen.
+- **Intelligentes Zusammenfassen:** Doppelte Artikel werden über Singular/Plural, Füllwörter (`mehrere Paprikas`, `1 Champignon` + `2 Champignons` = `3× Champignons`), Farbvarianten (`Paprika` + `rote Paprikas`) und den Multi-User-Sync hinweg automatisch zusammengefasst.
 - **Mehrere Listen:** Getrennte Listen (z. B. Supermarkt, Drogerie, Baumarkt) mit optionaler Übernahme deines Laufwegs.
 - **Gemini-Anbindung (3-stufig):** In-App AI-Studio-Parser, Android Share Target / 1-Klick-Custom-Gem-Import & echter Remote-MCP-Endpunkt (`/mcp`) im optionalen Cloudflare-Worker-Backend.
 - **Offline-First PWA + Android APK + Windows x64/amd64 Desktop-App (Tauri v2):**
@@ -26,3 +27,4 @@ npm run build:desktop
 Weitere Anleitungen:
 - [GitHub Pages & Cloudflare Sync einrichten](./docs/SETUP_GITHUB_CLOUDFLARE.md)
 - [Gemini-Plugin / Custom Gem einrichten](./docs/GEMINI_GEM_ANLEITUNG.md)
+- [Icon-Lizenzen & Quellen (Fluent Emoji Flat, Iconito Free Food, Food Icon Pack)](./LICENSE-ASSETS.md)

@@ -1,5 +1,5 @@
 import { DEFAULT_CATEGORY_TEMPLATES } from '../data/defaultCategories';
-import { ITEM_ICON_ENTRIES, normalizeItemName, resolveItemIcon } from '../data/itemIcons';
+import { ITEM_ICON_ENTRIES, normalizeItemName, resolveItemVisual } from '../data/itemIcons';
 import { isPantryStaple } from '../data/pantryStaples';
 import { guessCategoryForItem, guessDefaultUnitForItem, PRODUCT_CATALOG } from '../data/productCatalog';
 import type { ParsedItem } from '../types/shopping';
@@ -296,6 +296,7 @@ function parseSingleChunk(chunk: string, options: ParseOptions = {}): ParsedItem
     [/^(?:ein\s+)?viertel\b/i, 0.25],
     [/^ein\s+dutzend\b/i, 12],
     [/^ein\s+paar\b/i, 3],
+    [/^(?:mehrere|etliche|diverse)\b/i, 3],
   ];
 
   for (const [pattern, val] of fractionPatterns) {
@@ -360,7 +361,7 @@ function parseSingleChunk(chunk: string, options: ParseOptions = {}): ParsedItem
   const categoryId = guessCategoryForItem(cleanName, customCategories);
   const finalUnit = unit || (explicitQuantity ? '×' : guessDefaultUnitForItem(cleanName));
   const fallbackIcon = CATEGORY_ICON_MAP.get(categoryId) ?? '📦';
-  const icon = resolveItemIcon(cleanName, fallbackIcon, customIcons);
+  const visual = resolveItemVisual(cleanName, fallbackIcon, customIcons);
   const safeQty = Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
   const staple = isPantryStaple(
     cleanName,
@@ -375,7 +376,8 @@ function parseSingleChunk(chunk: string, options: ParseOptions = {}): ParsedItem
     quantity: safeQty,
     unit: finalUnit || '×',
     categoryId,
-    icon,
+    icon: visual.icon,
+    iconId: visual.iconId,
     isPantryStaple: staple,
   };
 }

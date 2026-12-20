@@ -65,6 +65,7 @@ interface EditModeViewProps {
     unit?: string;
     categoryId?: string;
     icon?: string;
+    iconId?: string;
   }) => void;
   onAddParsedText: (text: string, useGeminiIfAvailable: boolean) => Promise<void>;
   onUpdateItem: (itemId: string, patch: Partial<ShoppingItem>) => void;
@@ -99,6 +100,7 @@ function ItemRow({ item, memory, priceEstimate, onStepQty, onEdit, onDelete }: I
         <span className="relative flex h-7 w-7 shrink-0 items-center justify-center text-2xl leading-none select-none">
           <ItemVisual
             icon={item.icon}
+            iconId={item.iconId}
             name={item.name}
             customIcon={item.customIcon}
             sizePx={26}
@@ -414,7 +416,7 @@ export function EditModeView({
                   key={`${p.name}-${idx}`}
                   className="inline-flex items-center gap-1.5 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-slate-800 shadow-2xs dark:bg-slate-800 dark:text-slate-100"
                 >
-                  <span>{p.icon}</span>
+                  <ItemVisual icon={p.icon} iconId={p.iconId} name={p.name} sizePx={16} />
                   <QuantityBadge quantity={p.quantity} unit={p.unit} size="xs" />
                   <span>{p.name}</span>
                 </span>
@@ -477,6 +479,7 @@ export function EditModeView({
                       unit: sug.defaultUnit,
                       categoryId: sug.categoryId,
                       icon: sug.icon,
+                      iconId: sug.iconId,
                     });
                     setQuery('');
                     inputRef.current?.focus();
@@ -484,7 +487,7 @@ export function EditModeView({
                   className="flex w-full items-center justify-between gap-2 border-b border-slate-100 px-3 py-2 text-left transition last:border-b-0 hover:bg-indigo-50/70 dark:border-slate-800 dark:hover:bg-indigo-950/40"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <ItemVisual icon={sug.icon} name={sug.name} sizePx={22} className="text-xl" />
+                    <ItemVisual icon={sug.icon} iconId={sug.iconId} name={sug.name} sizePx={22} className="text-xl" />
                     <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {sug.name}
                     </span>

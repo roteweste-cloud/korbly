@@ -1,4 +1,10 @@
 import { mergeRoomLists } from './merge';
+import {
+  areMergeableProductNames,
+  chooseMergedDisplayName,
+  combineQuantities,
+  mergeNotes,
+} from '../../src/utils/quantityMerge';
 import type { D1DatabaseLike, RoomRow, ShoppingItem, ShoppingList } from './types';
 
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -168,85 +174,10 @@ const WORKER_UNIT_MAP: Record<string, string> = {
   rolle: 'Rolle',
 };
 
-const WORKER_SYNONYMS: Record<string, string> = {
-  äpfel: 'apfel',
-  apfel: 'apfel',
-  zwiebeln: 'zwiebel',
-  zwiebel: 'zwiebel',
-  kartoffeln: 'kartoffel',
-  kartoffel: 'kartoffel',
-  bananen: 'banane',
-  banane: 'banane',
-  tomaten: 'tomate',
-  tomate: 'tomate',
-  eier: 'ei',
-  ei: 'ei',
-  karotten: 'karotte',
-  karotte: 'karotte',
-  möhren: 'karotte',
-  möhre: 'karotte',
-  milch: 'milch',
-  vollmilch: 'milch',
-  frischmilch: 'milch',
-  'h-milch': 'milch',
-  rinderhack: 'rinderhackfleisch',
-  rinderhackfleisch: 'rinderhackfleisch',
-  hackfleisch: 'hackfleisch gemischt',
-  'hackfleisch gemischt': 'hackfleisch gemischt',
-  sahne: 'schlagsahne',
-  schlagsahne: 'schlagsahne',
-  quark: 'speisequark',
-  speisequark: 'speisequark',
-  mehl: 'weizenmehl',
-  weizenmehl: 'weizenmehl',
-};
-
 function normalizeWorkerUnit(unit?: string): string {
   const t = (unit ?? '').trim();
   if (!t) return '×';
   return WORKER_UNIT_MAP[t.toLowerCase()] ?? t;
-}
-
-function getWorkerCanonicalKey(name: string): string {
-  const lower = name.trim().toLowerCase().replace(/\s+/g, ' ');
-  return WORKER_SYNONYMS[lower] ?? lower;
-}
-
-function combineWorkerQuantities(
-  q1: number,
-  u1: string,
-  q2: number,
-  u2: string,
-  productKey: string,
-): { quantity: number; unit: string } | null {
-  const cu1 = normalizeWorkerUnit(u1);
-  const cu2 = normalizeWorkerUnit(u2);
-  const r2 = (n: number) => Math.round(n * 100) / 100;
-
-  if ((cu1 === 'ml' || cu1 === 'L') && (cu2 === 'ml' || cu2 === 'L')) {
-    const ml = (cu1 === 'L' ? q1 * 1000 : q1) + (cu2 === 'L' ? q2 * 1000 : q2);
-    return ml >= 1000 ? { quantity: r2(ml / 1000), unit: 'L' } : { quantity: r2(ml), unit: 'ml' };
-  }
-  if ((cu1 === 'g' || cu1 === 'kg') && (cu2 === 'g' || cu2 === 'kg')) {
-    const g = (cu1 === 'kg' ? q1 * 1000 : q1) + (cu2 === 'kg' ? q2 * 1000 : q2);
-    return g >= 1000 ? { quantity: r2(g / 1000), unit: 'kg' } : { quantity: r2(g), unit: 'g' };
-  }
-  if (cu1 === cu2) {
-    return { quantity: r2(q1 + q2), unit: cu1 };
-  }
-  const container = new Set(['Fl', 'Pkg', 'Dose', 'Glas', 'Becher', 'Bund', 'Netz', 'Btl', 'Rolle']);
-  const literCompatible =
-    productKey === 'milch' ||
-    productKey.endsWith('milch') ||
-    productKey.endsWith('saft') ||
-    productKey.includes('wasser');
-  if (cu1 === '×' && (container.has(cu2) || (cu2 === 'L' && literCompatible))) {
-    return { quantity: r2(q1 + q2), unit: cu2 };
-  }
-  if (cu2 === '×' && (container.has(cu1) || (cu1 === 'L' && literCompatible))) {
-    return { quantity: r2(q1 + q2), unit: cu1 };
-  }
-  return null;
 }
 
 export async function appendItemsToRoom(
@@ -289,17 +220,17 @@ export async function appendItemsToRoom(
     const categoryId = matchedCat?.id ?? 'other';
     const icon = matchedCat?.icon ?? '📦';
 
-    const incomingKey = getWorkerCanonicalKey(name);
     let merged = false;
     for (const existing of target.items) {
       if (existing.deletedAt || existing.checked) continue;
-      if (getWorkerCanonicalKey(existing.name) !== incomingKey) continue;
-      const combined = combineWorkerQuantities(existing.quantity, existing.unit, qty, unit, incomingKey);
+      if (!areMergeableProductNames(existing.name, name)) continue;
+      const combined = combineQuantities(existing.quantity, existing.unit, qty, unit, existing.name);
       if (combined) {
+        existing.name = chooseMergedDisplayName(existing.name, name, combined.quantity, combined.unit);
         existing.quantity = combined.quantity;
         existing.unit = combined.unit;
         existing.updatedAt = now;
-        if (spec.note) existing.note = spec.note;
+        if (spec.note) existing.note = mergeNotes(existing.note, spec.note);
         merged = true;
         break;
       }

@@ -1,4 +1,4 @@
-import { resolveItemIcon } from '../../data/itemIcons';
+import { resolveItemVisual } from '../../data/itemIcons';
 import { isPantryStaple } from '../../data/pantryStaples';
 import { guessCategoryForItem } from '../../data/productCatalog';
 import type { Category, GeminiConfig, ParsedItem } from '../../types/shopping';
@@ -120,10 +120,19 @@ export async function parseWithGemini(
           ? r.quantity
           : 1;
       const unit = r.unit?.trim() || '×';
-      const icon = resolveItemIcon(name, cat?.icon ?? '📦', customOverrides);
+      const visual = resolveItemVisual(name, cat?.icon ?? '📦', customOverrides);
       const note = r.note?.trim() || undefined;
       const staple = isPantryStaple(name, note ? `${name} (${note})` : name, customPantryStaples, quantity, unit);
 
-      return { name, quantity, unit, categoryId: catId, icon, note, isPantryStaple: staple };
+      return {
+        name,
+        quantity,
+        unit,
+        categoryId: catId,
+        icon: visual.icon,
+        iconId: visual.iconId,
+        note,
+        isPantryStaple: staple,
+      };
     });
 }

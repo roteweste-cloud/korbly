@@ -1,4 +1,5 @@
 import type { Category, RecentItem, ShoppingItem, ShoppingList } from '../types/shopping';
+import { consolidateDuplicateOpenItems } from '../utils/quantityMerge';
 import { appendPurchaseTimestamp, computeAvgIntervalDays } from '../utils/restockPredictor';
 
 function mergeByUpdatedAt<T extends { id: string; updatedAt: number }>(
@@ -106,9 +107,8 @@ export function mergeRoomLists(
       remote.categories,
     ).sort((a, b) => a.order - b.order);
 
-    const mergedItems: ShoppingItem[] = mergeByUpdatedAt(
-      local.items,
-      remote.items,
+    const mergedItems: ShoppingItem[] = consolidateDuplicateOpenItems(
+      mergeByUpdatedAt(local.items, remote.items),
     ).sort((a, b) => a.order - b.order);
 
     merged.push({

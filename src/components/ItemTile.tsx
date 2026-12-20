@@ -48,6 +48,7 @@ export function ItemTile({
           />
           <ItemVisual
             icon={item.icon}
+            iconId={item.iconId}
             name={item.name}
             customIcon={item.customIcon}
             sizePx={26}
@@ -115,6 +116,7 @@ export function ItemTile({
       {/* Großes visuelles Artikel-Symbol */}
       <ItemVisual
         icon={item.icon}
+        iconId={item.iconId}
         name={item.name}
         customIcon={item.customIcon}
         sizePx={isTwoCol ? 44 : 36}

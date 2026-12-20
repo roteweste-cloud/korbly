@@ -1,3 +1,9 @@
+import {
+  getIconEntry,
+  isIconId,
+  matchSpecificIconId,
+} from './iconRegistry';
+
 // Umfassende deutsche Lebensmittel- & Haushalts-Icon-Engine (350+ Begriffe)
 
 export const ITEM_ICON_ENTRIES: Array<[string, string]> = [
@@ -109,10 +115,74 @@ export const ITEM_ICON_ENTRIES: Array<[string, string]> = [
   ['mais', '🌽'],
   ['zuckermais', '🌽'],
   ['avocado', '🥑'],
-  ['pilz', '🍄'],
-  ['champignon', '🍄'],
-  ['pfifferling', '🍄'],
-  ['steinpilz', '🍄'],
+  ['pilz', '🍄‍🟫'],
+  ['champignon', '🍄‍🟫'],
+  ['braune champignons', '🍄‍🟫'],
+  ['pfifferling', '🍄‍🟫'],
+  ['steinpilz', '🍄‍🟫'],
+  ['kräuterseitling', '🍄‍🟫'],
+  ['austernpilz', '🍄‍🟫'],
+  ['shiitake', '🍄‍🟫'],
+  ['fliegenpilz', '🍄'],
+  // Weitere Obst-, Gemüse- und Frischeprodukte (Lidl/Edeka)
+  ['rhabarber', '🌿'],
+  ['stachelbeere', '🍇'],
+  ['physalis', '🍊'],
+  ['kaki', '🍑'],
+  ['romanesco', '🥦'],
+  ['chicorée', '🥬'],
+  ['endivie', '🥬'],
+  ['radicchio', '🥬'],
+  ['pastinake', '🥕'],
+  ['petersilienwurzel', '🥕'],
+  ['steckrübe', '🥔'],
+  ['schwarzwurzel', '🥔'],
+  ['topinambur', '🥔'],
+  ['maiskolben', '🌽'],
+  ['kresse', '🌱'],
+  ['sprossen', '🌱'],
+  ['kokoswasser', '🥥'],
+  ['passata', '🍅'],
+  ['ketchup', '🍅'],
+  ['tzatziki', '🥣'],
+  ['sauerkraut', '🥬'],
+  ['pommes frites', '🍟'],
+  ['salzstangen', '🥨'],
+  ['wasabi', '🥢'],
+  ['sojasoße', '🥢'],
+  ['hähnchenschnitzel', '🍗'],
+  ['putenschnitzel', '🍗'],
+  ['nürnberger', '🌭'],
+  ['weißwurst', '🌭'],
+  ['cabanossi', '🌭'],
+  ['kochwurst', '🌭'],
+  ['pulled pork', '🥩'],
+  ['rumpsteak', '🥩'],
+  ['entrecôte', '🥩'],
+  ['sardinen', '🐟'],
+  ['makrele', '🐟'],
+  ['pangasius', '🐟'],
+  ['zander', '🐟'],
+  ['dorade', '🐟'],
+  ['waschpulver', '🫧'],
+  ['geschirrspülsalz', '🧂'],
+  ['wc-stein', '🚽'],
+  ['wc ente', '🚽'],
+  ['müllsack', '🗑️'],
+  ['schwammtuch', '🧽'],
+  ['mikrofasertuch', '🧽'],
+  ['putzlappen', '🧽'],
+  ['nagellackentferner', '💅'],
+  ['haarspray', '🧴'],
+  ['haargel', '🧴'],
+  ['gesichtscreme', '🧴'],
+  ['sonnenmilch', '🧴'],
+  ['tabletten', '💊'],
+  ['vitamine', '💊'],
+  ['grillkohle', '🪵'],
+  ['grillanzünder', '🔥'],
+  ['streichhölzer', '🔥'],
+  ['feuerzeug', '🔥'],
   ['erbse', '🫛'],
   ['zuckerschote', '🫛'],
   ['bohne', '🫛'],
@@ -859,6 +929,42 @@ function tryExactAndSingular(token: string): string | undefined {
  * (z. B. "Kirschtomaten" -> 🍅, "Apfelsaft" -> 🧃, "Süßkartoffeln" -> 🍠), danach Teilwörter
  * und als letzten Schritt das Kategorie-Icon.
  */
+export interface ResolvedItemVisual {
+  icon: string;
+  iconId?: string;
+}
+
+/**
+ * Ermittelt sowohl das Unicode-Fallback-Emoji als auch eine optionale lokale SVG-ID
+ * aus der Offline-Datenbank (Fluent Emoji Flat, Iconito Free Food, Food Icon Pack).
+ */
+export function resolveItemVisual(
+  itemName: string,
+  categoryFallback: string,
+  customOverrides?: Record<string, string>,
+): ResolvedItemVisual {
+  const rawLower = itemName.toLowerCase().trim();
+  if (!rawLower) return { icon: categoryFallback };
+
+  const normalized = normalizeItemName(itemName);
+  const override = customOverrides?.[rawLower] ?? customOverrides?.[normalized];
+  if (override) {
+    if (isIconId(override)) {
+      const entry = getIconEntry(override);
+      return { icon: entry?.emoji ?? categoryFallback, iconId: override };
+    }
+    return { icon: override };
+  }
+
+  const icon = resolveItemIcon(itemName, categoryFallback);
+  const specificId = matchSpecificIconId(normalized);
+  if (specificId) {
+    const entry = getIconEntry(specificId);
+    return { icon: entry?.emoji ?? icon, iconId: specificId };
+  }
+  return { icon };
+}
+
 export function resolveItemIcon(
   itemName: string,
   categoryFallback: string,
@@ -868,12 +974,14 @@ export function resolveItemIcon(
   if (!rawLower) return categoryFallback;
 
   if (customOverrides) {
-    if (customOverrides[rawLower]) return customOverrides[rawLower];
+    const ov = customOverrides[rawLower];
+    if (ov) return isIconId(ov) ? (getIconEntry(ov)?.emoji ?? categoryFallback) : ov;
   }
 
   const normalized = normalizeItemName(itemName);
   if (customOverrides && customOverrides[normalized]) {
-    return customOverrides[normalized];
+    const ov = customOverrides[normalized];
+    return isIconId(ov) ? (getIconEntry(ov)?.emoji ?? categoryFallback) : ov;
   }
 
   // 1. Exakt auf gesamter normalisierter Phrase

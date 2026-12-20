@@ -21,6 +21,7 @@ export interface ShoppingItem {
   note?: string;
   categoryId: string;
   icon: string;
+  iconId?: string;
   customIcon?: boolean;
   order: number;
   checked: boolean;
@@ -53,6 +54,7 @@ export interface ShoppingTripRouteSample {
 }
 
 export interface RouteLearningState {
+  enabled?: boolean;
   samplesByList: Record<string, ShoppingTripRouteSample[]>;
   dismissedSignatureByList: Record<string, string>;
 }
@@ -179,6 +181,7 @@ export interface ParsedItem {
   unit: string;
   categoryId: string;
   icon: string;
+  iconId?: string;
   note?: string;
   isPantryStaple?: boolean;
   roundedFrom?: string;

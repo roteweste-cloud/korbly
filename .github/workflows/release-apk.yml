@@ -293,7 +293,7 @@ jobs:
               windowsArm64PortableUrl: '${BASE_DL}/${WIN_ARM64_PORTABLE}',
               windowsArm64PortableSha256: '${WIN_ARM64_PORTABLE_SHA}',
               publishedAt: '${PUBLISHED_AT}',
-              releaseNotes: 'Korbly ${TAG} — Android APK & Windows x64/ARM64 Desktop-App (Installer & Portable) mit Smartphone-Sync'
+              releaseNotes: 'Korbly ${TAG} — 1.089 Offline-Symbole (brauner Champignon statt Fliegenpilz), durchsuchbarer Icon-Picker, optionaler Laufweg-Tab & intelligentes Zusammenfassen'
             };
             fs.writeFileSync('update-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
           "
@@ -323,7 +323,10 @@ jobs:
             - **Portable:** **`Korbly-${{ needs.build-android.outputs.tag }}-arm64-portable.exe`**
 
             ### Highlights
-            - **🖥️ Native Windows x64 & ARM64 Desktop-App (Tauri v2):** Nur ~10 MB groß, dauerhafte Listen-Seitenleiste ab breitem Fenster, Tastenkürzel (`Strg+K`, `Strg+1/2`, `Strg+Z`, `Strg+R`), gemerkte Fensterposition und eingebautes GitHub-Auto-Update mit SHA-256-Prüfung.
-            - **🔄 Nahtlose Smartphone ↔ Desktop Synchronisation:** Verbinde Smartphone und PC in Sekunden per QR-Code, QR-Screenshot, `korbly://`-Link oder Zwischenablage über deinen bestehenden Cloudflare-Sync-Raum.
+            - **🍄‍🟫 1.089 kostenlose Offline-Symbole & durchsuchbarer Icon-Picker:** Neue lokal gebündelte Symbol-Datenbanken (*Fluent Emoji Flat* MIT, *Iconito Free Food* MIT & *Food Icon Pack* CC BY 4.0) mit über 1.000 Lebensmitteln, Getränken & Haushaltsartikeln — inklusive **echtem braunem Champignon statt rotem Fliegenpilz**.
+            - **🧭 Optionaler Laufweg statt Pop-up:** Kein störendes blaues Banner mehr beim Einkaufen. Der Laufweg lernt still im Hintergrund und lässt sich jederzeit optional unter **Einstellungen → Laufweg** prüfen und übernehmen.
+            - **➕ Intelligentes Zusammenfassen:** Fasst `1 Champignon` + `2 Champignons` zu `3× Champignons` sowie `Paprika`, `Paprikas`, `mehrere Paprikas` und unspezifisch + Farbe (`Paprika` + `rote Paprikas`) automatisch zusammen — auch über den Multi-User-Sync.
+            - **🖥️ Native Windows x64 & ARM64 Desktop-App (Tauri v2):** Dauerhafte Listen-Seitenleiste, Tastenkürzel (`Strg+K`, `Strg+1/2`, `Strg+Z`, `Strg+R`), gemerkte Fensterposition und eingebautes GitHub-Auto-Update mit SHA-256-Prüfung.
+            - **🔄 Nahtlose Smartphone ↔ Desktop Synchronisation:** Verbinde Smartphone und PC in Sekunden per QR-Code, QR-Screenshot, `korbly://`-Link oder Zwischenablage.
           files: release-assets/*
           make_latest: true
