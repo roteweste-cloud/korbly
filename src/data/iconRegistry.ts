@@ -24,8 +24,23 @@ function fold(text: string): string {
     .replace(/ß/g, 'ss');
 }
 
+const PREFERRED_EMOJI_ICONS: Record<string, string> = {
+  '🌭': 'kb:wiener',
+  '🧀': 'kb:gouda',
+  '🍄‍🟫': 'kb:champignon-braun',
+  '🥛': 'kb:vollmilch',
+  '🍞': 'kb:bauernbrot',
+  '🥖': 'kb:baguette',
+  '🍅': 'kb:tomate',
+  '📦': 'kb:korbly-fallback',
+};
+
 const BY_ID = new Map<string, IconEntry>(ICON_REGISTRY.map((e) => [e.id, e]));
 const BY_EMOJI = new Map<string, IconEntry>();
+for (const [emoji, id] of Object.entries(PREFERRED_EMOJI_ICONS)) {
+  const entry = BY_ID.get(id);
+  if (entry) BY_EMOJI.set(stripVariationSelector(emoji), entry);
+}
 for (const entry of ICON_REGISTRY) {
   const key = stripVariationSelector(entry.emoji);
   if (!BY_EMOJI.has(key)) BY_EMOJI.set(key, entry);

@@ -156,6 +156,7 @@ export interface AddItemInput {
   categoryId?: string;
   icon?: string;
   iconId?: string;
+  customIcon?: boolean;
   listId?: string;
 }
 
@@ -539,9 +540,13 @@ export const useShoppingStore = create<ShoppingState>()(
           typeof input.quantity === 'number' && Number.isFinite(input.quantity) && input.quantity > 0
             ? input.quantity
             : 1;
-        const resolvedVisual = input.icon
-          ? { icon: input.icon, iconId: input.iconId }
-          : resolveItemVisual(cleanName, cat?.icon ?? '📦', state.customIcons);
+        const autoVisual = resolveItemVisual(cleanName, cat?.icon ?? '📦', state.customIcons);
+        const resolvedVisual = input.customIcon
+          ? { icon: input.icon ?? autoVisual.icon, iconId: input.iconId }
+          : {
+              icon: input.icon ?? autoVisual.icon,
+              iconId: input.iconId ?? autoVisual.iconId,
+            };
         const resolvedIcon = resolvedVisual.icon;
         const resolvedIconId = resolvedVisual.iconId;
         const canonicalKey = getCanonicalProductKey(cleanName);
@@ -593,7 +598,7 @@ export const useShoppingStore = create<ShoppingState>()(
                 categoryId: finalCatId,
                 icon: resolvedIcon,
                 iconId: resolvedIconId,
-                customIcon: Boolean(input.icon || input.iconId),
+                customIcon: Boolean(input.customIcon),
                 order: maxOrder + 1,
                 checked: false,
                 updatedAt: now,

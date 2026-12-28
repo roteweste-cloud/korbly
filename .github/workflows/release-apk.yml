@@ -293,7 +293,7 @@ jobs:
               windowsArm64PortableUrl: '${BASE_DL}/${WIN_ARM64_PORTABLE}',
               windowsArm64PortableSha256: '${WIN_ARM64_PORTABLE_SHA}',
               publishedAt: '${PUBLISHED_AT}',
-              releaseNotes: 'Korbly ${TAG} — Neuer einheitlicher Korbly-Icon-Atlas (WebP) für alle Produkte, schnelleres Laden & überarbeiteter Icon-Picker'
+              releaseNotes: 'Korbly ${TAG} — Verbesserungen & Korrekturen für den neuen Korbly-Icon-Atlas'
             };
             fs.writeFileSync('update-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
           "
@@ -323,7 +323,6 @@ jobs:
             - **Portable:** **`Korbly-${{ needs.build-android.outputs.tag }}-arm64-portable.exe`**
 
             ### Neu in ${{ needs.build-android.outputs.tag }}
-            - **🎨 Neuer Korbly-Icon-Atlas (WebP):** Alle bisherigen externen SVG-Sprite-Pakete wurden durch einen einheitlichen, eigens optimierten WebP-Atlas (`korbly-atlas-0..4.webp`) ersetzt — konsistenter Look, deutlich schnelleres Rendering und 100 % offline verfügbar.
-            - **🔍 Überarbeiteter Icon-Picker & Produktkatalog:** Aktualisierte Icon-Zuordnungen und Lizenzübersicht (`LICENSE-ASSETS.md`) passend zum neuen Atlas.
+            - **🎨 Icon-Atlas-Feinschliff:** Verbesserte Icon-Zuordnung und Darstellung in `ItemVisual`, `iconRegistry` und im Store inkl. erweiterter Tests.
           files: release-assets/*
           make_latest: true

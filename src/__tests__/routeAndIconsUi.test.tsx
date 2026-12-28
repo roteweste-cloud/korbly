@@ -64,6 +64,28 @@ describe('Laufweg ohne Pop-up, Einstellungen-Tab & Icon-Picker UI', () => {
     expect(container.querySelector('[data-icon-id="fe:mushroom"]')).toBeNull();
   });
 
+  it('ItemVisual korrigiert Altbestand mit fälschlichem customIcon=true (Sahnesteif, Wiener, Tomatenmark, Passierte Tomaten)', () => {
+    const cases: Array<[string, string, string]> = [
+      ['Sahnesteif', '🧁', 'kb:backpulver'],
+      ['Wiener Würstchen', '🌭', 'kb:wiener'],
+      ['Tomatenmark', '🍅', 'kb:tomatenmark'],
+      ['Passierte Tomaten', '🍅', 'kb:passierte-tomaten'],
+    ];
+    for (const [name, oldEmoji, expectedId] of cases) {
+      const { container } = render(
+        <ItemVisual icon={oldEmoji} name={name} customIcon={true} sizePx={36} />,
+      );
+      expect(container.querySelector(`[data-icon-id="${expectedId}"]`)).not.toBeNull();
+    }
+
+    // Echte manuelle Emoji-Wahl (z. B. ⭐) bleibt erhalten
+    const { container: manual } = render(
+      <ItemVisual icon="⭐" name="Wiener Würstchen" customIcon={true} sizePx={36} />,
+    );
+    expect(manual.textContent).toBe('⭐');
+    expect(manual.querySelector('[data-icon-id]')).toBeNull();
+  });
+
   it('IconPicker durchsucht 404 Korbly-Symbole und gibt Emoji + kb:-iconId zurück', () => {
     const onSelect = vi.fn();
     render(<IconPicker itemName="Champignons" onSelect={onSelect} />);

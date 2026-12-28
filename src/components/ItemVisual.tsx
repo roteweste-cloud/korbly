@@ -5,9 +5,9 @@ import {
   matchSpecificIconId,
   type IconEntry,
 } from '../data/iconRegistry';
-import { normalizeItemName } from '../data/itemIcons';
+import { normalizeItemName, resolveItemIcon } from '../data/itemIcons';
 
-/** Rendert ein einzelnes Korbly Soft-3D-Clay-Symbol aus den 4 Offline-WebP-Atlanten. */
+/** Rendert ein einzelnes Korbly Soft-3D-Clay-Symbol aus den Offline-WebP-Atlanten. */
 export function IconGlyph({
   entry,
   sizePx = 28,
@@ -44,8 +44,18 @@ export function ItemVisual({
   sizePx = 28,
   className = '',
 }: ItemVisualProps) {
+  // Altdaten-Fix: Frühere Versionen setzten bei Autocomplete/Import fälschlich customIcon=true
+  // mit einem Standard-Emoji (ohne iconId), z. B. Sahnesteif='🧁', Wiener='🌭', Passierte Tomaten='🍅'.
+  // Nur wenn das Emoji vom Standard abweicht oder eine explizite iconId gesetzt ist, zählt es als manuelle Wahl.
+  const isLegacyAutoEmoji =
+    customIcon &&
+    !iconId &&
+    Boolean(name.trim()) &&
+    resolveItemIcon(name, '') === icon;
+  const treatAsCustom = customIcon && !isLegacyAutoEmoji;
+
   // 1. Vom Nutzer explizit gewähltes Symbol (migriert alte fe:/ff:/fi:-IDs automatisch)
-  const customEntry = customIcon && iconId ? getIconEntry(iconId) : undefined;
+  const customEntry = treatAsCustom && iconId ? getIconEntry(iconId) : undefined;
   if (customEntry) {
     return (
       <span
@@ -53,6 +63,15 @@ export function ItemVisual({
         aria-hidden="true"
       >
         <IconGlyph entry={customEntry} sizePx={sizePx} />
+      </span>
+    );
+  }
+
+  // 1b. Vom Nutzer manuell eingegebenes freies Emoji (z. B. ⭐) respektieren
+  if (treatAsCustom && !iconId) {
+    return (
+      <span className={`leading-none select-none ${className}`} aria-hidden="true">
+        {icon}
       </span>
     );
   }
@@ -68,10 +87,9 @@ export function ItemVisual({
   }
 
   // 3. Direkte Lidl-/Edeka-/Exoten-Zuordnung (prüft erst Rohname für Farbvarianten wie „Weiße Champignons“ / „Gelbe Paprika“)
-  const specificId = !customIcon
-    ? (matchSpecificIconId(name.toLowerCase().trim()) ?? matchSpecificIconId(normalizeItemName(name)))
-    : undefined;
-  const effectiveIcon = !customIcon && !iconId && icon === '🍄' && !isFlyAgaric ? '🍄‍🟫' : icon;
+  const specificId =
+    matchSpecificIconId(name.toLowerCase().trim()) ?? matchSpecificIconId(normalizeItemName(name));
+  const effectiveIcon = !iconId && icon === '🍄' && !isFlyAgaric ? '🍄‍🟫' : icon;
   const entry =
     getIconEntry(specificId) ??
     getIconEntry(iconId) ??
