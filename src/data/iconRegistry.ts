@@ -21,7 +21,10 @@ function fold(text: string): string {
     .replace(/ä/g, 'a')
     .replace(/ö/g, 'o')
     .replace(/ü/g, 'u')
-    .replace(/ß/g, 'ss');
+    .replace(/ß/g, 'ss')
+    .replace(/[-_/]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 const PREFERRED_EMOJI_ICONS: Record<string, string> = {
@@ -149,7 +152,7 @@ const SPECIFIC_ICON_ID_RULES: Array<[RegExp, string]> = [
   [/sesamol|sesamöl/, 'kb:sesamoel'],
   [/rapsol|rapsöl|sonnenblumenol|sonnenblumenöl|speiseol|speiseöl|bratol|bratöl|leinol|leinöl|kokosol|kokosöl|erdnussol|erdnussöl|kurbiskernol|kürbiskernöl|walnussol|walnussöl/, 'kb:rapsoel'],
   [/balsamico|rotweinessig|aceto/, 'kb:balsamico'],
-  [/apfelessig|weissweinessig|weißweinessig|weinessig|krauteressig|kräuteressig|essig/, 'kb:apfelessig'],
+  [/apfelessig|weissweinessig|weißweinessig|weinessig|krauteressig|kräuteressig|essig(?!gurke|reiniger)/, 'kb:apfelessig'],
   [/sojasauce|sojasosse|sojasoße|soy sauce/, 'kb:sojasauce'],
   [/teriyaki|fischsauce|austernsauce|worcester|maggi/, 'kb:teriyaki'],
   [/sriracha|chilisauce|tabasco|sambal|harissa/, 'kb:sriracha'],
@@ -163,7 +166,7 @@ const SPECIFIC_ICON_ID_RULES: Array<[RegExp, string]> = [
   [/nori|algenblatt|wakame/, 'kb:nori'],
   [/krauterbutter|kräuterbutter|knoblauchbutter/, 'kb:kraeuterbutter'],
   [/krauterquark|kräuterquark/, 'kb:kraeuterquark'],
-  [/griechischer joghurt/, 'kb:griechischer-joghurt'],
+  [/griechischer joghurt|sahnejoghurt/, 'kb:griechischer-joghurt'],
   [/fruchtjoghurt|erdbeerjoghurt|kirschjoghurt|heidelbeerjoghurt/, 'kb:fruchtjoghurt'],
   [/skyr/, 'kb:skyr'],
   [/joghurt|naturjoghurt/, 'kb:naturjoghurt'],
@@ -183,13 +186,13 @@ const SPECIFIC_ICON_ID_RULES: Array<[RegExp, string]> = [
   [/kuverture|kuvertüre|schokodrops|schokoraspel|marzipan|nougat/, 'kb:kuvertuere'],
   [/backpulver|vanillezucker|natron|trockenhefe|sahnesteif|tortenguss|puddingpulver|gelatine|agar/, 'kb:backpulver'],
   [/puderzucker|traubenzucker/, 'kb:puderzucker'],
-  [/zucker|rohrzucker|gelierzucker|hagelzucker|xylit|erythrit/, 'kb:zucker'],
+  [/zucker(?!schote|mais|erbs|melone|ruben)|rohrzucker|gelierzucker|hagelzucker|xylit|erythrit/, 'kb:zucker'],
   [/frischhefe|wurfelhefe|würfelhefe|hefe/, 'kb:frischhefe'],
   [/mehl|speisestarke|speisestärke|maisstarke|maisstärke|kartoffelstarke|kartoffelstärke|paniermehl|semmelbrosel|semmelbrösel|griess|grieß/, 'kb:mehl'],
   [/klarspuler|klarspüler|geschirrspulsalz|geschirrspülsalz|spulmaschinensalz|spülmaschinensalz/, 'kb:klarspueler'],
-  [/spulmaschinentab|spülmaschinentab|geschirrspultab|geschirrspültab|pods/, 'kb:spuelmaschinentabs'],
+  [/spulmaschinentab|spülmaschinentab|geschirrspultab|geschirrspültab|\bpods\b/, 'kb:spuelmaschinentabs'],
   [/salz(?!stang|geb|lak)/, 'kb:salz'],
-  [/pfeffer|paprikapulver|currypulver|curry(?!paste|wurst)|kurkumapulver|zimt(?!schnecke)|muskat|kreuzkummel|kreuzkümmel|kumin|lorbeer|nelken|kardamom|gemusebruhe|gemüsebrühe|huhnerbruhe|hühnerbrühe|rinderbruhe|rinderbrühe|bruhe|brühe|gewurz|gewürz/, 'kb:gewuerz'],
+  [/pfeffer|paprikapulver|currypulver|curry(?!paste|wurst)|kurkumapulver|zimt(?!schnecke)|muskat|kreuzkummel|kreuzkümmel|kumin|lorbeer|nelken|kardamom|gemusebruhe|gemüsebrühe|huhnerbruhe|hühnerbrühe|rinderbruhe|rinderbrühe|bruhe|brühe|gewurz(?!gurke)|gewürz(?!gurke)/, 'kb:gewuerz'],
 
   // === Snacks, Süßes & Backwaren ===
   [/schokocroissant|pain au chocolat|schokobrotchen|schokobrötchen/, 'kb:schokocroissant'],
@@ -201,7 +204,7 @@ const SPECIFIC_ICON_ID_RULES: Array<[RegExp, string]> = [
   [/keks|cookie/, 'kb:kekse'],
   [/tortilla chips|tortillachips|nachos/, 'kb:tortilla-chips'],
   [/kartoffelchips|chips|flips/, 'kb:chips'],
-  [/salzstangen|cracker|tuc|reiswaffel|maiswaffel/, 'kb:salzstangen'],
+  [/salzstangen|cracker|\btuc\b|reiswaffel|maiswaffel/, 'kb:salzstangen'],
   [/popcorn/, 'kb:popcorn'],
   [/gummibar|gummibär|haribo|fruchtgummi|weingummi/, 'kb:gummibaerchen'],
   [/lakritz/, 'kb:lakritz'],
@@ -223,7 +226,7 @@ const SPECIFIC_ICON_ID_RULES: Array<[RegExp, string]> = [
   [/blatterteig|blätterteig|hefeteig|strudelteig/, 'kb:blaetterteig'],
   [/laugenstange|laugenbrotchen|laugenbrötchen/, 'kb:laugenstange'],
   [/laugenbrezel|brezel|breze/, 'kb:laugenbrezel'],
-  [/kornerbrotchen|körnerbrötchen|dinkelbrotchen|dinkelbrötchen|mehrkornbrotchen|mehrkornbrötchen/, 'kb:koernerbroetchen'],
+  [/kornerbrotchen|körnerbrötchen|dinkelbrotchen|dinkelbrötchen|mehrkornbrotchen|mehrkornbrötchen|eiweissbrotchen|proteinbrotchen/, 'kb:koernerbroetchen'],
   [/hotdog brotchen|hotdog brötchen|hotdog/, 'kb:hotdog-broetchen'],
   [/burger bun|burgerbrotchen|burgerbrötchen|brioche bun/, 'kb:burger-buns'],
   [/brotchen|brötchen|semmel(?!kn|kl|br)|kaiserbrotchen|kaiserbrötchen/, 'kb:broetchen'],
@@ -236,12 +239,12 @@ const SPECIFIC_ICON_ID_RULES: Array<[RegExp, string]> = [
   [/wrap|tortilla/, 'kb:wraps'],
   [/ciabatta/, 'kb:ciabatta'],
   [/baguette/, 'kb:baguette'],
-  [/bauernbrot|mischbrot|graubrot|sauerteigbrot|brot/, 'kb:bauernbrot'],
+  [/bauernbrot|mischbrot|graubrot|sauerteigbrot|brot(?!aufstrich|chen|papier)/, 'kb:bauernbrot'],
   [/donut|doughnut/, 'kb:donut'],
   [/muffin|cupcake/, 'kb:muffin'],
   [/zimtschnecke|franzbrotchen|franzbrötchen/, 'kb:zimtschnecke'],
   [/berliner|krapfen/, 'kb:berliner'],
-  [/kuchen|torte|kasekuchen|käsekuchen|apfelkuchen/, 'kb:kuchen'],
+  [/kuchen(?!rolle)|\btorte\b|torten|kasekuchen|käsekuchen|apfelkuchen/, 'kb:kuchen'],
 
   // === Exoten & Obst ===
   [/kaktusfeige|prickly pear/, 'kb:kaktusfeige'],
@@ -278,11 +281,11 @@ const SPECIFIC_ICON_ID_RULES: Array<[RegExp, string]> = [
   [/kokosnuss|kokoswasser/, 'kb:kokosnuss'],
   [/granatapfel/, 'kb:granatapfel'],
   [/feige/, 'kb:feige'],
-  [/dattel/, 'kb:datteln'],
+  [/dattel(?!tomate)/, 'kb:datteln'],
   [/gruner apfel|grüner apfel|granny smith/, 'kb:apfel-gruen'],
   [/apfel|elstar|braeburn|jonagold|gala|pink lady/, 'kb:apfel-rot'],
   [/äpfel/, 'kb:apfel-rot'],
-  [/birne/, 'kb:birne'],
+  [/(?<!gluh)birne/, 'kb:birne'],
   [/banane/, 'kb:banane'],
   [/kirsche|sauerkirsche/, 'kb:kirschen'],
   [/erdbeere/, 'kb:erdbeere'],
@@ -291,7 +294,7 @@ const SPECIFIC_ICON_ID_RULES: Array<[RegExp, string]> = [
   [/heidelbeere|blaubeere/, 'kb:heidelbeeren'],
   [/johannisbeere/, 'kb:johannisbeeren'],
   [/stachelbeere/, 'kb:stachelbeeren'],
-  [/cranberry|preiselbeere/, 'kb:cranberries'],
+  [/cranberr|preiselbeere/, 'kb:cranberries'],
   [/holunder/, 'kb:holunderbeeren'],
   [/mirabelle/, 'kb:mirabelle'],
   [/trockenpflaume|backpflaume|dorrpflaume|dörrpflaume|trockenobst/, 'kb:trockenpflaumen'],
@@ -322,8 +325,8 @@ const SPECIFIC_ICON_ID_RULES: Array<[RegExp, string]> = [
   [/zucchini|courgette/, 'kb:zucchini'],
   [/aubergine/, 'kb:aubergine'],
   [/butternut/, 'kb:butternut'],
-  [/hokkaido|kurbis(?!kern)|kürbis(?!kern)/, 'kb:hokkaido'],
-  [/kirschtomate|cherrytomate|cocktailtomate/, 'kb:kirschtomaten'],
+  [/hokkaido|kurbis(?!kern| sonnenblumen)|kürbis(?!kern| sonnenblumen)/, 'kb:hokkaido'],
+  [/kirschtomate|cherrytomate|cocktailtomate|minitomate|mini tomate|datteltomate|snacktomate/, 'kb:kirschtomaten'],
   [/tomate/, 'kb:tomate'],
   [/gewurzgurke|gewürzgurke|essiggurke|cornichon/, 'kb:gewuerzgurken'],
   [/gurke|salatgurke|minigurke/, 'kb:gurke'],
@@ -340,6 +343,7 @@ const SPECIFIC_ICON_ID_RULES: Array<[RegExp, string]> = [
   [/schalotte/, 'kb:schalotte'],
   [/zwiebel/, 'kb:zwiebel'],
   [/knoblauch/, 'kb:knoblauch'],
+  [/schnittlauch/, 'kb:schnittlauch'],
   [/lauch|porree/, 'kb:lauch'],
   [/staudensellerie|stangensellerie/, 'kb:staudensellerie'],
   [/knollensellerie|sellerieknolle|sellerie/, 'kb:knollensellerie'],
@@ -372,7 +376,7 @@ const SPECIFIC_ICON_ID_RULES: Array<[RegExp, string]> = [
   [/edamame/, 'kb:edamame'],
   [/sprossen|mungbohnen|sojasprossen|keimlinge/, 'kb:sprossen'],
   [/kresse/, 'kb:kresse'],
-  [/zuckerschote|kaiserschote|erbse/, 'kb:zuckerschoten'],
+  [/zuckerschote|kaiserschote|(?<!kicher)erbse/, 'kb:zuckerschoten'],
   [/grune bohne|grüne bohne|buschbohne|prinzessbohne|stangenbohne/, 'kb:gruene-bohnen'],
   [/zitronengras/, 'kb:zitronengras'],
   [/kurkumawurzel|kurkuma/, 'kb:kurkuma'],
@@ -397,11 +401,11 @@ const SPECIFIC_ICON_ID_RULES: Array<[RegExp, string]> = [
   [/parmesan|grana padano|pecorino|hartkase|hartkäse/, 'kb:parmesan'],
   [/burrata/, 'kb:burrata'],
   [/mozzarella/, 'kb:mozzarella'],
-  [/feta|hirtenkase|hirtenkäse|schafskase|schafskäse/, 'kb:feta'],
+  [/feta|hirtenkase|hirtenkäse|schafskase|schafskäse|kasewurfel|käsewürfel/, 'kb:feta'],
   [/halloumi|grillkase|grillkäse/, 'kb:halloumi'],
   [/camembert|brie|weichkase|weichkäse/, 'kb:camembert'],
   [/korniger frischkase|körniger frischkäse|huttenkase|hüttenkäse|cottage cheese/, 'kb:huettenkaese'],
-  [/frischkase|frischkäse|philadelphia/, 'kb:frischkaese'],
+  [/frischkase|frischkäse|philadelphia|brotaufstrich|aufstrich/, 'kb:frischkaese'],
   [/mascarpone/, 'kb:mascarpone'],
   [/ricotta/, 'kb:ricotta'],
   [/ziegenkase|ziegenkäse|ziegenrolle|chevre/, 'kb:ziegenkaese'],
@@ -454,7 +458,7 @@ const SPECIFIC_ICON_ID_RULES: Array<[RegExp, string]> = [
   [/schupfnudel/, 'kb:schupfnudeln'],
   [/lasagne/, 'kb:lasagneplatten'],
   [/spaghetti|tagliatelle|linguine/, 'kb:spaghetti'],
-  [/penne|fusilli|rigatoni|farfalle|makkaroni|nudel(?!n)|pasta/, 'kb:penne'],
+  [/penne|fusilli|rigatoni|farfalle|makkaroni|nudel(?!n)|\bpasta\b/, 'kb:penne'],
   [/nudeln/, 'kb:spaghetti'],
   [/tortellini|ravioli|pelmeni/, 'kb:tortellini'],
   [/gnocchi/, 'kb:gnocchi'],
@@ -493,7 +497,7 @@ const SPECIFIC_ICON_ID_RULES: Array<[RegExp, string]> = [
   [/rotwein|gluhwein|glühwein/, 'kb:rotwein'],
   [/weisswein|weißwein|rosewein|rosé/, 'kb:weisswein'],
   [/sekt|prosecco|champagner/, 'kb:sekt'],
-  [/gin|rum|wodka|whisky|likor|likör|schnaps/, 'kb:spirituose'],
+  [/spirituose|\bgin\b|\brum\b|wodka|whisky|likor|likör|schnaps/, 'kb:spirituose'],
   [/sirup|aperol|grenadine/, 'kb:sirup'],
 
   // === Drogerie, Pflege & Baby ===
@@ -543,13 +547,14 @@ const SPECIFIC_ICON_ID_RULES: Array<[RegExp, string]> = [
   [/gluhbirne|glühbirne|led|lampe|leuchtmittel/, 'kb:gluehbirne'],
   [/grillkohle|grillanzunder|grillanzünder|feuerzeug|streichholz/, 'kb:grillkohle'],
   [/geschenk|paket|gutschein/, 'kb:geschenk'],
+  [/einkaufskorb/, 'kb:korbly-fallback'],
 ];
 
 const CHEESE_FALLBACK_RULES: Array<[RegExp, string]> = [
   [/parmesan|grana padano|pecorino|hartkase|hartkäse/, 'kb:parmesan'],
   [/cheddar/, 'kb:cheddar'],
   [/emmentaler|bergkase|bergkäse/, 'kb:emmentaler'],
-  [/feta|hirtenkase|hirtenkäse|schafskase|schafskäse/, 'kb:feta'],
+  [/feta|hirtenkase|hirtenkäse|schafskase|schafskäse|kasewurfel/, 'kb:feta'],
   [/mozzarella/, 'kb:mozzarella'],
   [/burrata/, 'kb:burrata'],
   [/halloumi|grillkase|grillkäse/, 'kb:halloumi'],

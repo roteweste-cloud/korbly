@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getIconEntry, ICON_REGISTRY, searchIcons } from '../data/iconRegistry';
 import { resolveItemIcon, resolveItemVisual } from '../data/itemIcons';
-import { guessCategoryForItem } from '../data/productCatalog';
+import { guessCategoryForItem, PRODUCT_CATALOG } from '../data/productCatalog';
 
 describe('Korbly Soft-3D-Clay Icon-System (400 Symbole)', () => {
   it('findet exakte, Plural- und Komposita-Treffer inkl. Sorten/Füllwörter', () => {
@@ -122,5 +122,48 @@ describe('Korbly Soft-3D-Clay Icon-System (400 Symbole)', () => {
     expect(mushroomResults.map((r) => r.id)).toContain('kb:champignon-braun');
     expect(mushroomResults.map((r) => r.id)).toContain('kb:pfifferlinge');
     expect(searchIcons('drachenfrucht').map((r) => r.id)).toContain('kb:drachenfrucht');
+  });
+
+  it('404-Symbol-Selbsttest: jedes Korbly-Icon-Label löst exakt auf sich selbst auf', () => {
+    const mismatches: string[] = [];
+    for (const entry of ICON_REGISTRY) {
+      // Split composite labels like "Lauch / Porree" and test primary label
+      const primary = entry.label.split(' / ')[0].trim();
+      const res = resolveItemVisual(primary, '📦');
+      if (res.iconId !== entry.id) {
+        mismatches.push(`${primary} -> got ${res.iconId ?? 'undefined'}, expected ${entry.id}`);
+      }
+    }
+    expect(mismatches).toEqual([]);
+  });
+
+  it('Sonderfälle & Komposita aus realen Einkaufslisten (Gewürzgurken, Mini-Tomaten, Brotaufstrich, Käsewürfel, Eiweißbrötchen)', () => {
+    expect(resolveItemVisual('Gewürzgurken', '📦').iconId).toBe('kb:gewuerzgurken');
+    expect(resolveItemVisual('Essiggurken', '📦').iconId).toBe('kb:gewuerzgurken');
+    expect(resolveItemVisual('Essigreiniger', '📦').iconId).toBe('kb:allzweckreiniger');
+    expect(resolveItemVisual('Cornichons', '📦').iconId).toBe('kb:gewuerzgurken');
+    expect(resolveItemVisual('Mini-Tomaten', '📦').iconId).toBe('kb:kirschtomaten');
+    expect(resolveItemVisual('Minitomaten', '📦').iconId).toBe('kb:kirschtomaten');
+    expect(resolveItemVisual('Datteltomaten', '📦').iconId).toBe('kb:kirschtomaten');
+    expect(resolveItemVisual('Snacktomaten', '📦').iconId).toBe('kb:kirschtomaten');
+    expect(resolveItemVisual('Brotaufstrich', '📦').iconId).toBe('kb:frischkaese');
+    expect(resolveItemVisual('Käsewürfel', '📦').iconId).toBe('kb:feta');
+    expect(resolveItemVisual('Eiweißbrötchen', '📦').iconId).toBe('kb:koernerbroetchen');
+    expect(resolveItemVisual('Sahnejoghurt', '📦').iconId).toBe('kb:griechischer-joghurt');
+    expect(resolveItemVisual('Sahnesteif', '📦').iconId).toBe('kb:backpulver');
+    expect(resolveItemVisual('Rote Linsen', '📦').iconId).toBe('kb:linsen');
+    expect(resolveItemVisual('Tomatenmark', '📦').iconId).toBe('kb:tomatenmark');
+    expect(resolveItemVisual('Passierte Tomaten', '📦').iconId).toBe('kb:passierte-tomaten');
+  });
+
+  it('Vollständiger Produktkatalog-Audit: jeder Artikel im Lidl/Edeka-Katalog erhält ein gültiges kb:-Symbol', () => {
+    const missing: string[] = [];
+    for (const item of PRODUCT_CATALOG) {
+      const res = resolveItemVisual(item.name, '📦');
+      if (!res.iconId || !res.iconId.startsWith('kb:')) {
+        missing.push(`${item.name} -> ${res.iconId ?? 'undefined'}`);
+      }
+    }
+    expect(missing).toEqual([]);
   });
 });

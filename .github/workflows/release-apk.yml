@@ -293,7 +293,7 @@ jobs:
               windowsArm64PortableUrl: '${BASE_DL}/${WIN_ARM64_PORTABLE}',
               windowsArm64PortableSha256: '${WIN_ARM64_PORTABLE_SHA}',
               publishedAt: '${PUBLISHED_AT}',
-              releaseNotes: 'Korbly ${TAG} — Verbesserungen & Korrekturen für den neuen Korbly-Icon-Atlas'
+              releaseNotes: 'Korbly ${TAG} — Weitere Korrekturen für die Icon-Zuordnung im Korbly-Icon-Atlas'
             };
             fs.writeFileSync('update-manifest.json', JSON.stringify(manifest, null, 2) + '\n');
           "
@@ -323,6 +323,6 @@ jobs:
             - **Portable:** **`Korbly-${{ needs.build-android.outputs.tag }}-arm64-portable.exe`**
 
             ### Neu in ${{ needs.build-android.outputs.tag }}
-            - **🎨 Icon-Atlas-Feinschliff:** Verbesserte Icon-Zuordnung und Darstellung in `ItemVisual`, `iconRegistry` und im Store inkl. erweiterter Tests.
+            - **🎨 Icon-Zuordnung verfeinert:** Weitere Korrekturen in `iconRegistry` inkl. zusätzlicher Unit-Tests in `itemIcons.test.ts`.
           files: release-assets/*
           make_latest: true
