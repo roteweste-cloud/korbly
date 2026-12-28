@@ -1,0 +1,5257 @@
+{
+  "sheets": [
+    {
+      "sheet": 1,
+      "title": "Heimisches Obst & Beeren (Domestic Fruit & Berries)"
+    },
+    {
+      "sheet": 2,
+      "title": "Zitrus & Klassische Exoten (Citrus & Classic Tropical Fruit)"
+    },
+    {
+      "sheet": 3,
+      "title": "Seltene Exoten & Pilz-Vielfalt (Exotic Fruits & Mushrooms)"
+    },
+    {
+      "sheet": 4,
+      "title": "Klassisches Gemüse & Salate (Classic Vegetables & Salads)"
+    },
+    {
+      "sheet": 5,
+      "title": "Kohl, Wurzelgemüse & Kürbis (Cabbage, Roots & Squash)"
+    },
+    {
+      "sheet": 6,
+      "title": "Exotisches Gemüse, Sprossen & Kräuter (Exotic Veggies, Sprouts & Herbs)"
+    },
+    {
+      "sheet": 7,
+      "title": "Backshop, Brot, Gebäck & Teige (Bakery, Bread, Pastries & Dough)"
+    },
+    {
+      "sheet": 8,
+      "title": "Milch, Pflanzendrinks, Joghurt & Eier (Dairy, Plant Milk, Yogurt & Eggs)"
+    },
+    {
+      "sheet": 9,
+      "title": "Käse, Frische-Dips & Veggie/Vegan (Cheese, Chilled Dips & Plant-Based)"
+    },
+    {
+      "sheet": 10,
+      "title": "Fleisch, Wurst, Geflügel & Fisch (Meat, Deli, Poultry & Seafood)"
+    },
+    {
+      "sheet": 11,
+      "title": "Nudeln, Reis, Hülsenfrüchte & Weltküche (Pasta, Rice, Legumes & World Foods)"
+    },
+    {
+      "sheet": 12,
+      "title": "Öle, Essig, Saucen, Backen & Gewürze (Oils, Sauces, Baking & Spices)"
+    },
+    {
+      "sheet": 13,
+      "title": "Frühstück, Aufstriche, Nüsse & Tiefkühl (Breakfast, Spreads, Nuts & Frozen)"
+    },
+    {
+      "sheet": 14,
+      "title": "Snacks, Süßwaren & Alkoholfreie Getränke (Snacks, Sweets & Drinks)"
+    },
+    {
+      "sheet": 15,
+      "title": "Wein, Drogerie, Pflege & Baby (Wine, Personal Care, Health & Baby)"
+    },
+    {
+      "sheet": 16,
+      "title": "Haushalt, Reinigung, Tierbedarf & Saison (Household, Cleaning, Pets & Seasonal)"
+    }
+  ],
+  "icons": [
+    {
+      "sheet": 1,
+      "row": 0,
+      "col": 0,
+      "id": "kb:apfel-rot",
+      "label": "Roter Apfel",
+      "category": "obst",
+      "emoji": "🍎",
+      "keywords": "roter apfel apfel äpfel roter elstar braeburn jonagold gala pink lady fuji apple",
+      "promptDesc": "single plump glossy crimson red apple with tiny green leaf",
+      "legacyIds": [
+        "fe:red-apple"
+      ]
+    },
+    {
+      "sheet": 1,
+      "row": 0,
+      "col": 1,
+      "id": "kb:apfel-gruen",
+      "label": "Grüner Apfel",
+      "category": "obst",
+      "emoji": "🍏",
+      "keywords": "grüner apfel grüner apfel granny smith säuerlich green apple",
+      "promptDesc": "single bright lime-green glossy granny smith apple with short brown stem",
+      "legacyIds": [
+        "fe:green-apple"
+      ]
+    },
+    {
+      "sheet": 1,
+      "row": 0,
+      "col": 2,
+      "id": "kb:birne",
+      "label": "Birne",
+      "category": "obst",
+      "emoji": "🍐",
+      "keywords": "birne birne birnen williams conference abbe fetel pear",
+      "promptDesc": "classic curvy warm golden-green pear with brown stem and single leaf",
+      "legacyIds": [
+        "fe:pear"
+      ]
+    },
+    {
+      "sheet": 1,
+      "row": 0,
+      "col": 3,
+      "id": "kb:kirschen",
+      "label": "Kirschen",
+      "category": "obst",
+      "emoji": "🍒",
+      "keywords": "kirschen kirschen kirsche sauerkirsche süßkirsche cherry",
+      "promptDesc": "pair of two deep glossy ruby-red cherries joined by curved green stems",
+      "legacyIds": [
+        "fe:cherries"
+      ],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 1,
+      "row": 0,
+      "col": 4,
+      "id": "kb:erdbeere",
+      "label": "Erdbeere",
+      "category": "obst",
+      "emoji": "🍓",
+      "keywords": "erdbeere erdbeere erdbeeren strawberry",
+      "promptDesc": "single plump bright scarlet strawberry with leafy green crown and neat golden seeds",
+      "legacyIds": [
+        "fe:strawberry"
+      ]
+    },
+    {
+      "sheet": 1,
+      "row": 1,
+      "col": 0,
+      "id": "kb:himbeere",
+      "label": "Himbeere",
+      "category": "obst",
+      "emoji": "🍓",
+      "keywords": "himbeere himbeere himbeeren raspberry",
+      "promptDesc": "single plump soft magenta-pink raspberry cluster with hollow top",
+      "legacyIds": [
+        "fi:raspberry"
+      ]
+    },
+    {
+      "sheet": 1,
+      "row": 1,
+      "col": 1,
+      "id": "kb:brombeere",
+      "label": "Brombeere",
+      "category": "obst",
+      "emoji": "🫐",
+      "keywords": "brombeere brombeere brombeeren blackberry",
+      "promptDesc": "single glossy deep indigo-black blackberry drupelet cluster with crisp purple rim highlights",
+      "legacyIds": [
+        "fi:blackberry"
+      ]
+    },
+    {
+      "sheet": 1,
+      "row": 1,
+      "col": 2,
+      "id": "kb:heidelbeeren",
+      "label": "Heidelbeeren",
+      "category": "obst",
+      "emoji": "🫐",
+      "keywords": "heidelbeeren heidelbeere heidelbeeren blaubeere blaubeeren blueberry",
+      "promptDesc": "small tight trio of plump powdery royal-blue blueberries with tiny star crowns",
+      "legacyIds": [
+        "ff:blueberry",
+        "fe:blueberries"
+      ]
+    },
+    {
+      "sheet": 1,
+      "row": 1,
+      "col": 3,
+      "id": "kb:johannisbeeren",
+      "label": "Johannisbeeren",
+      "category": "obst",
+      "emoji": "🍒",
+      "keywords": "johannisbeeren johannisbeere johannisbeeren rote beeren red currant",
+      "promptDesc": "hanging translucent bright ruby-red currant berry sprig on thin green stem",
+      "legacyIds": [],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 1,
+      "row": 1,
+      "col": 4,
+      "id": "kb:stachelbeeren",
+      "label": "Stachelbeeren",
+      "category": "obst",
+      "emoji": "🍇",
+      "keywords": "stachelbeeren stachelbeere stachelbeeren gooseberry",
+      "promptDesc": "pair of plump translucent pale-green striped gooseberries",
+      "legacyIds": [],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 1,
+      "row": 2,
+      "col": 0,
+      "id": "kb:pflaume",
+      "label": "Pflaume",
+      "category": "obst",
+      "emoji": "🫐",
+      "keywords": "pflaume pflaume pflaumen zwetschge zwetschgen plum",
+      "promptDesc": "single smooth oval deep violet-purple plum with subtle misty sheen and small green leaf",
+      "legacyIds": [
+        "fi:plum"
+      ]
+    },
+    {
+      "sheet": 1,
+      "row": 2,
+      "col": 1,
+      "id": "kb:pfirsich",
+      "label": "Pfirsich",
+      "category": "obst",
+      "emoji": "🍑",
+      "keywords": "pfirsich pfirsich pfirsiche peach",
+      "promptDesc": "whole soft velvety warm coral-orange peach with rosy blush and green leaf",
+      "legacyIds": [
+        "fi:peach",
+        "fe:peach"
+      ]
+    },
+    {
+      "sheet": 1,
+      "row": 2,
+      "col": 2,
+      "id": "kb:nektarine",
+      "label": "Nektarine",
+      "category": "obst",
+      "emoji": "🍑",
+      "keywords": "nektarine nektarine nektarinen nectarine",
+      "promptDesc": "halved glossy deep-red skinned nectarine showing bright golden-yellow flesh and brown stone pit",
+      "legacyIds": []
+    },
+    {
+      "sheet": 1,
+      "row": 2,
+      "col": 3,
+      "id": "kb:aprikose",
+      "label": "Aprikose",
+      "category": "obst",
+      "emoji": "🍑",
+      "keywords": "aprikose aprikose aprikosen marille apricot",
+      "promptDesc": "pair of two smaller smooth bright warm-amber apricots side by side",
+      "legacyIds": []
+    },
+    {
+      "sheet": 1,
+      "row": 2,
+      "col": 4,
+      "id": "kb:trauben-hell",
+      "label": "Helle Trauben",
+      "category": "obst",
+      "emoji": "🍇",
+      "keywords": "helle trauben helle trauben weintrauben weiß grün green grapes",
+      "promptDesc": "compact triangle bunch of glowing translucent lime-green seedless grapes with curly vine stem",
+      "legacyIds": []
+    },
+    {
+      "sheet": 1,
+      "row": 3,
+      "col": 0,
+      "id": "kb:trauben-dunkel",
+      "label": "Dunkle Trauben",
+      "category": "obst",
+      "emoji": "🍇",
+      "keywords": "dunkle trauben dunkle trauben rote blaue weintrauben red purple grapes",
+      "promptDesc": "compact triangle bunch of plump deep violet-purple grapes with bright lilac rim sheen",
+      "legacyIds": [
+        "fe:grapes"
+      ]
+    },
+    {
+      "sheet": 1,
+      "row": 3,
+      "col": 1,
+      "id": "kb:rhabarber",
+      "label": "Rhabarber",
+      "category": "obst",
+      "emoji": "🌿",
+      "keywords": "rhabarber rhabarber stange rhubarb",
+      "promptDesc": "bundle of three sleek bright rosy-crimson rhubarb stalks with small pale green leaf tips",
+      "legacyIds": []
+    },
+    {
+      "sheet": 1,
+      "row": 3,
+      "col": 2,
+      "id": "kb:quitte",
+      "label": "Quitte",
+      "category": "obst",
+      "emoji": "🍐",
+      "keywords": "quitte quitte quitten quince",
+      "promptDesc": "single plump ribbed bright sunny-yellow pear-shaped quince fruit",
+      "legacyIds": []
+    },
+    {
+      "sheet": 1,
+      "row": 3,
+      "col": 3,
+      "id": "kb:mirabelle",
+      "label": "Mirabelle",
+      "category": "obst",
+      "emoji": "🍑",
+      "keywords": "mirabelle mirabelle mirabellen gelbe pflaume yellow plum",
+      "promptDesc": "trio of tiny sunny golden-yellow round mirabelle plums with subtle red speckles",
+      "legacyIds": []
+    },
+    {
+      "sheet": 1,
+      "row": 3,
+      "col": 4,
+      "id": "kb:cranberries",
+      "label": "Cranberries",
+      "category": "obst",
+      "emoji": "🍒",
+      "keywords": "cranberries cranberry cranberries preiselbeere preiselbeeren",
+      "promptDesc": "tight cluster of five glossy bright crimson oval cranberries",
+      "legacyIds": [
+        "fi:cranberry"
+      ]
+    },
+    {
+      "sheet": 1,
+      "row": 4,
+      "col": 0,
+      "id": "kb:holunderbeeren",
+      "label": "Holunderbeeren",
+      "category": "obst",
+      "emoji": "🫐",
+      "keywords": "holunderbeeren holunder holunderbeeren elderberry",
+      "promptDesc": "neat branching umbel cluster of tiny dark purple-black elderberries on soft reddish stems",
+      "legacyIds": [],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 1,
+      "row": 4,
+      "col": 1,
+      "id": "kb:rosinen",
+      "label": "Rosinen",
+      "category": "obst",
+      "emoji": "🍇",
+      "keywords": "rosinen rosine rosinen sultaninen korinthen raisins",
+      "promptDesc": "small compact heap of crinkled warm golden-brown and amber plump raisins",
+      "legacyIds": []
+    },
+    {
+      "sheet": 1,
+      "row": 4,
+      "col": 2,
+      "id": "kb:trockenpflaumen",
+      "label": "Trockenobst",
+      "category": "obst",
+      "emoji": "🫐",
+      "keywords": "trockenobst trockenpflaume backpflaume trockenobst dörrpflaume prunes",
+      "promptDesc": "pair of glossy dark mahogany-brown wrinkled dried prunes",
+      "legacyIds": []
+    },
+    {
+      "sheet": 1,
+      "row": 4,
+      "col": 3,
+      "id": "kb:obstsalat",
+      "label": "Obstsalat",
+      "category": "obst",
+      "emoji": "🥗",
+      "keywords": "obstsalat obstsalat fruit cup geschnittenes obst smoothie bowl",
+      "promptDesc": "clear rounded snack cup filled with bright chunky colorful fruit cubes (strawberry mango kiwi blueberry)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 1,
+      "row": 4,
+      "col": 4,
+      "id": "kb:apfelringe",
+      "label": "Apfelringe",
+      "category": "obst",
+      "emoji": "🍎",
+      "keywords": "apfelringe apfelringe apfelchips getrocknete äpfel dried apple",
+      "promptDesc": "two stacked pale creamy-golden dried apple ring slices with hollow star center",
+      "legacyIds": [],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 2,
+      "row": 0,
+      "col": 0,
+      "id": "kb:banane",
+      "label": "Banane",
+      "category": "obst",
+      "emoji": "🍌",
+      "keywords": "banane banane bananen banana",
+      "promptDesc": "single curved bright sunny yellow ripe banana with dark brown tip",
+      "legacyIds": [
+        "fe:banana"
+      ]
+    },
+    {
+      "sheet": 2,
+      "row": 0,
+      "col": 1,
+      "id": "kb:orange",
+      "label": "Orange",
+      "category": "obst",
+      "emoji": "🍊",
+      "keywords": "orange orange orangen apfelsine apfelsinen",
+      "promptDesc": "single vibrant tangerine-orange textured round orange with one glossy dark green leaf",
+      "legacyIds": [
+        "fe:tangerine"
+      ]
+    },
+    {
+      "sheet": 2,
+      "row": 0,
+      "col": 2,
+      "id": "kb:mandarine",
+      "label": "Mandarine",
+      "category": "obst",
+      "emoji": "🍊",
+      "keywords": "mandarine mandarine mandarinen clementine clementinen satsuma",
+      "promptDesc": "slightly flattened bright orange clementine next to one peeled curved citrus wedge",
+      "legacyIds": []
+    },
+    {
+      "sheet": 2,
+      "row": 0,
+      "col": 3,
+      "id": "kb:zitrone",
+      "label": "Zitrone",
+      "category": "obst",
+      "emoji": "🍋",
+      "keywords": "zitrone zitrone zitronen lemon bio-zitrone",
+      "promptDesc": "single bright sunny yellow oblong lemon with pointed ends and subtle bumpy peel",
+      "legacyIds": [
+        "fe:lemon"
+      ]
+    },
+    {
+      "sheet": 2,
+      "row": 0,
+      "col": 4,
+      "id": "kb:limette",
+      "label": "Limette",
+      "category": "obst",
+      "emoji": "🍋‍🟩",
+      "keywords": "limette limette limetten lime",
+      "promptDesc": "single vibrant emerald-green oval lime slightly smaller with bright glossy cut half beside it",
+      "legacyIds": [
+        "fe:lime"
+      ]
+    },
+    {
+      "sheet": 2,
+      "row": 1,
+      "col": 0,
+      "id": "kb:grapefruit",
+      "label": "Grapefruit",
+      "category": "obst",
+      "emoji": "🍊",
+      "keywords": "grapefruit grapefruit pampelmuse pink grapefruit",
+      "promptDesc": "cut circular half of yellow-peeled grapefruit showing vivid ruby-pink segmented flesh",
+      "legacyIds": [
+        "fi:grapefruit"
+      ]
+    },
+    {
+      "sheet": 2,
+      "row": 1,
+      "col": 1,
+      "id": "kb:pomelo",
+      "label": "Pomelo",
+      "category": "obst",
+      "emoji": "🍈",
+      "keywords": "pomelo pomelo honigpomelo",
+      "promptDesc": "large pale yellow-green pear-shaped pomelo with thick creamy white rind band",
+      "legacyIds": []
+    },
+    {
+      "sheet": 2,
+      "row": 1,
+      "col": 2,
+      "id": "kb:blutorange",
+      "label": "Blutorange",
+      "category": "obst",
+      "emoji": "🍊",
+      "keywords": "blutorange blutorange blood orange",
+      "promptDesc": "cut circular half of deep orange fruit showing dramatic dark crimson-red juice segments",
+      "legacyIds": []
+    },
+    {
+      "sheet": 2,
+      "row": 1,
+      "col": 3,
+      "id": "kb:ananas",
+      "label": "Ananas",
+      "category": "obst",
+      "emoji": "🍍",
+      "keywords": "ananas ananas pineapple",
+      "promptDesc": "plump golden-amber diamond-patterned pineapple with spiky upright emerald-green leaf crown",
+      "legacyIds": [
+        "fe:pineapple"
+      ]
+    },
+    {
+      "sheet": 2,
+      "row": 1,
+      "col": 4,
+      "id": "kb:mango",
+      "label": "Mango",
+      "category": "obst",
+      "emoji": "🥭",
+      "keywords": "mango mango mangos flugmango",
+      "promptDesc": "single plump teardrop mango smoothly fading from emerald green to sunny yellow and coral red",
+      "legacyIds": [
+        "fe:mango"
+      ]
+    },
+    {
+      "sheet": 2,
+      "row": 2,
+      "col": 0,
+      "id": "kb:kiwi-gruen",
+      "label": "Grüne Kiwi",
+      "category": "obst",
+      "emoji": "🥝",
+      "keywords": "grüne kiwi kiwi kiwis grüne kiwi",
+      "promptDesc": "fuzzy warm brown oval kiwi cut cleanly in half revealing bright emerald-green flesh, white core, black seed ring",
+      "legacyIds": [
+        "fe:kiwi-fruit"
+      ]
+    },
+    {
+      "sheet": 2,
+      "row": 2,
+      "col": 1,
+      "id": "kb:kiwi-gold",
+      "label": "Gold-Kiwi",
+      "category": "obst",
+      "emoji": "🥝",
+      "keywords": "gold-kiwi gold kiwi gelbe kiwi sungold",
+      "promptDesc": "smooth golden-tan kiwi cut in half revealing glowing sunny yellow flesh and tiny black seeds",
+      "legacyIds": []
+    },
+    {
+      "sheet": 2,
+      "row": 2,
+      "col": 2,
+      "id": "kb:wassermelone",
+      "label": "Wassermelone",
+      "category": "obst",
+      "emoji": "🍉",
+      "keywords": "wassermelone wassermelone melone watermelon",
+      "promptDesc": "thick crisp triangular slice of juicy bright crimson watermelon with emerald rind and neat black seeds",
+      "legacyIds": [
+        "fe:watermelon"
+      ]
+    },
+    {
+      "sheet": 2,
+      "row": 2,
+      "col": 3,
+      "id": "kb:honigmelone",
+      "label": "Honigmelone",
+      "category": "obst",
+      "emoji": "🍈",
+      "keywords": "honigmelone honigmelone gelbe melone honeydew",
+      "promptDesc": "thick curved golden-yellow rind melon wedge showing soft pale mint-green juicy flesh",
+      "legacyIds": [
+        "fe:melon"
+      ]
+    },
+    {
+      "sheet": 2,
+      "row": 2,
+      "col": 4,
+      "id": "kb:cantaloupe",
+      "label": "Cantaloupe",
+      "category": "obst",
+      "emoji": "🍈",
+      "keywords": "cantaloupe cantaloupe galiamelone netzmelone zuckermelone",
+      "promptDesc": "halved beige netted cantaloupe melon showing rich bright coral-orange interior flesh",
+      "legacyIds": []
+    },
+    {
+      "sheet": 2,
+      "row": 3,
+      "col": 0,
+      "id": "kb:avocado",
+      "label": "Avocado",
+      "category": "obst",
+      "emoji": "🥑",
+      "keywords": "avocado avocado avocados hass",
+      "promptDesc": "deep forest-green bumpy avocado cut in half showing creamy lime-green flesh and glossy round brown pit",
+      "legacyIds": [
+        "fe:avocado"
+      ]
+    },
+    {
+      "sheet": 2,
+      "row": 3,
+      "col": 1,
+      "id": "kb:granatapfel",
+      "label": "Granatapfel",
+      "category": "obst",
+      "emoji": "🍎",
+      "keywords": "granatapfel granatapfel pomegranate",
+      "promptDesc": "deep ruby-red crown-topped pomegranate split open revealing sparkling jewel-like red seeds",
+      "legacyIds": [
+        "fi:pomegranate"
+      ]
+    },
+    {
+      "sheet": 2,
+      "row": 3,
+      "col": 2,
+      "id": "kb:papaya",
+      "label": "Papaya",
+      "category": "obst",
+      "emoji": "🥭",
+      "keywords": "papaya papaya papayas",
+      "promptDesc": "elongated pear-shaped papaya sliced lengthwise showing glowing coral-salmon flesh and glossy black bead seeds",
+      "legacyIds": []
+    },
+    {
+      "sheet": 2,
+      "row": 3,
+      "col": 3,
+      "id": "kb:maracuja",
+      "label": "Maracuja",
+      "category": "obst",
+      "emoji": "🥭",
+      "keywords": "maracuja maracuja passionsfrucht passion fruit",
+      "promptDesc": "wrinkled deep violet-purple round passionfruit halved to reveal bright golden-orange pulpy seeds",
+      "legacyIds": [
+        "fi:passion-fruit"
+      ]
+    },
+    {
+      "sheet": 2,
+      "row": 3,
+      "col": 4,
+      "id": "kb:drachenfrucht",
+      "label": "Drachenfrucht",
+      "category": "pilze",
+      "emoji": "🐉",
+      "keywords": "drachenfrucht drachenfrucht pitahaya pitaya dragonfruit dragon fruit",
+      "promptDesc": "vivid hot-magenta spiky-finned dragonfruit cut cleanly in half showing snowy white flesh speckled with black seeds",
+      "legacyIds": []
+    },
+    {
+      "sheet": 2,
+      "row": 4,
+      "col": 0,
+      "id": "kb:kaki",
+      "label": "Kaki / Sharon",
+      "category": "obst",
+      "emoji": "🍑",
+      "keywords": "kaki / sharon kaki sharon persimmon",
+      "promptDesc": "plump glossy smooth deep orange-red square-round kaki fruit topped with crisp dark-green four-point star calyx",
+      "legacyIds": []
+    },
+    {
+      "sheet": 2,
+      "row": 4,
+      "col": 1,
+      "id": "kb:physalis",
+      "label": "Physalis",
+      "category": "obst",
+      "emoji": "🍊",
+      "keywords": "physalis physalis kapstachelbeere andenkirsche",
+      "promptDesc": "glowing golden-amber round berry nestled inside delicately peeled pale papery tan lantern leaves",
+      "legacyIds": []
+    },
+    {
+      "sheet": 2,
+      "row": 4,
+      "col": 2,
+      "id": "kb:feige",
+      "label": "Feige",
+      "category": "obst",
+      "emoji": "🫐",
+      "keywords": "feige feige feigen fig",
+      "promptDesc": "deep dusty-purple teardrop fig sliced cleanly in half showing rich magenta-pink seeded interior",
+      "legacyIds": [
+        "fi:fig"
+      ]
+    },
+    {
+      "sheet": 2,
+      "row": 4,
+      "col": 3,
+      "id": "kb:litschi",
+      "label": "Litschi",
+      "category": "obst",
+      "emoji": "🍓",
+      "keywords": "litschi litschi lychee",
+      "promptDesc": "bumpy bright coral-pink lychee peel half-opened revealing translucent pearly-white glossy fruit flesh",
+      "legacyIds": []
+    },
+    {
+      "sheet": 2,
+      "row": 4,
+      "col": 4,
+      "id": "kb:kokosnuss",
+      "label": "Kokosnuss",
+      "category": "obst",
+      "emoji": "🥥",
+      "keywords": "kokosnuss kokosnuss coconut",
+      "promptDesc": "fuzzy warm brown coconut cracked open showing crisp thick snowy-white flesh rim and clear center",
+      "legacyIds": [
+        "fe:coconut"
+      ]
+    },
+    {
+      "sheet": 3,
+      "row": 0,
+      "col": 0,
+      "id": "kb:sternfrucht",
+      "label": "Sternfrucht",
+      "category": "pilze",
+      "emoji": "⭐",
+      "keywords": "sternfrucht sternfrucht karambole carambola starfruit",
+      "promptDesc": "bright glossy golden-yellow five-pointed starfruit slice next to angled whole ribbed yellow fruit",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 0,
+      "col": 1,
+      "id": "kb:kaktusfeige",
+      "label": "Kaktusfeige",
+      "category": "pilze",
+      "emoji": "🌵",
+      "keywords": "kaktusfeige kaktusfeige prickly pear opuntia",
+      "promptDesc": "vivid magenta-red oval prickly pear cactus fruit cut open showing bright fuchsia flesh with tiny seeds",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 0,
+      "col": 2,
+      "id": "kb:guave",
+      "label": "Guave",
+      "category": "pilze",
+      "emoji": "🍐",
+      "keywords": "guave guave guava",
+      "promptDesc": "smooth bright lime-green round guava cut open showing vivid salmon-pink creamy center",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 0,
+      "col": 3,
+      "id": "kb:rambutan",
+      "label": "Rambutan",
+      "category": "pilze",
+      "emoji": "🍓",
+      "keywords": "rambutan rambutan",
+      "promptDesc": "bright fiery crimson-red oval rambutan fruit covered in soft playful curved spiky hairs tipped green",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 0,
+      "col": 4,
+      "id": "kb:kumquat",
+      "label": "Kumquat",
+      "category": "pilze",
+      "emoji": "🍊",
+      "keywords": "kumquat kumquat zwergorange",
+      "promptDesc": "tidy trio of tiny bright glowing orange oval kumquats with one small dark green leaf",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 1,
+      "col": 0,
+      "id": "kb:kochbanane",
+      "label": "Kochbanane",
+      "category": "pilze",
+      "emoji": "🍌",
+      "keywords": "kochbanane kochbanane plantain mehlig",
+      "promptDesc": "chunky thicker straighter vibrant green-yellow plantain banana distinct from sweet yellow banana",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 1,
+      "col": 1,
+      "id": "kb:datteln",
+      "label": "Datteln",
+      "category": "pilze",
+      "emoji": "🌴",
+      "keywords": "datteln dattel datteln medjool",
+      "promptDesc": "two glossy plump caramel-mahogany oval Medjool dates lying side by side",
+      "legacyIds": [
+        "fi:date"
+      ]
+    },
+    {
+      "sheet": 3,
+      "row": 1,
+      "col": 2,
+      "id": "kb:tamarinde",
+      "label": "Tamarinde",
+      "category": "pilze",
+      "emoji": "🫘",
+      "keywords": "tamarinde tamarinde tamarind",
+      "promptDesc": "curved cinnamon-brown woody tamarind pod cracked open showing rich glossy dark amber pulp",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 1,
+      "col": 3,
+      "id": "kb:jackfrucht",
+      "label": "Jackfrucht",
+      "category": "pilze",
+      "emoji": "🍍",
+      "keywords": "jackfrucht jackfrucht jackfruit",
+      "promptDesc": "chunky lime-green bumpy oval jackfruit wedge revealing bright golden-yellow fleshy bulb pockets",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 1,
+      "col": 4,
+      "id": "kb:durian",
+      "label": "Durian",
+      "category": "pilze",
+      "emoji": "🍈",
+      "keywords": "durian durian stinkfrucht",
+      "promptDesc": "round pale chartreuse-gold spiky durian fruit slightly open showing creamy butter-yellow lobe",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 2,
+      "col": 0,
+      "id": "kb:cherimoya",
+      "label": "Cherimoya",
+      "category": "pilze",
+      "emoji": "🍏",
+      "keywords": "cherimoya cherimoya rahmapfel custard apple",
+      "promptDesc": "scaly heart-shaped jade-green cherimoya cut in half revealing creamy snowy white flesh with black oval seeds",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 2,
+      "col": 1,
+      "id": "kb:yuzu",
+      "label": "Yuzu",
+      "category": "pilze",
+      "emoji": "🍋",
+      "keywords": "yuzu yuzu japanische zitrone",
+      "promptDesc": "lumpy dimpled bright golden-yellow Japanese yuzu fruit halved revealing aromatic pale segments",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 2,
+      "col": 2,
+      "id": "kb:champignon-braun",
+      "label": "Braune Champignons",
+      "category": "pilze",
+      "emoji": "🍄‍🟫",
+      "keywords": "braune champignons pilz pilze champignon champignons braune champignons cremini",
+      "promptDesc": "trio of plump smooth warm chestnut-brown cremini button mushrooms with thick cream stems",
+      "legacyIds": [
+        "fe:brown-mushroom"
+      ]
+    },
+    {
+      "sheet": 3,
+      "row": 2,
+      "col": 3,
+      "id": "kb:champignon-weiss",
+      "label": "Weiße Champignons",
+      "category": "pilze",
+      "emoji": "🍄‍🟫",
+      "keywords": "weiße champignons weiße champignons weißer champignon pilz pilze white mushroom",
+      "promptDesc": "trio of plump snowy-white rounded button mushrooms with soft warm beige shading and crisp pink-tan gills",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 2,
+      "col": 4,
+      "id": "kb:pfifferlinge",
+      "label": "Pfifferlinge",
+      "category": "pilze",
+      "emoji": "🍄‍🟫",
+      "keywords": "pfifferlinge pfifferling pfifferlinge pilz pilze chanterelle",
+      "promptDesc": "cluster of two vivid golden-yellow wavy funnel-shaped chanterelle mushrooms with ridged underside",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 3,
+      "col": 0,
+      "id": "kb:steinpilz",
+      "label": "Steinpilz",
+      "category": "pilze",
+      "emoji": "🍄‍🟫",
+      "keywords": "steinpilz steinpilz porcini herrenpilz",
+      "promptDesc": "classic chunky woodland porcini mushroom with bulbous thick creamy stem and broad rich walnut-brown dome cap",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 3,
+      "col": 1,
+      "id": "kb:shiitake",
+      "label": "Shiitake",
+      "category": "pilze",
+      "emoji": "🍄‍🟫",
+      "keywords": "shiitake shiitake asia pilz",
+      "promptDesc": "single plump dark umber-brown umbrella shiitake mushroom cap decorated with crisp white cross-star crack pattern",
+      "legacyIds": [
+        "fi:shiitake"
+      ]
+    },
+    {
+      "sheet": 3,
+      "row": 3,
+      "col": 2,
+      "id": "kb:austernpilze",
+      "label": "Austernpilze",
+      "category": "pilze",
+      "emoji": "🍄‍🟫",
+      "keywords": "austernpilze austernpilz austernpilze oyster mushroom",
+      "promptDesc": "overlapping fan-shaped cluster of delicate pale pearl-grey-beige fluted oyster mushrooms",
+      "legacyIds": [
+        "fi:oyster-mushroom"
+      ]
+    },
+    {
+      "sheet": 3,
+      "row": 3,
+      "col": 3,
+      "id": "kb:kraeuterseitlinge",
+      "label": "Kräuterseitlinge",
+      "category": "pilze",
+      "emoji": "🍄‍🟫",
+      "keywords": "kräuterseitlinge kräuterseitling kräuterseitlinge pilz pilze king oyster",
+      "promptDesc": "pair of tall thick cylindrical creamy-white king oyster mushroom stems topped with small flat caramel-brown caps",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 3,
+      "col": 4,
+      "id": "kb:enoki",
+      "label": "Enoki-Pilze",
+      "category": "pilze",
+      "emoji": "🍄‍🟫",
+      "keywords": "enoki-pilze enoki enokipilz enoki-pilze",
+      "promptDesc": "tall neat bouquet bundle of slender snowy-white noodle-thin enoki mushrooms with tiny round caps",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 4,
+      "col": 0,
+      "id": "kb:trueffel",
+      "label": "Trüffel",
+      "category": "pilze",
+      "emoji": "🍄‍🟫",
+      "keywords": "trüffel trüffel schwarzer trüffel pilz truffle",
+      "promptDesc": "round textured dark charcoal-brown black truffle cut to show crisp marbleized cocoa-white interior",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 4,
+      "col": 1,
+      "id": "kb:morchel",
+      "label": "Morchel",
+      "category": "pilze",
+      "emoji": "🍄‍🟫",
+      "keywords": "morchel morchel morcheln pilz morel",
+      "promptDesc": "distinctive conical deep honey-brown honeycomb-pitted morel mushroom on pale cream hollow stem",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 4,
+      "col": 2,
+      "id": "kb:oliven-gruen",
+      "label": "Grüne Oliven",
+      "category": "vorrat",
+      "emoji": "🫒",
+      "keywords": "grüne oliven grüne olive oliven green olive",
+      "promptDesc": "trio of plump glossy bright lime-green olives with crisp red pimento centers",
+      "legacyIds": [
+        "fe:olive"
+      ]
+    },
+    {
+      "sheet": 3,
+      "row": 4,
+      "col": 3,
+      "id": "kb:oliven-schwarz",
+      "label": "Schwarze Oliven",
+      "category": "vorrat",
+      "emoji": "🫒",
+      "keywords": "schwarze oliven schwarze olive oliven kalamata",
+      "promptDesc": "trio of plump glossy deep eggplant-black Kalamata olives with subtle cool violet highlight",
+      "legacyIds": []
+    },
+    {
+      "sheet": 3,
+      "row": 4,
+      "col": 4,
+      "id": "kb:kapern",
+      "label": "Kapern",
+      "category": "vorrat",
+      "emoji": "🫒",
+      "keywords": "kapern kapern kaper capers",
+      "promptDesc": "compact round clear glass jar filled with small olive-green caper buds topped with gold lid",
+      "legacyIds": [
+        "fi:capers"
+      ]
+    },
+    {
+      "sheet": 4,
+      "row": 0,
+      "col": 0,
+      "id": "kb:tomate",
+      "label": "Tomate",
+      "category": "gemuese",
+      "emoji": "🍅",
+      "keywords": "tomate tomate tomaten rispentomate strauchtomate fleischtomate tomato",
+      "promptDesc": "single plump glossy crimson-red ripe tomato topped with crisp star-shaped bright green vine calyx",
+      "legacyIds": [
+        "fe:tomato"
+      ]
+    },
+    {
+      "sheet": 4,
+      "row": 0,
+      "col": 1,
+      "id": "kb:kirschtomaten",
+      "label": "Kirschtomaten",
+      "category": "gemuese",
+      "emoji": "🍅",
+      "keywords": "kirschtomaten kirschtomate kirschtomaten cherrytomaten cocktailtomaten",
+      "promptDesc": "small arching bright green vine holding five tiny sparkling ruby-red round cherry tomatoes",
+      "legacyIds": [],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 4,
+      "row": 0,
+      "col": 2,
+      "id": "kb:gurke",
+      "label": "Salatgurke",
+      "category": "gemuese",
+      "emoji": "🥒",
+      "keywords": "salatgurke gurke salatgurke minigurke cucumber",
+      "promptDesc": "long sleek ribbed glossy emerald-green cucumber angled slightly with one fresh pale-green cut slice",
+      "legacyIds": [
+        "fe:cucumber"
+      ]
+    },
+    {
+      "sheet": 4,
+      "row": 0,
+      "col": 3,
+      "id": "kb:gewuerzgurken",
+      "label": "Gewürzgurken",
+      "category": "vorrat",
+      "emoji": "🥒",
+      "keywords": "gewürzgurken gewürzgurke essiggurke essiggurken cornichons pickles",
+      "promptDesc": "compact round clear glass jar filled with crunchy bright green pickled gherkins topped with dark green lid",
+      "legacyIds": []
+    },
+    {
+      "sheet": 4,
+      "row": 0,
+      "col": 4,
+      "id": "kb:paprika-rot",
+      "label": "Rote Paprika",
+      "category": "gemuese",
+      "emoji": "🫑",
+      "keywords": "rote paprika rote paprika paprika rot bell pepper",
+      "promptDesc": "single plump glossy bright scarlet bell pepper with chunky curved green stem",
+      "legacyIds": [
+        "fe:bell-pepper"
+      ]
+    },
+    {
+      "sheet": 4,
+      "row": 1,
+      "col": 0,
+      "id": "kb:paprika-gelb",
+      "label": "Gelbe Paprika",
+      "category": "gemuese",
+      "emoji": "🫑",
+      "keywords": "gelbe paprika gelbe paprika paprika gelb yellow pepper",
+      "promptDesc": "single plump glossy sunny canary-yellow bell pepper with chunky green stem",
+      "legacyIds": []
+    },
+    {
+      "sheet": 4,
+      "row": 1,
+      "col": 1,
+      "id": "kb:paprika-gruen",
+      "label": "Grüne Paprika",
+      "category": "gemuese",
+      "emoji": "🫑",
+      "keywords": "grüne paprika grüne paprika spitzpaprika paprika grün",
+      "promptDesc": "single plump glossy bright emerald-green bell pepper with curved stem",
+      "legacyIds": []
+    },
+    {
+      "sheet": 4,
+      "row": 1,
+      "col": 2,
+      "id": "kb:chili",
+      "label": "Chili / Peperoni",
+      "category": "gemuese",
+      "emoji": "🌶️",
+      "keywords": "chili / peperoni chili peperoni scharf red chili",
+      "promptDesc": "curved slender glossy fiery-red chili pepper with playful bent bright green stem",
+      "legacyIds": [
+        "fe:hot-pepper"
+      ]
+    },
+    {
+      "sheet": 4,
+      "row": 1,
+      "col": 3,
+      "id": "kb:jalapeno",
+      "label": "Jalapeño",
+      "category": "gemuese",
+      "emoji": "🌶️",
+      "keywords": "jalapeño jalapeno jalapeño grüne chili",
+      "promptDesc": "plump shiny dark emerald-green chunky jalapeno pepper with lighter crisp slice beside it",
+      "legacyIds": []
+    },
+    {
+      "sheet": 4,
+      "row": 1,
+      "col": 4,
+      "id": "kb:karotte",
+      "label": "Karotte",
+      "category": "gemuese",
+      "emoji": "🥕",
+      "keywords": "karotte karotte karotten möhre möhren mohrrübe rübe carrot",
+      "promptDesc": "sleek tapered vibrant tangerine-orange carrot topped with feathery bright green leafy tuft",
+      "legacyIds": [
+        "fe:carrot"
+      ]
+    },
+    {
+      "sheet": 4,
+      "row": 2,
+      "col": 0,
+      "id": "kb:kartoffeln",
+      "label": "Kartoffeln",
+      "category": "gemuese",
+      "emoji": "🥔",
+      "keywords": "kartoffeln kartoffel kartoffeln drillinge speisekartoffeln festkochend mehlig potato",
+      "promptDesc": "tidy trio of plump smooth warm golden-tan rounded potatoes with tiny soft dimples",
+      "legacyIds": [
+        "fe:potato"
+      ]
+    },
+    {
+      "sheet": 4,
+      "row": 2,
+      "col": 1,
+      "id": "kb:suesskartoffel",
+      "label": "Süßkartoffel",
+      "category": "gemuese",
+      "emoji": "🍠",
+      "keywords": "süßkartoffel süßkartoffel süßkartoffeln sweet potato",
+      "promptDesc": "pointed plump terracotta-rose skinned sweet potato halved to show glowing vivid orange flesh",
+      "legacyIds": [
+        "fe:roasted-sweet-potato"
+      ]
+    },
+    {
+      "sheet": 4,
+      "row": 2,
+      "col": 2,
+      "id": "kb:zwiebel",
+      "label": "Zwiebel",
+      "category": "gemuese",
+      "emoji": "🧅",
+      "keywords": "zwiebel zwiebel zwiebeln speisezwiebel gemüsezwiebel onion",
+      "promptDesc": "plump teardrop shiny golden-amber yellow onion with crispy twisted top tuft",
+      "legacyIds": [
+        "fe:onion"
+      ]
+    },
+    {
+      "sheet": 4,
+      "row": 2,
+      "col": 3,
+      "id": "kb:rote-zwiebel",
+      "label": "Rote Zwiebel",
+      "category": "gemuese",
+      "emoji": "🧅",
+      "keywords": "rote zwiebel rote zwiebel red onion",
+      "promptDesc": "plump deep magenta-purple red onion cut to show crisp bright violet-and-white concentric rings",
+      "legacyIds": [
+        "fi:red-onion"
+      ]
+    },
+    {
+      "sheet": 4,
+      "row": 2,
+      "col": 4,
+      "id": "kb:schalotte",
+      "label": "Schalotte",
+      "category": "gemuese",
+      "emoji": "🧅",
+      "keywords": "schalotte schalotte schalotten shallot",
+      "promptDesc": "pair of smaller elongated rosy copper-bronze teardrop shallots nestled together",
+      "legacyIds": []
+    },
+    {
+      "sheet": 4,
+      "row": 3,
+      "col": 0,
+      "id": "kb:fruehlingszwiebeln",
+      "label": "Frühlingszwiebeln",
+      "category": "gemuese",
+      "emoji": "🧅",
+      "keywords": "frühlingszwiebeln frühlingszwiebel lauchzwiebel lauchzwiebeln bundzwiebel scallion",
+      "promptDesc": "neat bundle of three crisp slender scallions fading from snowy white bulb roots to bright green tubular tops",
+      "legacyIds": [
+        "fi:scallion"
+      ]
+    },
+    {
+      "sheet": 4,
+      "row": 3,
+      "col": 1,
+      "id": "kb:knoblauch",
+      "label": "Knoblauch",
+      "category": "gemuese",
+      "emoji": "🧄",
+      "keywords": "knoblauch knoblauch knoblauchknolle zehe garlic",
+      "promptDesc": "plump papery warm ivory-cream garlic bulb with soft lilac-tinted cloves and neat trimmed stalk",
+      "legacyIds": [
+        "fe:garlic"
+      ]
+    },
+    {
+      "sheet": 4,
+      "row": 3,
+      "col": 2,
+      "id": "kb:eisbergsalat",
+      "label": "Eisbergsalat",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "eisbergsalat eisbergsalat eisberg salat iceberg lettuce",
+      "promptDesc": "crisp dense tightly layered pale spring-green round iceberg lettuce head with bright white ribs",
+      "legacyIds": [
+        "fe:leafy-green"
+      ]
+    },
+    {
+      "sheet": 4,
+      "row": 3,
+      "col": 3,
+      "id": "kb:kopfsalat",
+      "label": "Kopfsalat",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "kopfsalat kopfsalat butterhead salat",
+      "promptDesc": "open soft rosette head of tender bright emerald-yellow-green butterhead lettuce leaves",
+      "legacyIds": []
+    },
+    {
+      "sheet": 4,
+      "row": 3,
+      "col": 4,
+      "id": "kb:feldsalat",
+      "label": "Feldsalat",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "feldsalat feldsalat rapunzel mache",
+      "promptDesc": "compact rosette cluster of small rounded spoon-shaped deep forest-green lamb's lettuce leaves",
+      "legacyIds": []
+    },
+    {
+      "sheet": 4,
+      "row": 4,
+      "col": 0,
+      "id": "kb:rucola",
+      "label": "Rucola",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "rucola rucola rauke arugula rocket",
+      "promptDesc": "small upright bouquet of distinct jagged slender dark-green peppery arugula leaves",
+      "legacyIds": []
+    },
+    {
+      "sheet": 4,
+      "row": 4,
+      "col": 1,
+      "id": "kb:babyspinat",
+      "label": "Babyspinat",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "babyspinat spinat babyspinat blattspinat spinach",
+      "promptDesc": "tidy overlapping fan of five smooth glossy heart-shaped vibrant dark-green spinach leaves",
+      "legacyIds": [
+        "ff:spinach"
+      ]
+    },
+    {
+      "sheet": 4,
+      "row": 4,
+      "col": 2,
+      "id": "kb:chicoree",
+      "label": "Chicorée",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "chicorée chicoree chicorée endive",
+      "promptDesc": "sleek upright tapered torpedo bulb of creamy ivory chicory leaves tipped with bright butter-yellow edges",
+      "legacyIds": []
+    },
+    {
+      "sheet": 4,
+      "row": 4,
+      "col": 3,
+      "id": "kb:radicchio",
+      "label": "Radicchio",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "radicchio radicchio roter salat",
+      "promptDesc": "compact round jewel-like deep burgundy-magenta radicchio head with striking crisp white leaf veins",
+      "legacyIds": []
+    },
+    {
+      "sheet": 4,
+      "row": 4,
+      "col": 4,
+      "id": "kb:romana",
+      "label": "Romana-Salat",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "romana-salat romana salatherz römersalat herzsalat romaine",
+      "promptDesc": "tall upright crisp boat-shaped head of crunchy romaine lettuce fading from ivory base to rich bright green tips",
+      "legacyIds": []
+    },
+    {
+      "sheet": 5,
+      "row": 0,
+      "col": 0,
+      "id": "kb:brokkoli",
+      "label": "Brokkoli",
+      "category": "gemuese",
+      "emoji": "🥦",
+      "keywords": "brokkoli brokkoli broccoli",
+      "promptDesc": "chunky mini-tree broccoli crown with tight rich emerald-green beaded florets and thick smooth pale-green stalk",
+      "legacyIds": [
+        "fe:broccoli"
+      ]
+    },
+    {
+      "sheet": 5,
+      "row": 0,
+      "col": 1,
+      "id": "kb:blumenkohl",
+      "label": "Blumenkohl",
+      "category": "gemuese",
+      "emoji": "🥦",
+      "keywords": "blumenkohl blumenkohl cauliflower",
+      "promptDesc": "plump creamy snowy-white bumpy cauliflower dome cradled in bright lime-green outer collar leaves",
+      "legacyIds": [
+        "fi:cauliflower"
+      ]
+    },
+    {
+      "sheet": 5,
+      "row": 0,
+      "col": 2,
+      "id": "kb:romanesco",
+      "label": "Romanesco",
+      "category": "gemuese",
+      "emoji": "🥦",
+      "keywords": "romanesco romanesco pyramidenkohl",
+      "promptDesc": "iconic vivid chartreuse-lime spiral-cone fractal romanesco cauliflower crown",
+      "legacyIds": []
+    },
+    {
+      "sheet": 5,
+      "row": 0,
+      "col": 3,
+      "id": "kb:weisskohl",
+      "label": "Weißkohl",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "weißkohl weißkohl weisskohl spitzkohl kohl white cabbage",
+      "promptDesc": "heavy smooth glossy pale celadon-green tightly packed cabbage head",
+      "legacyIds": [
+        "fi:cabbage"
+      ]
+    },
+    {
+      "sheet": 5,
+      "row": 0,
+      "col": 4,
+      "id": "kb:rotkohl",
+      "label": "Rotkohl",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "rotkohl rotkohl blaukraut red cabbage",
+      "promptDesc": "bold deep violet-purple cabbage head halved cleanly to show crisp white maze-like swirl veins",
+      "legacyIds": [
+        "fi:red-cabbage"
+      ]
+    },
+    {
+      "sheet": 5,
+      "row": 1,
+      "col": 0,
+      "id": "kb:wirsing",
+      "label": "Wirsing",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "wirsing wirsing wirsingkohl savoy cabbage",
+      "promptDesc": "round rich dark-emerald Savoy cabbage head covered in playful crinkly bumpy quilted leaves",
+      "legacyIds": []
+    },
+    {
+      "sheet": 5,
+      "row": 1,
+      "col": 1,
+      "id": "kb:rosenkohl",
+      "label": "Rosenkohl",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "rosenkohl rosenkohl brussels sprouts",
+      "promptDesc": "neat tight trio of plump miniature bright green layered Brussels sprouts",
+      "legacyIds": [
+        "fi:brussels-sprouts"
+      ]
+    },
+    {
+      "sheet": 5,
+      "row": 1,
+      "col": 2,
+      "id": "kb:gruenkohl",
+      "label": "Grünkohl",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "grünkohl grünkohl kale federkohl",
+      "promptDesc": "single dramatic tall ruffled curly deep-forest-blue-green kale leaf with pale sturdy center rib",
+      "legacyIds": [
+        "ff:kale"
+      ]
+    },
+    {
+      "sheet": 5,
+      "row": 1,
+      "col": 3,
+      "id": "kb:chinakohl",
+      "label": "Chinakohl",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "chinakohl chinakohl napa cabbage",
+      "promptDesc": "tall oval barrel-shaped napa cabbage with bright white ribbed bottom tapering to ruffled pastel yellow-green top",
+      "legacyIds": [
+        "fi:napa-cabbage"
+      ]
+    },
+    {
+      "sheet": 5,
+      "row": 1,
+      "col": 4,
+      "id": "kb:pak-choi",
+      "label": "Pak Choi",
+      "category": "pilze",
+      "emoji": "🥬",
+      "keywords": "pak choi pak choi bok choy pakchoi asia kohl",
+      "promptDesc": "compact plump baby pak choi with bulbous pearly-white spoon stems flaring into glossy dark emerald leaves",
+      "legacyIds": []
+    },
+    {
+      "sheet": 5,
+      "row": 2,
+      "col": 0,
+      "id": "kb:zucchini",
+      "label": "Zucchini",
+      "category": "gemuese",
+      "emoji": "🥒",
+      "keywords": "zucchini zucchini courgette",
+      "promptDesc": "sleek smooth dark forest-green slightly tapered zucchini with bright yellow end cap and creamy cut slice",
+      "legacyIds": [
+        "ff:zucchini"
+      ]
+    },
+    {
+      "sheet": 5,
+      "row": 2,
+      "col": 1,
+      "id": "kb:aubergine",
+      "label": "Aubergine",
+      "category": "gemuese",
+      "emoji": "🍆",
+      "keywords": "aubergine aubergine eggplant melanzani",
+      "promptDesc": "plump teardrop super-glossy deep royal-purple eggplant with bright green leafy crown cap",
+      "legacyIds": [
+        "fe:eggplant"
+      ]
+    },
+    {
+      "sheet": 5,
+      "row": 2,
+      "col": 2,
+      "id": "kb:hokkaido",
+      "label": "Hokkaido-Kürbis",
+      "category": "gemuese",
+      "emoji": "🎃",
+      "keywords": "hokkaido-kürbis kürbis hokkaido pumpkin squash",
+      "promptDesc": "iconic ribbed vibrant fiery-orange Hokkaido pumpkin round squash with thick woody green-brown stem",
+      "legacyIds": [
+        "fe:jack-o-lantern"
+      ]
+    },
+    {
+      "sheet": 5,
+      "row": 2,
+      "col": 3,
+      "id": "kb:butternut",
+      "label": "Butternut-Kürbis",
+      "category": "gemuese",
+      "emoji": "🎃",
+      "keywords": "butternut-kürbis butternut butternutkürbis squash",
+      "promptDesc": "smooth warm sandy-peach pear-shaped butternut squash with half-cut window showing vivid orange flesh",
+      "legacyIds": []
+    },
+    {
+      "sheet": 5,
+      "row": 2,
+      "col": 4,
+      "id": "kb:lauch",
+      "label": "Lauch / Porree",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "lauch / porree lauch porree leek",
+      "promptDesc": "tall straight cylindrical leek fading cleanly from snowy-white base with tiny roots to layered dark blue-green leaves",
+      "legacyIds": [
+        "fi:leek"
+      ]
+    },
+    {
+      "sheet": 5,
+      "row": 3,
+      "col": 0,
+      "id": "kb:staudensellerie",
+      "label": "Staudensellerie",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "staudensellerie staudensellerie stangensellerie celery",
+      "promptDesc": "upright bundled celery stalks in crisp bright celadon green topped with tiny feathery leaves",
+      "legacyIds": [
+        "fi:celery"
+      ]
+    },
+    {
+      "sheet": 5,
+      "row": 3,
+      "col": 1,
+      "id": "kb:knollensellerie",
+      "label": "Knollensellerie",
+      "category": "gemuese",
+      "emoji": "🥔",
+      "keywords": "knollensellerie knollensellerie sellerieknolle celeriac",
+      "promptDesc": "chunky round knobby cream-tan celeriac root bulb with short bright green stubby leaf sprouts on top",
+      "legacyIds": []
+    },
+    {
+      "sheet": 5,
+      "row": 3,
+      "col": 2,
+      "id": "kb:kohlrabi",
+      "label": "Kohlrabi",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "kohlrabi kohlrabi",
+      "promptDesc": "smooth plump globe-shaped pastel mint-green kohlrabi bulb sprouting three jaunty upright leafy stems",
+      "legacyIds": [],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 5,
+      "row": 3,
+      "col": 3,
+      "id": "kb:fenchel",
+      "label": "Fenchel",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "fenchel fenchel fennel",
+      "promptDesc": "plump ridged snowy-white glossy fennel bulb sprouting two delicate feathery bright green dill-like fronds",
+      "legacyIds": [
+        "fi:fennel"
+      ]
+    },
+    {
+      "sheet": 5,
+      "row": 3,
+      "col": 4,
+      "id": "kb:spargel-gruen",
+      "label": "Grüner Spargel",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "grüner spargel grüner spargel spargel green asparagus",
+      "promptDesc": "neat upright bundle of four crisp emerald-green asparagus spears with purplish pointed tips",
+      "legacyIds": [
+        "fi:asparagus"
+      ]
+    },
+    {
+      "sheet": 5,
+      "row": 4,
+      "col": 0,
+      "id": "kb:spargel-weiss",
+      "label": "Weißer Spargel",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "weißer spargel weißer spargel stangenspargel white asparagus",
+      "promptDesc": "neat upright bundle of four plump pearly ivory-cream white asparagus spears tied with thin red band",
+      "legacyIds": []
+    },
+    {
+      "sheet": 5,
+      "row": 4,
+      "col": 1,
+      "id": "kb:radieschen",
+      "label": "Radieschen",
+      "category": "gemuese",
+      "emoji": "🫜",
+      "keywords": "radieschen radieschen radish",
+      "promptDesc": "trio of bright magenta-red round glossy radishes tipped crisp white with vibrant green leafy tops",
+      "legacyIds": [
+        "fi:radish"
+      ],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 5,
+      "row": 4,
+      "col": 2,
+      "id": "kb:rote-bete",
+      "label": "Rote Bete",
+      "category": "gemuese",
+      "emoji": "🫜",
+      "keywords": "rote bete rote bete rote rübe beet beetroot",
+      "promptDesc": "plump deep burgundy-ruby round beetroot with crisp concentric dark-red cut face and green leaf stems",
+      "legacyIds": [
+        "fi:beet"
+      ],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 5,
+      "row": 4,
+      "col": 3,
+      "id": "kb:maiskolben",
+      "label": "Maiskolben",
+      "category": "gemuese",
+      "emoji": "🌽",
+      "keywords": "maiskolben mais maiskolben zuckermais corn",
+      "promptDesc": "plump golden-yellow corn-on-the-cob with shiny plump kernels half-wrapped in bright emerald husk leaves",
+      "legacyIds": [
+        "fe:ear-of-corn"
+      ]
+    },
+    {
+      "sheet": 5,
+      "row": 4,
+      "col": 4,
+      "id": "kb:artischocke",
+      "label": "Artischocke",
+      "category": "gemuese",
+      "emoji": "🥬",
+      "keywords": "artischocke artischocke artichoke",
+      "promptDesc": "sculptural plump layered pine-cone shaped jade-green artichoke bud tipped with subtle dusty violet",
+      "legacyIds": []
+    },
+    {
+      "sheet": 6,
+      "row": 0,
+      "col": 0,
+      "id": "kb:pastinake",
+      "label": "Pastinake",
+      "category": "gemuese",
+      "emoji": "🥕",
+      "keywords": "pastinake pastinake petersilienwurzel parsnip",
+      "promptDesc": "sleek tapered warm ivory-cream parsnip root vegetable with small green top stub",
+      "legacyIds": []
+    },
+    {
+      "sheet": 6,
+      "row": 0,
+      "col": 1,
+      "id": "kb:steckruebe",
+      "label": "Steckrübe",
+      "category": "gemuese",
+      "emoji": "🥔",
+      "keywords": "steckrübe steckrübe kohlrübe rutabaga turnip",
+      "promptDesc": "plump round turnip-like root vegetable fading from warm butter-yellow base to rosy purple crown",
+      "legacyIds": []
+    },
+    {
+      "sheet": 6,
+      "row": 0,
+      "col": 2,
+      "id": "kb:schwarzwurzel",
+      "label": "Schwarzwurzel",
+      "category": "gemuese",
+      "emoji": "🥔",
+      "keywords": "schwarzwurzel schwarzwurzel topinambur salsify",
+      "promptDesc": "pair of sleek dark chocolate-brown slender sticks snapped slightly to show crisp snowy-white flesh",
+      "legacyIds": []
+    },
+    {
+      "sheet": 6,
+      "row": 0,
+      "col": 3,
+      "id": "kb:rettich",
+      "label": "Weißer Rettich",
+      "category": "gemuese",
+      "emoji": "🫜",
+      "keywords": "weißer rettich rettich weißer rettich daikon bierrettich",
+      "promptDesc": "long smooth tapered pure ivory-white daikon radish with feathery bright green top crown",
+      "legacyIds": [
+        "fi:horseradish"
+      ]
+    },
+    {
+      "sheet": 6,
+      "row": 0,
+      "col": 4,
+      "id": "kb:okra",
+      "label": "Okra",
+      "category": "pilze",
+      "emoji": "🫛",
+      "keywords": "okra okra okraschote lady finger",
+      "promptDesc": "two slender bright emerald ribbed okra pods beside one crisp five-star hollow cross-section slice",
+      "legacyIds": []
+    },
+    {
+      "sheet": 6,
+      "row": 1,
+      "col": 0,
+      "id": "kb:maniok",
+      "label": "Maniok / Yuca",
+      "category": "pilze",
+      "emoji": "🥔",
+      "keywords": "maniok / yuca maniok yuca cassava yam",
+      "promptDesc": "chunky bark-brown cylindrical cassava root cut angled to show bright snowy-white starchy interior",
+      "legacyIds": []
+    },
+    {
+      "sheet": 6,
+      "row": 1,
+      "col": 1,
+      "id": "kb:chayote",
+      "label": "Chayote",
+      "category": "pilze",
+      "emoji": "🍐",
+      "keywords": "chayote chayote",
+      "promptDesc": "single sculpted plump pale lime-green pear-shaped crinkled chayote squash with characteristic bottom crease",
+      "legacyIds": []
+    },
+    {
+      "sheet": 6,
+      "row": 1,
+      "col": 2,
+      "id": "kb:lotuswurzel",
+      "label": "Lotuswurzel",
+      "category": "pilze",
+      "emoji": "🫜",
+      "keywords": "lotuswurzel lotuswurzel lotus root",
+      "promptDesc": "single crisp round creamy-beige lotus root cross-section slice showing iconic symmetrical flower-ring holes",
+      "legacyIds": [],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 6,
+      "row": 1,
+      "col": 3,
+      "id": "kb:bambussprossen",
+      "label": "Bambussprossen",
+      "category": "pilze",
+      "emoji": "🎍",
+      "keywords": "bambussprossen bambussprossen bambus bamboo shoot",
+      "promptDesc": "single plump tapered golden-cream layered conical bamboo shoot tip with soft tan husk",
+      "legacyIds": []
+    },
+    {
+      "sheet": 6,
+      "row": 1,
+      "col": 4,
+      "id": "kb:zuckerschoten",
+      "label": "Zuckerschoten",
+      "category": "gemuese",
+      "emoji": "🫛",
+      "keywords": "zuckerschoten zuckerschote zuckerschoten erbse erbsen kaiserschoten peas",
+      "promptDesc": "slightly curved glossy bright emerald pea pod open slightly showing plump round neon-green peas",
+      "legacyIds": [
+        "fe:pea-pod"
+      ]
+    },
+    {
+      "sheet": 6,
+      "row": 2,
+      "col": 0,
+      "id": "kb:gruene-bohnen",
+      "label": "Grüne Bohnen",
+      "category": "gemuese",
+      "emoji": "🫛",
+      "keywords": "grüne bohnen grüne bohnen buschbohnen prinzessbohnen stangenbohnen green beans",
+      "promptDesc": "tidy neat angled bundle of four crisp slender vibrant green snap beans tied together",
+      "legacyIds": []
+    },
+    {
+      "sheet": 6,
+      "row": 2,
+      "col": 1,
+      "id": "kb:edamame",
+      "label": "Edamame",
+      "category": "pilze",
+      "emoji": "🫛",
+      "keywords": "edamame edamame sojabohnen",
+      "promptDesc": "plump velvety bright lime-green edamame pod playfully squeezing out three glossy green soybeans",
+      "legacyIds": []
+    },
+    {
+      "sheet": 6,
+      "row": 2,
+      "col": 2,
+      "id": "kb:sprossen",
+      "label": "Mungbohnensprossen",
+      "category": "pilze",
+      "emoji": "🌱",
+      "keywords": "mungbohnensprossen sprossen sojasprossen mungbohnensprossen keimlinge sprouts",
+      "promptDesc": "neat compact little bouquet of crisp curved snowy-white bean sprouts with tiny golden-yellow heads",
+      "legacyIds": []
+    },
+    {
+      "sheet": 6,
+      "row": 2,
+      "col": 3,
+      "id": "kb:kresse",
+      "label": "Gartenkresse",
+      "category": "gemuese",
+      "emoji": "🌱",
+      "keywords": "gartenkresse kresse gartenkresse microgreens",
+      "promptDesc": "tiny compact square kraft-brown seedling tray overflowing with dense fresh neon-green cress sprouts",
+      "legacyIds": [
+        "fe:seedling"
+      ]
+    },
+    {
+      "sheet": 6,
+      "row": 2,
+      "col": 4,
+      "id": "kb:ingwer",
+      "label": "Ingwer",
+      "category": "gemuese",
+      "emoji": "🫚",
+      "keywords": "ingwer ingwer ginger ingwerwurzel",
+      "promptDesc": "chunky knobby rounded warm golden-tan ginger root with bright pale-yellow freshly sliced flat edge",
+      "legacyIds": [
+        "fe:ginger"
+      ]
+    },
+    {
+      "sheet": 6,
+      "row": 3,
+      "col": 0,
+      "id": "kb:kurkuma",
+      "label": "Kurkumawurzel",
+      "category": "pilze",
+      "emoji": "🫚",
+      "keywords": "kurkumawurzel kurkuma kurkumawurzel gelbwurz turmeric",
+      "promptDesc": "pair of smaller slim knobby orange-brown roots snapped open revealing blazing vivid neon-orange flesh",
+      "legacyIds": []
+    },
+    {
+      "sheet": 6,
+      "row": 3,
+      "col": 1,
+      "id": "kb:zitronengras",
+      "label": "Zitronengras",
+      "category": "pilze",
+      "emoji": "🌿",
+      "keywords": "zitronengras zitronengras lemongrass",
+      "promptDesc": "tidy diagonal bundle of three sleek fibrous pale cream-to-lime-green bulbous lemongrass stalks",
+      "legacyIds": []
+    },
+    {
+      "sheet": 6,
+      "row": 3,
+      "col": 2,
+      "id": "kb:basilikum",
+      "label": "Basilikum",
+      "category": "gemuese",
+      "emoji": "🌿",
+      "keywords": "basilikum basilikum basil",
+      "promptDesc": "cute mini terracotta pot holding a lush rounded bush of glossy plump sweet emerald basil leaves",
+      "legacyIds": [
+        "ff:basil"
+      ]
+    },
+    {
+      "sheet": 6,
+      "row": 3,
+      "col": 3,
+      "id": "kb:petersilie",
+      "label": "Petersilie",
+      "category": "gemuese",
+      "emoji": "🌿",
+      "keywords": "petersilie petersilie parsley",
+      "promptDesc": "neat flat-fan sprig of crisp ruffled bright emerald flat-leaf parsley tied with tiny twine",
+      "legacyIds": [
+        "ff:parsley"
+      ],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 6,
+      "row": 3,
+      "col": 4,
+      "id": "kb:schnittlauch",
+      "label": "Schnittlauch",
+      "category": "gemuese",
+      "emoji": "🌿",
+      "keywords": "schnittlauch schnittlauch chives",
+      "promptDesc": "neat upright tight sheaf of crisp hollow emerald-green chive blades tied with thin kraft band",
+      "legacyIds": [
+        "fi:chives"
+      ]
+    },
+    {
+      "sheet": 6,
+      "row": 4,
+      "col": 0,
+      "id": "kb:dill",
+      "label": "Dill",
+      "category": "gemuese",
+      "emoji": "🌿",
+      "keywords": "dill dill",
+      "promptDesc": "airy feathery curved sprig of bright spring-green lacy dill fronds",
+      "legacyIds": [
+        "fi:dill"
+      ],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 6,
+      "row": 4,
+      "col": 1,
+      "id": "kb:rosmarin",
+      "label": "Rosmarin",
+      "category": "gemuese",
+      "emoji": "🌿",
+      "keywords": "rosmarin rosmarin rosemary",
+      "promptDesc": "sturdy woody-stemmed sprig packed with spiky soft blue-green pine-like rosemary needles",
+      "legacyIds": [
+        "ff:rosemary"
+      ]
+    },
+    {
+      "sheet": 6,
+      "row": 4,
+      "col": 2,
+      "id": "kb:thymian",
+      "label": "Thymian",
+      "category": "gemuese",
+      "emoji": "🌿",
+      "keywords": "thymian thymian oregano majoran thyme",
+      "promptDesc": "branching delicate herb sprig dotted with tiny round olive-green thyme leaves",
+      "legacyIds": [
+        "ff:thyme",
+        "ff:oregano"
+      ],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 6,
+      "row": 4,
+      "col": 3,
+      "id": "kb:minze",
+      "label": "Minze",
+      "category": "gemuese",
+      "emoji": "🌿",
+      "keywords": "minze minze pfefferminze mint",
+      "promptDesc": "fresh bright cool-emerald peppermint sprig with symmetrical crisp textured oval leaves",
+      "legacyIds": [
+        "ff:mint"
+      ]
+    },
+    {
+      "sheet": 6,
+      "row": 4,
+      "col": 4,
+      "id": "kb:koriander",
+      "label": "Koriander",
+      "category": "gemuese",
+      "emoji": "🌿",
+      "keywords": "koriander koriander cilantro",
+      "promptDesc": "delicate bright lime-green cilantro sprig with scalloped rounded fan-like leaves and soft stem",
+      "legacyIds": [
+        "ff:cilantro",
+        "fe:herb"
+      ],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 7,
+      "row": 0,
+      "col": 0,
+      "id": "kb:bauernbrot",
+      "label": "Bauernbrot",
+      "category": "backwaren",
+      "emoji": "🍞",
+      "keywords": "bauernbrot brot bauernbrot mischbrot graubrot sauerteigbrot bread",
+      "promptDesc": "plump rustic round scored sourdough loaf with crisp warm golden-brown flour-dusted crust",
+      "legacyIds": [
+        "fe:bread"
+      ]
+    },
+    {
+      "sheet": 7,
+      "row": 0,
+      "col": 1,
+      "id": "kb:vollkornbrot",
+      "label": "Vollkornbrot",
+      "category": "backwaren",
+      "emoji": "🍞",
+      "keywords": "vollkornbrot vollkornbrot körnerbrot schwarzbrot dinkelbrot",
+      "promptDesc": "compact rectangular dark-nutty seeded wholegrain loaf dotted with plump oats and golden seeds",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 0,
+      "col": 2,
+      "id": "kb:toastbrot",
+      "label": "Toastbrot",
+      "category": "backwaren",
+      "emoji": "🍞",
+      "keywords": "toastbrot toast toastbrot sandwichtoast buttertoast",
+      "promptDesc": "two overlapping fluffy pale golden square toast bread slices with soft tan crust",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 0,
+      "col": 3,
+      "id": "kb:baguette",
+      "label": "Baguette",
+      "category": "backwaren",
+      "emoji": "🥖",
+      "keywords": "baguette baguette stangenbrot französisch",
+      "promptDesc": "diagonal sleek golden crisp French baguette with four bold diagonal baker scores",
+      "legacyIds": [
+        "fe:baguette-bread"
+      ]
+    },
+    {
+      "sheet": 7,
+      "row": 0,
+      "col": 4,
+      "id": "kb:ciabatta",
+      "label": "Ciabatta",
+      "category": "backwaren",
+      "emoji": "🥖",
+      "keywords": "ciabatta ciabatta fladen italienisch",
+      "promptDesc": "plump rectangular softly pillowed flour-dusted rustic golden Italian ciabatta loaf",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 1,
+      "col": 0,
+      "id": "kb:broetchen",
+      "label": "Kaiserbrötchen",
+      "category": "backwaren",
+      "emoji": "🥖",
+      "keywords": "kaiserbrötchen brötchen semmel semmeln kaiserbrötchen weizenbrötchen",
+      "promptDesc": "single plump golden-baked crispy round Kaiser bread roll with bold swirl star pattern on top",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 1,
+      "col": 1,
+      "id": "kb:koernerbroetchen",
+      "label": "Körnerbrötchen",
+      "category": "backwaren",
+      "emoji": "🥖",
+      "keywords": "körnerbrötchen körnerbrötchen dinkelbrötchen mehrkornbrötchen",
+      "promptDesc": "single chunky warm chestnut-brown oval bread roll thickly topped with golden seeds and oats",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 1,
+      "col": 2,
+      "id": "kb:laugenbrezel",
+      "label": "Laugenbrezel",
+      "category": "backwaren",
+      "emoji": "🥨",
+      "keywords": "laugenbrezel brezel laugenbrezel breze pretzel",
+      "promptDesc": "iconic plump glossy deep-mahogany Bavarian pretzel sprinkled with bold sparkling white salt crystals",
+      "legacyIds": [
+        "fe:pretzel"
+      ],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 7,
+      "row": 1,
+      "col": 3,
+      "id": "kb:laugenstange",
+      "label": "Laugenstange",
+      "category": "backwaren",
+      "emoji": "🥨",
+      "keywords": "laugenstange laugenstange laugenbrötchen",
+      "promptDesc": "sleek glossy dark-mahogany cylindrical pretzel stick scored diagonally with big crisp salt crystals",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 1,
+      "col": 4,
+      "id": "kb:croissant",
+      "label": "Croissant",
+      "category": "backwaren",
+      "emoji": "🥐",
+      "keywords": "croissant croissant hörnchen buttercroissant",
+      "promptDesc": "curved plump flaky golden-amber laminated French croissant with crisp layered ridges",
+      "legacyIds": [
+        "fe:croissant"
+      ]
+    },
+    {
+      "sheet": 7,
+      "row": 2,
+      "col": 0,
+      "id": "kb:schokocroissant",
+      "label": "Schokocroissant",
+      "category": "backwaren",
+      "emoji": "🥐",
+      "keywords": "schokocroissant schokocroissant pain au chocolat schokobrötchen",
+      "promptDesc": "plump rectangular pillowy golden pastry roll with two bold glossy dark-chocolate ends peeking out",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 2,
+      "col": 1,
+      "id": "kb:wraps",
+      "label": "Wraps / Tortillas",
+      "category": "backwaren",
+      "emoji": "🫓",
+      "keywords": "wraps / tortillas wrap wraps tortilla tortillas",
+      "promptDesc": "compact neat stack of three flexible warm creamy-tan soft round flatbread tortilla wraps with tiny toast spots",
+      "legacyIds": [
+        "fe:flatbread"
+      ]
+    },
+    {
+      "sheet": 7,
+      "row": 2,
+      "col": 2,
+      "id": "kb:fladenbrot",
+      "label": "Fladenbrot / Pita",
+      "category": "backwaren",
+      "emoji": "🫓",
+      "keywords": "fladenbrot / pita fladenbrot pita türkisch",
+      "promptDesc": "plump round puffy golden-baked Turkish flatbread topped with neat diamond crisscross score and black/white sesame",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 2,
+      "col": 3,
+      "id": "kb:naan",
+      "label": "Naan-Brot",
+      "category": "backwaren",
+      "emoji": "🫓",
+      "keywords": "naan-brot naan naanbrot indisch",
+      "promptDesc": "iconic teardrop-shaped pillowy charred-blister golden-cream Indian naan bread brushed with shiny herb butter",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 2,
+      "col": 4,
+      "id": "kb:knaeckebrot",
+      "label": "Knäckebrot",
+      "category": "backwaren",
+      "emoji": "🍘",
+      "keywords": "knäckebrot knäckebrot crispbread",
+      "promptDesc": "two overlapping crisp rectangular dimpled golden-tan rye crispbread crackers",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 3,
+      "col": 0,
+      "id": "kb:zwieback",
+      "label": "Zwieback",
+      "category": "backwaren",
+      "emoji": "🍞",
+      "keywords": "zwieback zwieback",
+      "promptDesc": "single toasted rounded-top crisp warm-amber golden rusk slice with neat dry texture",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 3,
+      "col": 1,
+      "id": "kb:burger-buns",
+      "label": "Burger-Buns",
+      "category": "backwaren",
+      "emoji": "🍔",
+      "keywords": "burger-buns burger bun burger-buns burgerbrötchen brioche bun",
+      "promptDesc": "plump glossy golden dome-topped brioche burger bun dusted with crisp pale sesame seeds",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 3,
+      "col": 2,
+      "id": "kb:hotdog-broetchen",
+      "label": "Hotdog-Brötchen",
+      "category": "backwaren",
+      "emoji": "🌭",
+      "keywords": "hotdog-brötchen hotdog brötchen hotdog-brötchen",
+      "promptDesc": "soft fluffy pale-golden oblong hotdog bun neatly split lengthwise",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 3,
+      "col": 3,
+      "id": "kb:donut",
+      "label": "Donut",
+      "category": "snacks",
+      "emoji": "🍩",
+      "keywords": "donut donut doughnut",
+      "promptDesc": "plump ring donut glazed in bright glossy strawberry-pink icing with playful pastel sprinkles",
+      "legacyIds": [
+        "fe:doughnut"
+      ],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 7,
+      "row": 3,
+      "col": 4,
+      "id": "kb:muffin",
+      "label": "Muffin",
+      "category": "snacks",
+      "emoji": "🧁",
+      "keywords": "muffin muffin blaubeermuffin schokomuffin cupcake",
+      "promptDesc": "tall fluffy golden dome muffin in pleated sky-blue paper liner dotted with plump dark blueberries",
+      "legacyIds": [
+        "fe:cupcake"
+      ]
+    },
+    {
+      "sheet": 7,
+      "row": 4,
+      "col": 0,
+      "id": "kb:zimtschnecke",
+      "label": "Zimtschnecke",
+      "category": "snacks",
+      "emoji": "🥐",
+      "keywords": "zimtschnecke zimtschnecke schnecke franzbrötchen cinnamon roll",
+      "promptDesc": "cozy spiral-swirled golden cinnamon roll drizzled with glossy snowy-white icing ribbon",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 4,
+      "col": 1,
+      "id": "kb:berliner",
+      "label": "Berliner / Krapfen",
+      "category": "snacks",
+      "emoji": "🍩",
+      "keywords": "berliner / krapfen berliner krapfen pfannkuchen",
+      "promptDesc": "plump round golden fried jelly doughnut with pale waist ring, sugar-dusted top, tiny ruby jam peak",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 4,
+      "col": 2,
+      "id": "kb:kuchen",
+      "label": "Kuchenstück",
+      "category": "snacks",
+      "emoji": "🍰",
+      "keywords": "kuchenstück kuchen kuchenstück torte käsekuchen apfelkuchen",
+      "promptDesc": "neat triangular slice of golden layered cake with snowy cream frosting topped by one bright red cherry",
+      "legacyIds": [
+        "fe:shortcake"
+      ]
+    },
+    {
+      "sheet": 7,
+      "row": 4,
+      "col": 3,
+      "id": "kb:pizzateig",
+      "label": "Pizzateig",
+      "category": "kuehlregal",
+      "emoji": "🍕",
+      "keywords": "pizzateig pizzateig flammkuchenteig teigrolle",
+      "promptDesc": "rolled-up pale cream fresh pizza dough cylinder partly wrapped in crisp tomato-red baking paper strip",
+      "legacyIds": []
+    },
+    {
+      "sheet": 7,
+      "row": 4,
+      "col": 4,
+      "id": "kb:blaetterteig",
+      "label": "Blätterteig",
+      "category": "kuehlregal",
+      "emoji": "🥐",
+      "keywords": "blätterteig blätterteig hefeteig strudelteig",
+      "promptDesc": "rolled-up golden-cream layered puff pastry dough cylinder wrapped in bright sunny-blue baking paper strip",
+      "legacyIds": []
+    },
+    {
+      "sheet": 8,
+      "row": 0,
+      "col": 0,
+      "id": "kb:vollmilch",
+      "label": "Vollmilch",
+      "category": "kuehlregal",
+      "emoji": "🥛",
+      "keywords": "vollmilch milch vollmilch fettarme milch weidemilch frischmilch h-milch",
+      "promptDesc": "tall snowy-white gable-top milk carton with bold sky-blue lower band, blue screw cap, large simple blue milk-drop emblem (NO text)",
+      "legacyIds": [
+        "fe:glass-of-milk"
+      ]
+    },
+    {
+      "sheet": 8,
+      "row": 0,
+      "col": 1,
+      "id": "kb:hafermilch",
+      "label": "Hafermilch",
+      "category": "kuehlregal",
+      "emoji": "🥛",
+      "keywords": "hafermilch hafermilch haferdrink oat milk barista",
+      "promptDesc": "tall warm cream-beige rectangular drink carton with golden-ochre cap and single large bold golden oat-sheaf emblem (NO text)",
+      "legacyIds": [
+        "fi:bev-oat-milk"
+      ]
+    },
+    {
+      "sheet": 8,
+      "row": 0,
+      "col": 2,
+      "id": "kb:mandelmilch",
+      "label": "Mandelmilch",
+      "category": "kuehlregal",
+      "emoji": "🥛",
+      "keywords": "mandelmilch mandelmilch mandeldrink almond milk",
+      "promptDesc": "tall soft warm-sand drink carton with brown cap and single large bold roasted almond emblem (NO text)",
+      "legacyIds": [
+        "fi:bev-almond-milk"
+      ]
+    },
+    {
+      "sheet": 8,
+      "row": 0,
+      "col": 3,
+      "id": "kb:sojamilch",
+      "label": "Sojamilch",
+      "category": "kuehlregal",
+      "emoji": "🥛",
+      "keywords": "sojamilch sojamilch sojadrink soy milk",
+      "promptDesc": "tall clean white-and-lime-green drink carton with green cap and single large bright green soybean pod emblem (NO text)",
+      "legacyIds": [
+        "fi:soy-milk"
+      ]
+    },
+    {
+      "sheet": 8,
+      "row": 0,
+      "col": 4,
+      "id": "kb:kokosdrink",
+      "label": "Kokosdrink",
+      "category": "kuehlregal",
+      "emoji": "🥛",
+      "keywords": "kokosdrink kokosdrink kokosmilch drink",
+      "promptDesc": "tall clean turquoise-teal drink carton with white cap and single large cracked coconut half emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 8,
+      "row": 1,
+      "col": 0,
+      "id": "kb:buttermilch",
+      "label": "Buttermilch",
+      "category": "kuehlregal",
+      "emoji": "🥛",
+      "keywords": "buttermilch buttermilch",
+      "promptDesc": "compact plump sky-blue and white tapered dairy cup with pale blue dome lid and swirl drop emblem (NO text)",
+      "legacyIds": [
+        "fi:buttermilk"
+      ]
+    },
+    {
+      "sheet": 8,
+      "row": 1,
+      "col": 1,
+      "id": "kb:kefir",
+      "label": "Kefir / Ayran",
+      "category": "kuehlregal",
+      "emoji": "🥛",
+      "keywords": "kefir / ayran kefir ayran trinkjoghurt",
+      "promptDesc": "slim sleek white drinking bottle with bright mint-teal cap and swirling cool wave emblem (NO text)",
+      "legacyIds": [
+        "fi:kefir"
+      ]
+    },
+    {
+      "sheet": 8,
+      "row": 1,
+      "col": 2,
+      "id": "kb:kondensmilch",
+      "label": "Kondensmilch",
+      "category": "kuehlregal",
+      "emoji": "🥫",
+      "keywords": "kondensmilch kondensmilch kaffeesahne dosenmilch",
+      "promptDesc": "small squat shiny cobalt-blue and cream tin can with subtle golden coffee-bean and milk-drop emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 8,
+      "row": 1,
+      "col": 3,
+      "id": "kb:schlagsahne",
+      "label": "Schlagsahne",
+      "category": "kuehlregal",
+      "emoji": "🥛",
+      "keywords": "schlagsahne sahne schlagsahne schlagobers whipping cream",
+      "promptDesc": "classic short glossy royal-blue-and-white cream cup beside a bold fluffy snowy-white piped whipped-cream rosette swirl peak (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 8,
+      "row": 1,
+      "col": 4,
+      "id": "kb:kochsahne",
+      "label": "Kochsahne",
+      "category": "kuehlregal",
+      "emoji": "🥛",
+      "keywords": "kochsahne kochsahne kochcreme hafersahne rama cremefine",
+      "promptDesc": "warm sunny golden-yellow mini cream bottle with bright orange cap tilted slightly pouring a smooth thick creamy ribbon into a sleek dark miniature saucepan emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 8,
+      "row": 2,
+      "col": 0,
+      "id": "kb:naturjoghurt",
+      "label": "Naturjoghurt",
+      "category": "kuehlregal",
+      "emoji": "🥣",
+      "keywords": "naturjoghurt joghurt naturjoghurt yogurt",
+      "promptDesc": "rounded snowy-white yogurt cup with crisp cobalt-blue rim foil lid and shiny metal spoon dipped inside",
+      "legacyIds": []
+    },
+    {
+      "sheet": 8,
+      "row": 2,
+      "col": 1,
+      "id": "kb:fruchtjoghurt",
+      "label": "Fruchtjoghurt",
+      "category": "kuehlregal",
+      "emoji": "🍓",
+      "keywords": "fruchtjoghurt fruchtjoghurt erdbeerjoghurt kirschjoghurt",
+      "promptDesc": "rounded bright strawberry-pink yogurt cup with pink glossy peel lid and bold red strawberry emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 8,
+      "row": 2,
+      "col": 2,
+      "id": "kb:griechischer-joghurt",
+      "label": "Griechischer Joghurt",
+      "category": "kuehlregal",
+      "emoji": "🥣",
+      "keywords": "griechischer joghurt griechischer joghurt sahnejoghurt",
+      "promptDesc": "wide sturdy royal-blue-and-white striped cylindrical tub open at top showing ultra-thick creamy white swirl",
+      "legacyIds": [
+        "fi:greek-yogurt"
+      ]
+    },
+    {
+      "sheet": 8,
+      "row": 2,
+      "col": 3,
+      "id": "kb:skyr",
+      "label": "Skyr",
+      "category": "kuehlregal",
+      "emoji": "🥣",
+      "keywords": "skyr skyr protein joghurt",
+      "promptDesc": "tall slim Nordic minimalist icy-slate-blue yogurt tub with white lid and bold dark-blue wave crest (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 8,
+      "row": 2,
+      "col": 4,
+      "id": "kb:speisequark",
+      "label": "Speisequark",
+      "category": "kuehlregal",
+      "emoji": "🥣",
+      "keywords": "speisequark quark speisequark magerquark",
+      "promptDesc": "classic squat square-rounded bright medium-blue dairy tub with white top edge showing rich thick white quark scoop",
+      "legacyIds": []
+    },
+    {
+      "sheet": 8,
+      "row": 3,
+      "col": 0,
+      "id": "kb:kraeuterquark",
+      "label": "Kräuterquark",
+      "category": "kuehlregal",
+      "emoji": "🥣",
+      "keywords": "kräuterquark kräuterquark krauterquark",
+      "promptDesc": "classic squat square-rounded vibrant herb-green dairy tub topped with creamy white dip dotted with fresh green herb flecks",
+      "legacyIds": []
+    },
+    {
+      "sheet": 8,
+      "row": 3,
+      "col": 1,
+      "id": "kb:sauerrahm",
+      "label": "Sauerrahm / Schmand",
+      "category": "kuehlregal",
+      "emoji": "🥣",
+      "keywords": "sauerrahm / schmand sauerrahm saure sahne schmand",
+      "promptDesc": "classic plump bright turquoise-blue dairy tub with crisp silver peeled lid showing smooth tangy snowy-white sour cream scooped cleanly by a small silver spoon",
+      "legacyIds": []
+    },
+    {
+      "sheet": 8,
+      "row": 3,
+      "col": 2,
+      "id": "kb:creme-fraiche",
+      "label": "Crème fraîche",
+      "category": "kuehlregal",
+      "emoji": "🥣",
+      "keywords": "crème fraîche creme fraiche crème fraîche creme legere",
+      "promptDesc": "wide rich deep navy-blue ceramic-style dairy pot with gleaming golden band and lush velvety white cream peak swirl on top (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 8,
+      "row": 3,
+      "col": 3,
+      "id": "kb:butter",
+      "label": "Butter",
+      "category": "kuehlregal",
+      "emoji": "🧈",
+      "keywords": "butter butter süßrahmbutter alpenbutter weidebutter",
+      "promptDesc": "classic thick rectangular block of creamy golden-yellow butter resting half-unwrapped in crisp glossy white/gold foil",
+      "legacyIds": [
+        "fe:butter"
+      ]
+    },
+    {
+      "sheet": 8,
+      "row": 3,
+      "col": 4,
+      "id": "kb:kraeuterbutter",
+      "label": "Kräuterbutter",
+      "category": "kuehlregal",
+      "emoji": "🧈",
+      "keywords": "kräuterbutter kräuterbutter knoblauchbutter",
+      "promptDesc": "plump cylindrical roll of pale golden butter richly speckled with emerald herbs with two neat angled slices",
+      "legacyIds": []
+    },
+    {
+      "sheet": 8,
+      "row": 4,
+      "col": 0,
+      "id": "kb:margarine",
+      "label": "Margarine",
+      "category": "kuehlregal",
+      "emoji": "🧈",
+      "keywords": "margarine margarine halbfettmargarine streichfett",
+      "promptDesc": "wide oval sunny golden-yellow plastic spread tub with bright yellow snap lid and simple green leaf emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 8,
+      "row": 4,
+      "col": 1,
+      "id": "kb:eier",
+      "label": "Eier",
+      "category": "kuehlregal",
+      "emoji": "🥚",
+      "keywords": "eier ei eier bio-eier freilandhaltung",
+      "promptDesc": "neat cute open soft grey-beige recycled cardboard 6-egg carton holding six plump smooth warm brown and ivory eggs",
+      "legacyIds": [
+        "fe:egg"
+      ]
+    },
+    {
+      "sheet": 8,
+      "row": 4,
+      "col": 2,
+      "id": "kb:pudding",
+      "label": "Schokopudding",
+      "category": "kuehlregal",
+      "emoji": "🍮",
+      "keywords": "schokopudding pudding schokopudding vanillepudding dessert",
+      "promptDesc": "cute plump rounded clear glass dessert bowl filled with glossy silky milk-chocolate pudding, crowned with one fluffy snowy-white whipped-cream rosette swirl and a tiny shiny silver dessert spoon tucked in",
+      "legacyIds": [
+        "fe:custard"
+      ]
+    },
+    {
+      "sheet": 8,
+      "row": 4,
+      "col": 3,
+      "id": "kb:milchreis",
+      "label": "Milchreis",
+      "category": "kuehlregal",
+      "emoji": "🍚",
+      "keywords": "milchreis milchreis grießbrei",
+      "promptDesc": "cozy low white cup filled with creamy glossy pearl-white rice pudding topped with warm cinnamon-dusted swirl",
+      "legacyIds": []
+    },
+    {
+      "sheet": 8,
+      "row": 4,
+      "col": 4,
+      "id": "kb:tiramisu",
+      "label": "Tiramisu",
+      "category": "kuehlregal",
+      "emoji": "🍰",
+      "keywords": "tiramisu tiramisu mousse au chocolat kühldessert",
+      "promptDesc": "neat small clear square glass dessert dish showing distinct dark espresso-sponge, snowy cream, and rich cocoa top layers",
+      "legacyIds": []
+    },
+    {
+      "sheet": 9,
+      "row": 0,
+      "col": 0,
+      "id": "kb:gouda",
+      "label": "Gouda",
+      "category": "kuehlregal",
+      "emoji": "🧀",
+      "keywords": "gouda gouda käse scheibenkäse schnittkäse butterkäse edamer maasdamer tilsiter",
+      "promptDesc": "neat fanned stack of four smooth pale golden-butter square cheese slices with thin warm wax edge",
+      "legacyIds": [
+        "fi:gouda"
+      ]
+    },
+    {
+      "sheet": 9,
+      "row": 0,
+      "col": 1,
+      "id": "kb:emmentaler",
+      "label": "Emmentaler",
+      "category": "kuehlregal",
+      "emoji": "🧀",
+      "keywords": "emmentaler emmentaler bergkäse schweizer käse",
+      "promptDesc": "classic chunky triangular warm golden cheese wedge packed with big playful round Swiss cheese holes",
+      "legacyIds": [
+        "fe:cheese-wedge"
+      ]
+    },
+    {
+      "sheet": 9,
+      "row": 0,
+      "col": 2,
+      "id": "kb:cheddar",
+      "label": "Cheddar",
+      "category": "kuehlregal",
+      "emoji": "🧀",
+      "keywords": "cheddar cheddar",
+      "promptDesc": "chunky sharp rectangular block of vivid glowing tangerine-orange cheddar cheese with clean cut corner",
+      "legacyIds": [
+        "fi:cheddar"
+      ]
+    },
+    {
+      "sheet": 9,
+      "row": 0,
+      "col": 3,
+      "id": "kb:parmesan",
+      "label": "Parmesan",
+      "category": "kuehlregal",
+      "emoji": "🧀",
+      "keywords": "parmesan parmesan grana padano pecorino hartkäse",
+      "promptDesc": "rugged crumbly ivory-gold hard triangular wedge of Parmigiano with dark amber textured rind along curved back",
+      "legacyIds": [
+        "fi:parmesan"
+      ]
+    },
+    {
+      "sheet": 9,
+      "row": 0,
+      "col": 4,
+      "id": "kb:mozzarella",
+      "label": "Mozzarella",
+      "category": "kuehlregal",
+      "emoji": "🧀",
+      "keywords": "mozzarella mozzarella",
+      "promptDesc": "pair of plump glossy pure pearly-white smooth mozzarella balls nestled over one pale green basil leaf",
+      "legacyIds": [
+        "fi:mozzarella"
+      ]
+    },
+    {
+      "sheet": 9,
+      "row": 1,
+      "col": 0,
+      "id": "kb:burrata",
+      "label": "Burrata",
+      "category": "kuehlregal",
+      "emoji": "🧀",
+      "keywords": "burrata burrata",
+      "promptDesc": "tied-knot pearly-white glossy mozzarella pouch gently torn open showing lush creamy stracciatella curds",
+      "legacyIds": []
+    },
+    {
+      "sheet": 9,
+      "row": 1,
+      "col": 1,
+      "id": "kb:feta",
+      "label": "Feta / Hirtenkäse",
+      "category": "kuehlregal",
+      "emoji": "🧀",
+      "keywords": "feta / hirtenkäse feta hirtenkäse schafskäse salzlakenkäse",
+      "promptDesc": "crisp square pure-white crumbly Greek feta cheese block with two neat diced white cubes resting beside it",
+      "legacyIds": [
+        "fi:feta"
+      ]
+    },
+    {
+      "sheet": 9,
+      "row": 1,
+      "col": 2,
+      "id": "kb:halloumi",
+      "label": "Halloumi / Grillkäse",
+      "category": "kuehlregal",
+      "emoji": "🧀",
+      "keywords": "halloumi / grillkäse halloumi grillkäse",
+      "promptDesc": "two thick warm golden rectangular halloumi cheese slabs embossed with appetizing dark toasted grill-stripes",
+      "legacyIds": []
+    },
+    {
+      "sheet": 9,
+      "row": 1,
+      "col": 3,
+      "id": "kb:camembert",
+      "label": "Camembert / Brie",
+      "category": "kuehlregal",
+      "emoji": "🧀",
+      "keywords": "camembert / brie camembert brie weichkäse",
+      "promptDesc": "round snowy-white velvety rind Brie wheel with one clean triangular slice slid slightly forward showing oozing pale butter interior",
+      "legacyIds": []
+    },
+    {
+      "sheet": 9,
+      "row": 1,
+      "col": 4,
+      "id": "kb:frischkaese",
+      "label": "Frischkäse",
+      "category": "kuehlregal",
+      "emoji": "🥣",
+      "keywords": "frischkäse frischkäse frischkase philadelphia",
+      "promptDesc": "wide oval crisp sky-blue spread tub open slightly showing smooth snowy whipped cream-cheese swirl",
+      "legacyIds": [
+        "fi:cream-cheese"
+      ]
+    },
+    {
+      "sheet": 9,
+      "row": 2,
+      "col": 0,
+      "id": "kb:huettenkaese",
+      "label": "Körniger Frischkäse",
+      "category": "kuehlregal",
+      "emoji": "🥣",
+      "keywords": "körniger frischkäse körniger frischkäse hüttenkäse huttenkase cottage cheese",
+      "promptDesc": "compact white dairy pot with bright emerald rim open at top revealing bumpy pearly-white cottage cheese curds",
+      "legacyIds": [
+        "fi:cottage-cheese"
+      ]
+    },
+    {
+      "sheet": 9,
+      "row": 2,
+      "col": 1,
+      "id": "kb:mascarpone",
+      "label": "Mascarpone",
+      "category": "kuehlregal",
+      "emoji": "🥣",
+      "keywords": "mascarpone mascarpone",
+      "promptDesc": "plump creamy-gold and deep-burgundy rim round Italian tub showing glossy ultra-smooth velvet ivory cream",
+      "legacyIds": [
+        "fi:mascarpone"
+      ]
+    },
+    {
+      "sheet": 9,
+      "row": 2,
+      "col": 2,
+      "id": "kb:ricotta",
+      "label": "Ricotta",
+      "category": "kuehlregal",
+      "emoji": "🥣",
+      "keywords": "ricotta ricotta",
+      "promptDesc": "tall ribbed soft pastel-blue basket cup holding fluffy light snowy-white granular Italian ricotta",
+      "legacyIds": [
+        "fi:ricotta"
+      ]
+    },
+    {
+      "sheet": 9,
+      "row": 2,
+      "col": 3,
+      "id": "kb:ziegenkaese",
+      "label": "Ziegenkäse",
+      "category": "kuehlregal",
+      "emoji": "🧀",
+      "keywords": "ziegenkäse ziegenkäse ziegenrolle chevre",
+      "promptDesc": "short snowy-white cylindrical goat cheese log with two crisp neat round medallion slices beside it",
+      "legacyIds": [
+        "fi:goat-cheese"
+      ]
+    },
+    {
+      "sheet": 9,
+      "row": 2,
+      "col": 4,
+      "id": "kb:gorgonzola",
+      "label": "Gorgonzola",
+      "category": "kuehlregal",
+      "emoji": "🧀",
+      "keywords": "gorgonzola gorgonzola roquefort blauschimmelkäse",
+      "promptDesc": "chunky ivory-cream cheese wedge marbled throughout with bold distinctive sapphire-blue cheese veins",
+      "legacyIds": []
+    },
+    {
+      "sheet": 9,
+      "row": 3,
+      "col": 0,
+      "id": "kb:reibekaese",
+      "label": "Reibekäse",
+      "category": "kuehlregal",
+      "emoji": "🧀",
+      "keywords": "reibekäse reibekäse gratinkäse streukäse pizzakäse geriebener käse",
+      "promptDesc": "compact puffed clear-window stand-up pouch packed with fluffy golden-yellow grated cheese shreds",
+      "legacyIds": []
+    },
+    {
+      "sheet": 9,
+      "row": 3,
+      "col": 1,
+      "id": "kb:schmelzkaese",
+      "label": "Schmelzkäse",
+      "category": "kuehlregal",
+      "emoji": "🧀",
+      "keywords": "schmelzkäse schmelzkäse toastkäse scheibletten streichkäse",
+      "promptDesc": "classic pale golden triangular foil-wrapped spreadable cheese wedge peeking cleanly from bright red wrapper band",
+      "legacyIds": []
+    },
+    {
+      "sheet": 9,
+      "row": 3,
+      "col": 2,
+      "id": "kb:obazda",
+      "label": "Obazda",
+      "category": "kuehlregal",
+      "emoji": "🥣",
+      "keywords": "obazda obazda bayrischer käseaufstrich",
+      "promptDesc": "cute rustic stoneware mini bowl filled with bright paprika-orange creamy cheese spread topped with thin red onion ring",
+      "legacyIds": []
+    },
+    {
+      "sheet": 9,
+      "row": 3,
+      "col": 3,
+      "id": "kb:hummus",
+      "label": "Hummus",
+      "category": "kuehlregal",
+      "emoji": "🥣",
+      "keywords": "hummus hummus humus kichererbsendip",
+      "promptDesc": "shallow terracotta-rimmed dish holding smooth warm sandy-beige hummus swirl drizzled with green olive oil and two chickpeas",
+      "legacyIds": []
+    },
+    {
+      "sheet": 9,
+      "row": 3,
+      "col": 4,
+      "id": "kb:tzatziki",
+      "label": "Tzatziki",
+      "category": "kuehlregal",
+      "emoji": "🥣",
+      "keywords": "tzatziki tzatziki zaziki",
+      "promptDesc": "shallow cobalt-blue-rimmed bowl holding crisp pure-white creamy tzatziki dotted with tiny emerald cucumber flecks",
+      "legacyIds": []
+    },
+    {
+      "sheet": 9,
+      "row": 4,
+      "col": 0,
+      "id": "kb:guacamole",
+      "label": "Guacamole",
+      "category": "kuehlregal",
+      "emoji": "🥑",
+      "keywords": "guacamole guacamole avocadodip",
+      "promptDesc": "cute dark charcoal mini bowl overflowing with chunky vibrant lime-green avocado guacamole and tiny red chili fleck",
+      "legacyIds": []
+    },
+    {
+      "sheet": 9,
+      "row": 4,
+      "col": 1,
+      "id": "kb:tofu",
+      "label": "Tofu",
+      "category": "kuehlregal",
+      "emoji": "🧊",
+      "keywords": "tofu tofu naturtofu seidentofu",
+      "promptDesc": "tidy neat pale creamy-ivory smooth rectangular tofu block cut cleanly into two plump stacked cubes",
+      "legacyIds": [
+        "ff:tofu"
+      ]
+    },
+    {
+      "sheet": 9,
+      "row": 4,
+      "col": 2,
+      "id": "kb:raeuchertofu",
+      "label": "Räuchertofu / Tempeh",
+      "category": "kuehlregal",
+      "emoji": "🧊",
+      "keywords": "räuchertofu / tempeh räuchertofu tempeh seitan",
+      "promptDesc": "firm warm roasted-caramel brown smoked tofu slab with crisp darker seared outer edge and angled slices",
+      "legacyIds": []
+    },
+    {
+      "sheet": 9,
+      "row": 4,
+      "col": 3,
+      "id": "kb:veggie-patty",
+      "label": "Veggie-Patty / Wurst",
+      "category": "kuehlregal",
+      "emoji": "🌱",
+      "keywords": "veggie-patty / wurst veggie vegan fleischersatz burger patty bratwurst",
+      "promptDesc": "plump seared golden-brown plant-based burger patty marked with bold grill stripes and crowned by crisp green leaf badge",
+      "legacyIds": []
+    },
+    {
+      "sheet": 9,
+      "row": 4,
+      "col": 4,
+      "id": "kb:falafel",
+      "label": "Falafel",
+      "category": "kuehlregal",
+      "emoji": "🧆",
+      "keywords": "falafel falafel kichererbsenbällchen",
+      "promptDesc": "trio of plump crispy golden-bronze textured falafel balls with one halved revealing vibrant herb-green chickpea interior",
+      "legacyIds": [
+        "fe:falafel"
+      ]
+    },
+    {
+      "sheet": 10,
+      "row": 0,
+      "col": 0,
+      "id": "kb:hackfleisch",
+      "label": "Hackfleisch",
+      "category": "fleisch",
+      "emoji": "🥩",
+      "keywords": "hackfleisch hackfleisch rinderhack schweinehack gemischt mett tatar",
+      "promptDesc": "compact black supermarket tray filled with neat mound of rich ruby-pink ribbed minced meat ribbons",
+      "legacyIds": []
+    },
+    {
+      "sheet": 10,
+      "row": 0,
+      "col": 1,
+      "id": "kb:haehnchenbrust",
+      "label": "Hähnchenbrust",
+      "category": "fleisch",
+      "emoji": "🍗",
+      "keywords": "hähnchenbrust hähnchen hähnchenbrust hühnchen geflügel filet",
+      "promptDesc": "two plump smooth rosy-peach raw chicken breast fillets lying neatly side by side",
+      "legacyIds": []
+    },
+    {
+      "sheet": 10,
+      "row": 0,
+      "col": 2,
+      "id": "kb:haehnchenkeule",
+      "label": "Hähnchenkeule",
+      "category": "fleisch",
+      "emoji": "🍗",
+      "keywords": "hähnchenkeule hähnchenkeule drumstick schenkel broilert",
+      "promptDesc": "plump glossy crispy amber-brown roasted chicken drumstick with clean bright white bone handle",
+      "legacyIds": [
+        "fe:poultry-leg"
+      ]
+    },
+    {
+      "sheet": 10,
+      "row": 0,
+      "col": 3,
+      "id": "kb:putenbrust",
+      "label": "Putenbrust",
+      "category": "fleisch",
+      "emoji": "🍗",
+      "keywords": "putenbrust pute putenbrust putenaufschnitt putenschnitzel",
+      "promptDesc": "three delicate overlapping thin oval slices of soft pale rose-cream turkey breast fillet",
+      "legacyIds": []
+    },
+    {
+      "sheet": 10,
+      "row": 0,
+      "col": 4,
+      "id": "kb:schnitzel",
+      "label": "Schnitzel",
+      "category": "fleisch",
+      "emoji": "🥩",
+      "keywords": "schnitzel schnitzel wienerschnitzel hähnchenschnitzel cordon bleu",
+      "promptDesc": "plump oval crispy golden-amber breaded schnitzel cutlet with one tiny bright lemon wedge corner",
+      "legacyIds": []
+    },
+    {
+      "sheet": 10,
+      "row": 1,
+      "col": 0,
+      "id": "kb:rindersteak",
+      "label": "Rindersteak",
+      "category": "fleisch",
+      "emoji": "🥩",
+      "keywords": "rindersteak steak rindersteak rumpsteak entrecote filet beef",
+      "promptDesc": "classic thick raw crimson-red marbled ribeye steak bordered by neat creamy ivory fat edge",
+      "legacyIds": [
+        "fe:cut-of-meat"
+      ]
+    },
+    {
+      "sheet": 10,
+      "row": 1,
+      "col": 1,
+      "id": "kb:gulasch",
+      "label": "Gulasch / Braten",
+      "category": "fleisch",
+      "emoji": "🥩",
+      "keywords": "gulasch / braten gulasch braten schwein rinderbraten fleischwürfel",
+      "promptDesc": "compact cluster of four plump raw deep-red cubed beef goulash pieces lightly marbled",
+      "legacyIds": []
+    },
+    {
+      "sheet": 10,
+      "row": 1,
+      "col": 2,
+      "id": "kb:schweinefilet",
+      "label": "Schweinefilet",
+      "category": "fleisch",
+      "emoji": "🥩",
+      "keywords": "schweinefilet schweinefilet kotelett lende pork chop",
+      "promptDesc": "classic bone-in pale coral-pink pork chop medallion with clean cream fat rim",
+      "legacyIds": []
+    },
+    {
+      "sheet": 10,
+      "row": 1,
+      "col": 3,
+      "id": "kb:kochschinken",
+      "label": "Kochschinken",
+      "category": "fleisch",
+      "emoji": "🥓",
+      "keywords": "kochschinken schinken kochschinken hinterschinken",
+      "promptDesc": "two softly rolled delicate rosy-pink cooked ham slices with clean white outer edge",
+      "legacyIds": []
+    },
+    {
+      "sheet": 10,
+      "row": 1,
+      "col": 4,
+      "id": "kb:rohschinken",
+      "label": "Rohschinken / Parma",
+      "category": "fleisch",
+      "emoji": "🥓",
+      "keywords": "rohschinken / parma rohschinken parmaschinken serrano schwarzwälder schinken",
+      "promptDesc": "wavy ribbon of rich deep ruby-mahogany cured prosciutto ham delicately marbled with crisp white fat",
+      "legacyIds": []
+    },
+    {
+      "sheet": 10,
+      "row": 2,
+      "col": 0,
+      "id": "kb:salami",
+      "label": "Salami",
+      "category": "fleisch",
+      "emoji": "🥓",
+      "keywords": "salami salami cervelat mettwurst",
+      "promptDesc": "fanned trio of vibrant crimson-red round salami slices dotted neatly with tiny white fat speckles",
+      "legacyIds": [
+        "fi:salami"
+      ]
+    },
+    {
+      "sheet": 10,
+      "row": 2,
+      "col": 1,
+      "id": "kb:bratwurst",
+      "label": "Bratwurst",
+      "category": "fleisch",
+      "emoji": "🌭",
+      "keywords": "bratwurst bratwurst rostbratwurst grillwurst",
+      "promptDesc": "pair of plump curved warm golden-brown seared grill sausages with crisp darker diagonal grill marks",
+      "legacyIds": []
+    },
+    {
+      "sheet": 10,
+      "row": 2,
+      "col": 2,
+      "id": "kb:wiener",
+      "label": "Wiener Würstchen",
+      "category": "fleisch",
+      "emoji": "🌭",
+      "keywords": "wiener würstchen wiener würstchen bockwurst frankfurter",
+      "promptDesc": "pair of noticeably slender, thin, elongated smooth glossy rosy-terracotta curved Vienna frankfurter sausages linked delicately at one end (much thinner than bratwurst)",
+      "legacyIds": [
+        "fe:hot-dog"
+      ]
+    },
+    {
+      "sheet": 10,
+      "row": 2,
+      "col": 3,
+      "id": "kb:weisswurst",
+      "label": "Weißwurst",
+      "category": "fleisch",
+      "emoji": "🌭",
+      "keywords": "weißwurst weißwurst weisswurst",
+      "promptDesc": "pair of plump smooth creamy pale-ivory Bavarian white sausages speckled faintly with green parsley",
+      "legacyIds": []
+    },
+    {
+      "sheet": 10,
+      "row": 2,
+      "col": 4,
+      "id": "kb:leberwurst",
+      "label": "Leberwurst",
+      "category": "fleisch",
+      "emoji": "🥓",
+      "keywords": "leberwurst leberwurst teewurst streichwurst",
+      "promptDesc": "cute chubby golden-wrapped tubular liverwurst sausage with neat slice cut off revealing rosy-tan interior",
+      "legacyIds": []
+    },
+    {
+      "sheet": 10,
+      "row": 3,
+      "col": 0,
+      "id": "kb:leberkaese",
+      "label": "Leberkäse",
+      "category": "fleisch",
+      "emoji": "🥓",
+      "keywords": "leberkäse leberkäse fleischkäse",
+      "promptDesc": "thick square warm pink-terracotta Bavarian meatloaf slab topped with shiny golden-brown baked crust",
+      "legacyIds": []
+    },
+    {
+      "sheet": 10,
+      "row": 3,
+      "col": 1,
+      "id": "kb:speck",
+      "label": "Speck / Bacon",
+      "category": "fleisch",
+      "emoji": "🥓",
+      "keywords": "speck / bacon speck bacon bauchspeck speckwürfel",
+      "promptDesc": "pair of wavy crispy glossy sizzling reddish-mahogany bacon strips with bright cream stripe ribbons",
+      "legacyIds": [
+        "fe:bacon"
+      ]
+    },
+    {
+      "sheet": 10,
+      "row": 3,
+      "col": 2,
+      "id": "kb:frikadellen",
+      "label": "Frikadellen",
+      "category": "fleisch",
+      "emoji": "🥩",
+      "keywords": "frikadellen frikadelle frikadellen bulette fleischpflanzerl köfte hackbällchen",
+      "promptDesc": "trio of plump round seared warm dark-brown meatballs with crisp textured crust",
+      "legacyIds": []
+    },
+    {
+      "sheet": 10,
+      "row": 3,
+      "col": 3,
+      "id": "kb:lachsfilet",
+      "label": "Lachsfilet",
+      "category": "fleisch",
+      "emoji": "🐟",
+      "keywords": "lachsfilet lachs lachsfilet salmon",
+      "promptDesc": "thick gorgeous vibrant coral-orange salmon fillet steak striped cleanly with crisp pearly white fat lines",
+      "legacyIds": [
+        "ff:salmon"
+      ]
+    },
+    {
+      "sheet": 10,
+      "row": 3,
+      "col": 4,
+      "id": "kb:raeucherlachs",
+      "label": "Räucherlachs",
+      "category": "fleisch",
+      "emoji": "🐟",
+      "keywords": "räucherlachs räucherlachs gravad lachs",
+      "promptDesc": "two glossy silky wavy deep coral-peach smoked salmon ribbons draped softly over tiny green dill sprig",
+      "legacyIds": []
+    },
+    {
+      "sheet": 10,
+      "row": 4,
+      "col": 0,
+      "id": "kb:thunfisch",
+      "label": "Thunfisch (Dose)",
+      "category": "fleisch",
+      "emoji": "🥫",
+      "keywords": "thunfisch (dose) thunfisch thunfischdose tuna",
+      "promptDesc": "low flat wide shiny silver-and-cobalt-blue ring-pull tuna tin can with bright cyan fish silhouette emblem (NO text)",
+      "legacyIds": [
+        "ff:tuna"
+      ]
+    },
+    {
+      "sheet": 10,
+      "row": 4,
+      "col": 1,
+      "id": "kb:forelle",
+      "label": "Fisch / Forelle",
+      "category": "fleisch",
+      "emoji": "🐟",
+      "keywords": "fisch / forelle fisch forelle kabeljau dorade seelachs zander makrele sardinen hering matjes",
+      "promptDesc": "single sleek plump shimmering silver-blue whole fish with crisp turquoise dorsal fin and gentle eye",
+      "legacyIds": [
+        "fe:fish"
+      ]
+    },
+    {
+      "sheet": 10,
+      "row": 4,
+      "col": 2,
+      "id": "kb:garnelen",
+      "label": "Garnelen / Shrimps",
+      "category": "fleisch",
+      "emoji": "🦐",
+      "keywords": "garnelen / shrimps garnele garnelen shrimps scampi krabben",
+      "promptDesc": "pair of plump curved glossy vibrant coral-pink peeled cooked shrimp tails",
+      "legacyIds": [
+        "fe:shrimp"
+      ]
+    },
+    {
+      "sheet": 10,
+      "row": 4,
+      "col": 3,
+      "id": "kb:tintenfisch",
+      "label": "Tintenfisch / Calamari",
+      "category": "fleisch",
+      "emoji": "🦑",
+      "keywords": "tintenfisch / calamari tintenfisch calamari oktopus krake",
+      "promptDesc": "trio of crispy pale-pearly calamari rings next to cute glossy coral-pink squid tail",
+      "legacyIds": [
+        "fe:squid"
+      ]
+    },
+    {
+      "sheet": 10,
+      "row": 4,
+      "col": 4,
+      "id": "kb:muscheln",
+      "label": "Muscheln",
+      "category": "fleisch",
+      "emoji": "🦪",
+      "keywords": "muscheln muschel muscheln miesmuscheln vongole austern",
+      "promptDesc": "pair of glossy deep indigo-blue mussel shells with one slightly open revealing warm golden orange meat",
+      "legacyIds": [
+        "fe:oyster"
+      ]
+    },
+    {
+      "sheet": 11,
+      "row": 0,
+      "col": 0,
+      "id": "kb:spaghetti",
+      "label": "Spaghetti",
+      "category": "vorrat",
+      "emoji": "🍝",
+      "keywords": "spaghetti spaghetti nudeln pasta tagliatelle linguine",
+      "promptDesc": "upright tidy sheaf of vibrant golden-yellow raw spaghetti sticks cinched around middle by tiny red band",
+      "legacyIds": [
+        "fe:spaghetti"
+      ]
+    },
+    {
+      "sheet": 11,
+      "row": 0,
+      "col": 1,
+      "id": "kb:penne",
+      "label": "Penne / Fusilli",
+      "category": "vorrat",
+      "emoji": "🍝",
+      "keywords": "penne / fusilli penne fusilli rigatoni farfalle makkaroni nudeln",
+      "promptDesc": "cluster of four plump golden-yellow ridged diagonal-cut penne tubes and corkscrew fusilli pasta shapes",
+      "legacyIds": []
+    },
+    {
+      "sheet": 11,
+      "row": 0,
+      "col": 2,
+      "id": "kb:lasagneplatten",
+      "label": "Lasagneplatten",
+      "category": "vorrat",
+      "emoji": "🍝",
+      "keywords": "lasagneplatten lasagne lasagneplatten cannelloni",
+      "promptDesc": "neat slightly fanned stack of three smooth golden-cream flat rectangular dry lasagna sheets",
+      "legacyIds": []
+    },
+    {
+      "sheet": 11,
+      "row": 0,
+      "col": 3,
+      "id": "kb:tortellini",
+      "label": "Tortellini / Ravioli",
+      "category": "vorrat",
+      "emoji": "🍝",
+      "keywords": "tortellini / ravioli tortellini ravioli maultaschen pelmeni",
+      "promptDesc": "trio of plump cozy ring-folded golden stuffed tortellini pasta pillows",
+      "legacyIds": []
+    },
+    {
+      "sheet": 11,
+      "row": 0,
+      "col": 4,
+      "id": "kb:gnocchi",
+      "label": "Gnocchi",
+      "category": "vorrat",
+      "emoji": "🥔",
+      "keywords": "gnocchi gnocchi schupfnudeln",
+      "promptDesc": "neat cluster of four plump oval soft ivory-gold ridged potato gnocchi pillows",
+      "legacyIds": [
+        "fe:dumpling"
+      ]
+    },
+    {
+      "sheet": 11,
+      "row": 1,
+      "col": 0,
+      "id": "kb:spaetzle",
+      "label": "Spätzle",
+      "category": "vorrat",
+      "emoji": "🍝",
+      "keywords": "spätzle spätzle knöpfle eierspätzle",
+      "promptDesc": "compact cheerful golden-yellow heaped mound of curled wavy Swabian spaetzle egg noodles",
+      "legacyIds": []
+    },
+    {
+      "sheet": 11,
+      "row": 1,
+      "col": 1,
+      "id": "kb:reis",
+      "label": "Basmatireis",
+      "category": "vorrat",
+      "emoji": "🍚",
+      "keywords": "basmatireis reis basmatireis jasminreis langkornreis risotto",
+      "promptDesc": "plump cozy burlap-cream stand-up rice sack open at top revealing pearly snowy-white long rice grains",
+      "legacyIds": [
+        "fe:cooked-rice"
+      ]
+    },
+    {
+      "sheet": 11,
+      "row": 1,
+      "col": 2,
+      "id": "kb:sushi",
+      "label": "Sushi-Reis / Box",
+      "category": "vorrat",
+      "emoji": "🍣",
+      "keywords": "sushi-reis / box sushi sushireis maki nigiri",
+      "promptDesc": "tidy duo of colorful glossy salmon nigiri and dark emerald nori maki roll showing crisp pink/avocado center",
+      "legacyIds": [
+        "fe:sushi"
+      ]
+    },
+    {
+      "sheet": 11,
+      "row": 1,
+      "col": 3,
+      "id": "kb:couscous",
+      "label": "Couscous",
+      "category": "vorrat",
+      "emoji": "🌾",
+      "keywords": "couscous couscous polenta hirse",
+      "promptDesc": "cute tiny ceramic white bowl piled high with sunny warm golden fluffy couscous grains",
+      "legacyIds": [
+        "fi:couscous"
+      ]
+    },
+    {
+      "sheet": 11,
+      "row": 1,
+      "col": 4,
+      "id": "kb:bulgur",
+      "label": "Bulgur",
+      "category": "vorrat",
+      "emoji": "🌾",
+      "keywords": "bulgur bulgur dinkel buchweizen graupen",
+      "promptDesc": "cute rustic tan ceramic bowl piled with warm amber-brown cracked wheat bulgur grains",
+      "legacyIds": []
+    },
+    {
+      "sheet": 11,
+      "row": 2,
+      "col": 0,
+      "id": "kb:quinoa",
+      "label": "Quinoa",
+      "category": "vorrat",
+      "emoji": "🌾",
+      "keywords": "quinoa quinoa amaranth",
+      "promptDesc": "neat low slate bowl overflowing with speckled ivory, red, and dark-brown tri-color quinoa seeds",
+      "legacyIds": [
+        "ff:quinoa"
+      ]
+    },
+    {
+      "sheet": 11,
+      "row": 2,
+      "col": 1,
+      "id": "kb:linsen",
+      "label": "Linsen",
+      "category": "vorrat",
+      "emoji": "🫘",
+      "keywords": "linsen linse linsen rote linsen berglinsen belugalinsen",
+      "promptDesc": "neat wooden mini scoop overflowing with vivid coral-orange smooth round red lentils",
+      "legacyIds": [
+        "ff:lentil"
+      ]
+    },
+    {
+      "sheet": 11,
+      "row": 2,
+      "col": 2,
+      "id": "kb:kichererbsen",
+      "label": "Kichererbsen",
+      "category": "vorrat",
+      "emoji": "🥫",
+      "keywords": "kichererbsen kichererbse kichererbsen dose chickpea",
+      "promptDesc": "compact golden-ochre tin can with bright cream label featuring two bold round beige chickpea emblems (NO text)",
+      "legacyIds": [
+        "ff:chickpea"
+      ]
+    },
+    {
+      "sheet": 11,
+      "row": 2,
+      "col": 3,
+      "id": "kb:kidneybohnen",
+      "label": "Kidneybohnen",
+      "category": "vorrat",
+      "emoji": "🫘",
+      "keywords": "kidneybohnen kidneybohnen bohnen schwarze bohnen weiße bohnen",
+      "promptDesc": "compact deep-burgundy tin can showing glossy curved ruby-red kidney bean emblem on label (NO text)",
+      "legacyIds": [
+        "fe:beans"
+      ]
+    },
+    {
+      "sheet": 11,
+      "row": 2,
+      "col": 4,
+      "id": "kb:mais-dose",
+      "label": "Mais (Dose)",
+      "category": "vorrat",
+      "emoji": "🥫",
+      "keywords": "mais (dose) dosenmais zuckermais mais dose",
+      "promptDesc": "low sunny golden-yellow tin can featuring bright corn-cob kernel emblem on crisp green band (NO text)",
+      "legacyIds": [
+        "fe:canned-food"
+      ]
+    },
+    {
+      "sheet": 11,
+      "row": 3,
+      "col": 0,
+      "id": "kb:passierte-tomaten",
+      "label": "Passierte Tomaten",
+      "category": "vorrat",
+      "emoji": "🍅",
+      "keywords": "passierte tomaten passierte tomaten passata tomatensauce bolognese arrabbiata",
+      "promptDesc": "tall bright tomato-red brick carton with white cap and single big glossy red tomato emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 11,
+      "row": 3,
+      "col": 1,
+      "id": "kb:dosentomaten",
+      "label": "Dosentomaten",
+      "category": "vorrat",
+      "emoji": "🥫",
+      "keywords": "dosentomaten dosentomaten gehackte tomaten geschälte tomaten stückige tomaten",
+      "promptDesc": "plump crimson-red soup tin can slightly open or showing plump red tomato trio emblem on cream band (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 11,
+      "row": 3,
+      "col": 2,
+      "id": "kb:tomatenmark",
+      "label": "Tomatenmark",
+      "category": "vorrat",
+      "emoji": "🍅",
+      "keywords": "tomatenmark tomatenmark",
+      "promptDesc": "classic squeezed bright red aluminum metal paste tube with crisp white screw cap and bold red tomato icon (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 11,
+      "row": 3,
+      "col": 3,
+      "id": "kb:kokosmilch",
+      "label": "Kokosmilch",
+      "category": "vorrat",
+      "emoji": "🥥",
+      "keywords": "kokosmilch kokosmilch dose coconut milk",
+      "promptDesc": "compact teal-and-white metal tin can with crisp white cracked coconut half emblem (NO text)",
+      "legacyIds": [
+        "fi:coconut-milk"
+      ]
+    },
+    {
+      "sheet": 11,
+      "row": 3,
+      "col": 4,
+      "id": "kb:sauerkraut",
+      "label": "Sauerkraut / Kimchi",
+      "category": "vorrat",
+      "emoji": "🥬",
+      "keywords": "sauerkraut / kimchi sauerkraut kimchi rotkohl glas",
+      "promptDesc": "plump clear glass jar filled tightly with golden-cream shredded sauerkraut topped with bright green lid",
+      "legacyIds": [
+        "fi:sauerkraut"
+      ]
+    },
+    {
+      "sheet": 11,
+      "row": 4,
+      "col": 0,
+      "id": "kb:pesto-verde",
+      "label": "Pesto Verde",
+      "category": "vorrat",
+      "emoji": "🫙",
+      "keywords": "pesto verde pesto pesto verde basilikumpesto genovese",
+      "promptDesc": "squat rounded clear glass jar brimming with rich bright emerald-green basil pesto and brushed gold lid",
+      "legacyIds": []
+    },
+    {
+      "sheet": 11,
+      "row": 4,
+      "col": 1,
+      "id": "kb:pesto-rosso",
+      "label": "Pesto Rosso",
+      "category": "vorrat",
+      "emoji": "🫙",
+      "keywords": "pesto rosso pesto rosso tomatenpesto bruschetta",
+      "promptDesc": "squat rounded clear glass jar brimming with glossy deep terracotta-red sun-dried tomato pesto and brass lid",
+      "legacyIds": []
+    },
+    {
+      "sheet": 11,
+      "row": 4,
+      "col": 2,
+      "id": "kb:ajvar",
+      "label": "Ajvar",
+      "category": "vorrat",
+      "emoji": "🫙",
+      "keywords": "ajvar ajvar paprikapaste",
+      "promptDesc": "tall slightly tapered glass jar filled with velvety vivid fiery-orange-red roasted pepper ajvar and red lid",
+      "legacyIds": []
+    },
+    {
+      "sheet": 11,
+      "row": 4,
+      "col": 3,
+      "id": "kb:ramen",
+      "label": "Ramen / Asia-Nudeln",
+      "category": "vorrat",
+      "emoji": "🍜",
+      "keywords": "ramen / asia-nudeln ramen glasnudeln reisnudeln soba udon mie nudeln instant",
+      "promptDesc": "neat wavy brick of golden dry curly ramen noodles resting behind bright red ceramic bowl with chopsticks",
+      "legacyIds": [
+        "fe:steaming-bowl"
+      ]
+    },
+    {
+      "sheet": 11,
+      "row": 4,
+      "col": 4,
+      "id": "kb:taco-shells",
+      "label": "Taco-Shells / Salsa",
+      "category": "vorrat",
+      "emoji": "🌮",
+      "keywords": "taco-shells / salsa taco tacos salsa nachos tex-mex fajita",
+      "promptDesc": "pair of crisp bright golden-yellow U-shaped hard corn taco shells with cheerful vibrant red salsa streak inside",
+      "legacyIds": [
+        "fe:taco"
+      ]
+    },
+    {
+      "sheet": 12,
+      "row": 0,
+      "col": 0,
+      "id": "kb:olivenoel",
+      "label": "Olivenöl",
+      "category": "backen",
+      "emoji": "🫒",
+      "keywords": "olivenöl olivenöl olivenol olive oil",
+      "promptDesc": "tall elegant dark emerald-green glass bottle with cork stopper, golden liquid sheen, and simple green olive-branch emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 0,
+      "col": 1,
+      "id": "kb:rapsoel",
+      "label": "Rapsöl / Speiseöl",
+      "category": "backen",
+      "emoji": "🫗",
+      "keywords": "rapsöl / speiseöl rapsöl sonnenblumenöl speiseöl bratöl leinöl kokosöl öl",
+      "promptDesc": "clear sleek bottle glowing with sunny bright golden-yellow cooking oil and vivid yellow sunflower emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 0,
+      "col": 2,
+      "id": "kb:sesamoel",
+      "label": "Sesamöl",
+      "category": "backen",
+      "emoji": "🫗",
+      "keywords": "sesamöl sesamöl asiaoel erdnussöl kürbiskernöl",
+      "promptDesc": "compact dark amber-bronze glass oil bottle with crisp red cap and small pale sesame seed emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 0,
+      "col": 3,
+      "id": "kb:balsamico",
+      "label": "Balsamico-Essig",
+      "category": "backen",
+      "emoji": "🫗",
+      "keywords": "balsamico-essig balsamico essig aceto rotweinessig",
+      "promptDesc": "rounded dark plum-obsidian glass vinegar bottle with glossy burgundy foil neck and purple grape-cluster emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 0,
+      "col": 4,
+      "id": "kb:apfelessig",
+      "label": "Apfelessig / Essig",
+      "category": "backen",
+      "emoji": "🫗",
+      "keywords": "apfelessig / essig apfelessig weißweinessig kräuteressig essigessenz",
+      "promptDesc": "clear glass bottle filled with glowing warm honey-amber vinegar topped with bright red cap and crisp red apple emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 1,
+      "col": 0,
+      "id": "kb:sojasauce",
+      "label": "Sojasauce",
+      "category": "backen",
+      "emoji": "🥢",
+      "keywords": "sojasauce sojasauce sojasoße soy sauce",
+      "promptDesc": "iconic teardrop-waisted dark espresso-black glass dispenser bottle with signature bright red pour cap (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 1,
+      "col": 1,
+      "id": "kb:teriyaki",
+      "label": "Teriyaki / Fischsauce",
+      "category": "backen",
+      "emoji": "🥢",
+      "keywords": "teriyaki / fischsauce teriyaki fischsauce austernsauce worcester maggi",
+      "promptDesc": "slim dark amber sauce bottle with bright golden-orange neck collar and simple sleek wave emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 1,
+      "col": 2,
+      "id": "kb:sriracha",
+      "label": "Chilisauce / Sriracha",
+      "category": "backen",
+      "emoji": "🌶️",
+      "keywords": "chilisauce / sriracha sriracha chilisauce tabasco sambal oelek harissa",
+      "promptDesc": "iconic tall fiery-scarlet squeeze bottle topped with distinctive bright emerald-green nozzle tip cap (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 1,
+      "col": 3,
+      "id": "kb:ketchup",
+      "label": "Ketchup",
+      "category": "backen",
+      "emoji": "🍅",
+      "keywords": "ketchup ketchup tomatenketchup",
+      "promptDesc": "plump upside-down glossy bright crimson-red squeeze bottle with white flip cap and clean red tomato silhouette (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 1,
+      "col": 4,
+      "id": "kb:mayonnaise",
+      "label": "Mayonnaise",
+      "category": "backen",
+      "emoji": "🫙",
+      "keywords": "mayonnaise mayonnaise mayo remoulade aioli salatcreme",
+      "promptDesc": "plump creamy-yellow wide squeeze bottle with bright royal-blue flip cap and clean golden egg emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 2,
+      "col": 0,
+      "id": "kb:senf",
+      "label": "Senf",
+      "category": "backen",
+      "emoji": "🌭",
+      "keywords": "senf senf dijonsenf süßer senf",
+      "promptDesc": "classic tilted bright canary-yellow squeeze tube with bold crimson-red screw cap and wavy golden stripe (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 2,
+      "col": 1,
+      "id": "kb:bbq-sauce",
+      "label": "BBQ-Sauce",
+      "category": "backen",
+      "emoji": "🔥",
+      "keywords": "bbq-sauce bbq grillsauce steaksoße",
+      "promptDesc": "chunky dark smoky-mahogany glass BBQ bottle with matte black cap and simple vivid orange flame emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 2,
+      "col": 2,
+      "id": "kb:currypaste",
+      "label": "Thai-Currypaste",
+      "category": "backen",
+      "emoji": "🌶️",
+      "keywords": "thai-currypaste currypaste rote currypaste grüne currypaste garam masala",
+      "promptDesc": "small rounded bright chili-red and gold-lidded spice paste jar featuring single bold emerald-lime leaf emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 2,
+      "col": 3,
+      "id": "kb:miso",
+      "label": "Miso-Paste",
+      "category": "backen",
+      "emoji": "🫙",
+      "keywords": "miso-paste miso misopaste",
+      "promptDesc": "low round warm chestnut-wood-style square-edged Japanese miso tub with rich amber-brown fermented paste peeking out (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 2,
+      "col": 4,
+      "id": "kb:wasabi",
+      "label": "Wasabi",
+      "category": "backen",
+      "emoji": "🥢",
+      "keywords": "wasabi wasabi meerrettich",
+      "promptDesc": "sleek small metallic tube squeezing out a bold vibrant neon chartreuse-green curly dollop of wasabi paste (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 3,
+      "col": 0,
+      "id": "kb:nori",
+      "label": "Nori-Blätter",
+      "category": "backen",
+      "emoji": "🍙",
+      "keywords": "nori-blätter nori algenblätter wakame sushi algen",
+      "promptDesc": "neat crisply stacked fan of three glossy ultra-dark jade-green square toasted seaweed nori sheets",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 3,
+      "col": 1,
+      "id": "kb:mehl",
+      "label": "Mehl",
+      "category": "backen",
+      "emoji": "🌾",
+      "keywords": "mehl mehl weizenmehl dinkelmehl roggenmehl volkornmehl speisestärke paniermehl semmelbrösel grieß",
+      "promptDesc": "plump standing soft creamy-white paper flour bag with warm terracotta-gold top fold and simple wheat-stalk emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 3,
+      "col": 2,
+      "id": "kb:zucker",
+      "label": "Zucker",
+      "category": "backen",
+      "emoji": "🧊",
+      "keywords": "zucker zucker rohrzucker brauner zucker gelierzucker hagelzucker xylit erythrit",
+      "promptDesc": "neat rectangular crisp sky-blue and snowy-white standing paper sugar packet with two sparkling white sugar cubes emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 3,
+      "col": 3,
+      "id": "kb:puderzucker",
+      "label": "Puderzucker",
+      "category": "backen",
+      "emoji": "🧁",
+      "keywords": "puderzucker puderzucker traubenzucker",
+      "promptDesc": "compact soft pastel-cyan paper pouch slightly open showing fluffy snow-white cloud powder puff",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 3,
+      "col": 4,
+      "id": "kb:backpulver",
+      "label": "Backpulver / Vanille",
+      "category": "backen",
+      "emoji": "🧁",
+      "keywords": "backpulver / vanille backpulver vanillezucker natron trockenhefe sahnesteif tortenguss puddingpulver gelatine",
+      "promptDesc": "two cute overlapping flat square colorful baking sachets (bright magenta-pink and sunny yellow) with tiny muffin star emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 4,
+      "col": 0,
+      "id": "kb:frischhefe",
+      "label": "Frischhefe",
+      "category": "kuehlregal",
+      "emoji": "🧊",
+      "keywords": "frischhefe hefe frischhefe würfelhefe",
+      "promptDesc": "tiny plump soft golden-sand beige square cube of fresh baking yeast half-peeled from crisp cream paper wrapper",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 4,
+      "col": 1,
+      "id": "kb:backkakao",
+      "label": "Backkakao",
+      "category": "backen",
+      "emoji": "🍫",
+      "keywords": "backkakao kakao backkakao kakaopulver trinkkakao",
+      "promptDesc": "tall rounded-rectangle rich warm chocolate-brown metal tin box with crisp cocoa-pod gold emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 4,
+      "col": 2,
+      "id": "kb:kuvertuere",
+      "label": "Kuvertüre / Schokodrops",
+      "category": "backen",
+      "emoji": "🍫",
+      "keywords": "kuvertüre / schokodrops kuvertüre kuverture schokodrops schokoraspel marzipan nougat",
+      "promptDesc": "tiny open terracotta-brown baking pouch spilling six glossy plump dark-chocolate teardrop baking chips",
+      "legacyIds": []
+    },
+    {
+      "sheet": 12,
+      "row": 4,
+      "col": 3,
+      "id": "kb:salz",
+      "label": "Salz",
+      "category": "backen",
+      "emoji": "🧂",
+      "keywords": "salz salz meersalz jodsalz spülsalz",
+      "promptDesc": "iconic plump bright sky-blue and snowy-white cylindrical salt shaker box with metallic silver pour spout (NO text)",
+      "legacyIds": [
+        "fe:salt"
+      ]
+    },
+    {
+      "sheet": 12,
+      "row": 4,
+      "col": 4,
+      "id": "kb:gewuerz",
+      "label": "Gewürze / Pfeffer",
+      "category": "backen",
+      "emoji": "🧂",
+      "keywords": "gewürze / pfeffer pfeffer paprikapulver curry zimt kurkuma kreuzkümmel muskat oregano majoran lorbeer gemüsebrühe brühe gewürz",
+      "promptDesc": "compact glass spice mill filled with glowing fiery-orange paprika and dark peppercorns topped with sleek wooden knob lid",
+      "legacyIds": []
+    },
+    {
+      "sheet": 13,
+      "row": 0,
+      "col": 0,
+      "id": "kb:haferflocken",
+      "label": "Haferflocken",
+      "category": "vorrat",
+      "emoji": "🥣",
+      "keywords": "haferflocken haferflocken porridge schmelzflocken",
+      "promptDesc": "plump soft sky-blue and warm-oat paper bag with neat open circle window revealing golden rolled oat flakes (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 13,
+      "row": 0,
+      "col": 1,
+      "id": "kb:muesli",
+      "label": "Müsli / Granola",
+      "category": "vorrat",
+      "emoji": "🥣",
+      "keywords": "müsli / granola müsli granola knuspermüsli müsli",
+      "promptDesc": "cheery rounded ceramic sky-blue breakfast bowl overflowing with chunky toasted golden granola clusters and ruby berries",
+      "legacyIds": []
+    },
+    {
+      "sheet": 13,
+      "row": 0,
+      "col": 2,
+      "id": "kb:cornflakes",
+      "label": "Cornflakes",
+      "category": "vorrat",
+      "emoji": "🥣",
+      "keywords": "cornflakes cornflakes cerealien frosties",
+      "promptDesc": "tall sleek sunny yellow-orange rectangular cereal box featuring bold glowing golden cereal-flake bowl emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 13,
+      "row": 0,
+      "col": 3,
+      "id": "kb:honig",
+      "label": "Honig",
+      "category": "vorrat",
+      "emoji": "🍯",
+      "keywords": "honig honig blütenhonig waldhonig imkerhonig",
+      "promptDesc": "plump hexagonal clear glass jar glowing with rich liquid golden-amber honey and cute wooden honey dipper cap",
+      "legacyIds": [
+        "fe:honey-pot"
+      ]
+    },
+    {
+      "sheet": 13,
+      "row": 0,
+      "col": 4,
+      "id": "kb:ahornsirup",
+      "label": "Ahornsirup",
+      "category": "vorrat",
+      "emoji": "🍁",
+      "keywords": "ahornsirup ahornsirup agavendicksaft zuckerrübensirup reisssirup",
+      "promptDesc": "classic chunky amber glass jug with cute tiny side loop handle filled with deep mahogany syrup and tiny maple-leaf emblem (NO text)",
+      "legacyIds": [
+        "ff:maple-syrup"
+      ],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 13,
+      "row": 1,
+      "col": 0,
+      "id": "kb:erdbeermarmelade",
+      "label": "Erdbeermarmelade",
+      "category": "vorrat",
+      "emoji": "🍓",
+      "keywords": "erdbeermarmelade marmelade konfitüre gelee himbeergelee erdbeermarmelade fruchtaufstrich",
+      "promptDesc": "cute plump rounded clear glass jam jar glowing vivid ruby-red with cheerful red-and-white gingham cloth lid",
+      "legacyIds": []
+    },
+    {
+      "sheet": 13,
+      "row": 1,
+      "col": 1,
+      "id": "kb:aprikosenmus",
+      "label": "Aprikosen-/Pflaumenmus",
+      "category": "vorrat",
+      "emoji": "🍑",
+      "keywords": "aprikosen-/pflaumenmus aprikosenmarmelade apfelmus pflaumenmus orangenmarmelade quittengelee",
+      "promptDesc": "cute plump rounded clear glass jam jar glowing bright warm amber-orange topped with golden metal twist lid",
+      "legacyIds": []
+    },
+    {
+      "sheet": 13,
+      "row": 1,
+      "col": 2,
+      "id": "kb:nuss-nougat",
+      "label": "Nuss-Nougat-Creme",
+      "category": "vorrat",
+      "emoji": "🍫",
+      "keywords": "nuss-nougat-creme nutella nuss-nougat-creme schokoaufstrich",
+      "promptDesc": "iconic stout curved clear glass jar filled with ultra-glossy deep milk-chocolate hazelnut cream and crisp white cap (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 13,
+      "row": 1,
+      "col": 3,
+      "id": "kb:erdnussbutter",
+      "label": "Erdnussbutter",
+      "category": "vorrat",
+      "emoji": "🥜",
+      "keywords": "erdnussbutter erdnussbutter erdnussmus peanut butter mandelmus",
+      "promptDesc": "plump clear round jar filled with rich warm golden-tan peanut butter topped with bright sunny-red cap (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 13,
+      "row": 1,
+      "col": 4,
+      "id": "kb:tahini",
+      "label": "Tahini / Sesammus",
+      "category": "vorrat",
+      "emoji": "🫙",
+      "keywords": "tahini / sesammus tahini sesammus cashewmus",
+      "promptDesc": "sleek smooth clear glass jar brimming with silky pale ivory-cream sesame paste and brushed bronze lid (NO text)",
+      "legacyIds": [
+        "fi:tahini"
+      ]
+    },
+    {
+      "sheet": 13,
+      "row": 2,
+      "col": 0,
+      "id": "kb:mandeln",
+      "label": "Mandeln",
+      "category": "tiefkuehl",
+      "emoji": "🌰",
+      "keywords": "mandeln mandel mandeln gemahlene mandeln mandelstifte mandelblättchen",
+      "promptDesc": "trio of plump smooth oval warm cinnamon-brown whole almonds with delicate longitudinal ridges",
+      "legacyIds": [
+        "ff:almond"
+      ]
+    },
+    {
+      "sheet": 13,
+      "row": 2,
+      "col": 1,
+      "id": "kb:walnuesse",
+      "label": "Walnüsse",
+      "category": "tiefkuehl",
+      "emoji": "🌰",
+      "keywords": "walnüsse walnuss walnüsse walnusskerne pecan pekannuss",
+      "promptDesc": "two plump grooved golden-tan walnut brain-shaped halves resting side by side",
+      "legacyIds": [
+        "ff:walnut",
+        "fi:pecans"
+      ]
+    },
+    {
+      "sheet": 13,
+      "row": 2,
+      "col": 2,
+      "id": "kb:haselnuesse",
+      "label": "Haselnüsse",
+      "category": "tiefkuehl",
+      "emoji": "🌰",
+      "keywords": "haselnüsse haselnuss haselnüsse gemahlene haselnüsse",
+      "promptDesc": "trio of glossy plump round warm chestnut-brown hazelnuts with pale creamy flat bottoms",
+      "legacyIds": [
+        "fi:hazelnuts"
+      ]
+    },
+    {
+      "sheet": 13,
+      "row": 2,
+      "col": 3,
+      "id": "kb:cashews",
+      "label": "Cashews",
+      "category": "tiefkuehl",
+      "emoji": "🥜",
+      "keywords": "cashews cashew cashews cashewkerne macadamia",
+      "promptDesc": "trio of smooth plump glossy pale-butter-ivory crescent-shaped cashew nuts",
+      "legacyIds": [
+        "fi:cashews",
+        "fi:macadamia"
+      ]
+    },
+    {
+      "sheet": 13,
+      "row": 2,
+      "col": 4,
+      "id": "kb:pistazien",
+      "label": "Pistazien",
+      "category": "tiefkuehl",
+      "emoji": "🥜",
+      "keywords": "pistazien pistazie pistazien",
+      "promptDesc": "trio of crisp half-cracked cream-shelled pistachios revealing vivid bright emerald-green nut kernels inside",
+      "legacyIds": [
+        "fi:pistachios"
+      ]
+    },
+    {
+      "sheet": 13,
+      "row": 3,
+      "col": 0,
+      "id": "kb:erdnuesse",
+      "label": "Erdnüsse",
+      "category": "tiefkuehl",
+      "emoji": "🥜",
+      "keywords": "erdnüsse erdnuss erdnüsse peanuts",
+      "promptDesc": "pair of classic bumpy warm sandy-tan figure-eight peanut shells with one cracked revealing glossy rosy kernels",
+      "legacyIds": [
+        "fe:peanuts"
+      ]
+    },
+    {
+      "sheet": 13,
+      "row": 3,
+      "col": 1,
+      "id": "kb:kerne",
+      "label": "Kürbis-/Sonnenblumenkerne",
+      "category": "tiefkuehl",
+      "emoji": "🌻",
+      "keywords": "kürbis-/sonnenblumenkerne kürbiskerne sonnenblumenkerne pinienkerne kokosraspel sesam mohn",
+      "promptDesc": "neat little overlapping scoop of flat vivid dark-emerald pumpkin seeds and striped golden sunflower seeds",
+      "legacyIds": [
+        "fi:pumpkin-seeds",
+        "fi:pine-nuts",
+        "fe:sunflower"
+      ]
+    },
+    {
+      "sheet": 13,
+      "row": 3,
+      "col": 2,
+      "id": "kb:chiasamen",
+      "label": "Chia-/Leinsamen",
+      "category": "tiefkuehl",
+      "emoji": "🌱",
+      "keywords": "chia-/leinsamen chiasamen chia leinsamen flohsamen",
+      "promptDesc": "tiny white ceramic spoon heaped with glossy speckled charcoal-blue chia seeds and warm bronze flaxseeds",
+      "legacyIds": [
+        "fi:chia-seeds",
+        "fi:flax-seeds"
+      ]
+    },
+    {
+      "sheet": 13,
+      "row": 3,
+      "col": 3,
+      "id": "kb:tk-pizza",
+      "label": "Tiefkühlpizza",
+      "category": "tiefkuehl",
+      "emoji": "🍕",
+      "keywords": "tiefkühlpizza pizza tiefkühlpizza tk-pizza salami pizza",
+      "promptDesc": "appetizing round crispy golden pizza angled slightly showing glossy tomato sauce, melted mozzarella, bright red salami, basil",
+      "legacyIds": [
+        "fe:pizza"
+      ]
+    },
+    {
+      "sheet": 13,
+      "row": 3,
+      "col": 4,
+      "id": "kb:pommes",
+      "label": "Pommes frites",
+      "category": "tiefkuehl",
+      "emoji": "🍟",
+      "keywords": "pommes frites pommes pommes frites kroketten wedges rösti",
+      "promptDesc": "bold ruby-red snack carton overflowing with crisp straight sunny golden-yellow French fries",
+      "legacyIds": [
+        "fe:french-fries"
+      ]
+    },
+    {
+      "sheet": 13,
+      "row": 4,
+      "col": 0,
+      "id": "kb:tk-erbsen",
+      "label": "TK-Erbsen / Gemüse",
+      "category": "tiefkuehl",
+      "emoji": "❄️",
+      "keywords": "tk-erbsen / gemüse tk-erbsen tk-gemüse tiefkühlgemüse spinat rahmspinat",
+      "promptDesc": "frosty cobalt-blue stand-up freezer pouch with crisp snowflake emblem and bright green peas bursting cleanly",
+      "legacyIds": []
+    },
+    {
+      "sheet": 13,
+      "row": 4,
+      "col": 1,
+      "id": "kb:tk-beeren",
+      "label": "TK-Beeren",
+      "category": "tiefkuehl",
+      "emoji": "❄️",
+      "keywords": "tk-beeren tk-beeren beerenmix tiefkühlbeeren",
+      "promptDesc": "frosty crisp icy-blue freezer pouch with glowing snowflake emblem and bright magenta raspberries & blueberries",
+      "legacyIds": []
+    },
+    {
+      "sheet": 13,
+      "row": 4,
+      "col": 2,
+      "id": "kb:fischstaebchen",
+      "label": "Fischstäbchen",
+      "category": "tiefkuehl",
+      "emoji": "🐟",
+      "keywords": "fischstäbchen fischstäbchen schlemmerfilet backfisch",
+      "promptDesc": "neat crisp trio of plump golden-amber crunchy rectangular breaded fish fingers with one showing flaky white fish inside",
+      "legacyIds": []
+    },
+    {
+      "sheet": 13,
+      "row": 4,
+      "col": 3,
+      "id": "kb:eiscreme",
+      "label": "Eiscreme-Becher",
+      "category": "tiefkuehl",
+      "emoji": "🍨",
+      "keywords": "eiscreme-becher eis eiscreme speiseeis sorbet eisbecher",
+      "promptDesc": "plump pastel-cream ice cream tub crowned with three plump scoops (strawberry pink, chocolate brown, vanilla cream)",
+      "legacyIds": [
+        "fe:ice-cream"
+      ]
+    },
+    {
+      "sheet": 13,
+      "row": 4,
+      "col": 4,
+      "id": "kb:eis-am-stiel",
+      "label": "Eis am Stiel",
+      "category": "tiefkuehl",
+      "emoji": "🍦",
+      "keywords": "eis am stiel stieleis magnum wassereis eis am stiel",
+      "promptDesc": "playful smooth glossy rich chocolate-dipped vanilla ice cream bar on neat curved pale wooden popsicle stick",
+      "legacyIds": []
+    },
+    {
+      "sheet": 14,
+      "row": 0,
+      "col": 0,
+      "id": "kb:schokolade",
+      "label": "Schokoladentafel",
+      "category": "snacks",
+      "emoji": "🍫",
+      "keywords": "schokoladentafel schokolade schokoladentafel vollmilch zartbitter milka ritter",
+      "promptDesc": "glossy rich deep milk-chocolate bar broken slightly diagonally revealing neat crisp square blocks emerging from gold foil",
+      "legacyIds": [
+        "fe:chocolate-bar"
+      ]
+    },
+    {
+      "sheet": 14,
+      "row": 0,
+      "col": 1,
+      "id": "kb:schokoriegel",
+      "label": "Schokoriegel",
+      "category": "snacks",
+      "emoji": "🍫",
+      "keywords": "schokoriegel schokoriegel riegel snickers mars twix kinderriegel",
+      "promptDesc": "plump glossy chocolate-coated candy bar bitten cleanly at end showing luscious caramel swirl and crisp nougat layer",
+      "legacyIds": []
+    },
+    {
+      "sheet": 14,
+      "row": 0,
+      "col": 2,
+      "id": "kb:kekse",
+      "label": "Kekse / Cookies",
+      "category": "snacks",
+      "emoji": "🍪",
+      "keywords": "kekse / cookies keks kekse cookie cookies",
+      "promptDesc": "pair of plump golden-brown round baked chocolate-chip cookies studded generously with chunky dark cocoa chips",
+      "legacyIds": [
+        "fe:cookie"
+      ]
+    },
+    {
+      "sheet": 14,
+      "row": 0,
+      "col": 3,
+      "id": "kb:butterkekse",
+      "label": "Butterkekse",
+      "category": "snacks",
+      "emoji": "🍪",
+      "keywords": "butterkekse butterkeks butterkekse leibniz waffeln spekulatius lebkuchen",
+      "promptDesc": "pair of classic crisp pale-golden scalloped rectangular butter biscuits with neat tiny baked pinholes",
+      "legacyIds": []
+    },
+    {
+      "sheet": 14,
+      "row": 0,
+      "col": 4,
+      "id": "kb:chips",
+      "label": "Kartoffelchips",
+      "category": "snacks",
+      "emoji": "🥔",
+      "keywords": "kartoffelchips chips kartoffelchips flips nachos",
+      "promptDesc": "plump glossy sunny crimson-and-gold snack pouch open slightly spilling five wavy crispy golden potato chips",
+      "legacyIds": []
+    },
+    {
+      "sheet": 14,
+      "row": 1,
+      "col": 0,
+      "id": "kb:tortilla-chips",
+      "label": "Tortilla-Chips / Nachos",
+      "category": "snacks",
+      "emoji": "🔺",
+      "keywords": "tortilla-chips / nachos nachos tortilla-chips tortillachips",
+      "promptDesc": "neat stack of crisp triangular toasted golden-amber corn nacho chips tipped slightly into tiny bright salsa dot",
+      "legacyIds": []
+    },
+    {
+      "sheet": 14,
+      "row": 1,
+      "col": 1,
+      "id": "kb:salzstangen",
+      "label": "Salzstangen / Cracker",
+      "category": "snacks",
+      "emoji": "🥨",
+      "keywords": "salzstangen / cracker salzstangen cracker tuc reiswaffeln maiswaffeln",
+      "promptDesc": "cute upright kraft snack cup packed with glossy dark-amber thin pretzel sticks dotted with tiny crisp white salt",
+      "legacyIds": []
+    },
+    {
+      "sheet": 14,
+      "row": 1,
+      "col": 2,
+      "id": "kb:popcorn",
+      "label": "Popcorn",
+      "category": "snacks",
+      "emoji": "🍿",
+      "keywords": "popcorn popcorn",
+      "promptDesc": "classic plump red-and-white vertical striped movie cup overflowing with fluffy sunny golden-white popped corn",
+      "legacyIds": [
+        "fe:popcorn"
+      ]
+    },
+    {
+      "sheet": 14,
+      "row": 1,
+      "col": 3,
+      "id": "kb:gummibaerchen",
+      "label": "Gummibärchen",
+      "category": "snacks",
+      "emoji": "🍬",
+      "keywords": "gummibärchen gummibärchen haribo fruchtgummi weingummi",
+      "promptDesc": "cheerful trio of cute glossy translucent gummy bears in vivid ruby-red, bright sunny-orange, and emerald-green",
+      "legacyIds": [
+        "fe:candy"
+      ]
+    },
+    {
+      "sheet": 14,
+      "row": 1,
+      "col": 4,
+      "id": "kb:lakritz",
+      "label": "Lakritz",
+      "category": "snacks",
+      "emoji": "⚫",
+      "keywords": "lakritz lakritz lakritze schnecke",
+      "promptDesc": "playful coiled glossy jet-black liquorice snail spiral with crisp silver-blue rim highlight for dark-mode clarity",
+      "legacyIds": []
+    },
+    {
+      "sheet": 14,
+      "row": 2,
+      "col": 0,
+      "id": "kb:bonbons",
+      "label": "Bonbons / Lutscher",
+      "category": "snacks",
+      "emoji": "🍭",
+      "keywords": "bonbons / lutscher bonbon bonbons lutscher kaubonbons kaugummi",
+      "promptDesc": "glossy swirl strawberry-red-and-white spiral round lollipop on crisp white stick",
+      "legacyIds": [
+        "fe:lollipop"
+      ]
+    },
+    {
+      "sheet": 14,
+      "row": 2,
+      "col": 1,
+      "id": "kb:studentenfutter",
+      "label": "Studentenfutter",
+      "category": "snacks",
+      "emoji": "🥜",
+      "keywords": "studentenfutter studentenfutter nussmix trail mix",
+      "promptDesc": "cheerful small kraft snack pouch revealing plump golden almonds, ruby cranberries, emerald pumpkin seeds, and dark raisins",
+      "legacyIds": []
+    },
+    {
+      "sheet": 14,
+      "row": 2,
+      "col": 2,
+      "id": "kb:muesliriegel",
+      "label": "Müsliriegel",
+      "category": "snacks",
+      "emoji": "🍫",
+      "keywords": "müsliriegel müsliriegel proteinriegel corny energieriegel",
+      "promptDesc": "chunky golden toasted oat granola bar drizzled with crisp dark-chocolate zigzags",
+      "legacyIds": []
+    },
+    {
+      "sheet": 14,
+      "row": 2,
+      "col": 3,
+      "id": "kb:wasser",
+      "label": "Mineralwasser",
+      "category": "getraenke",
+      "emoji": "💧",
+      "keywords": "mineralwasser wasser mineralwasser sprudel still medium",
+      "promptDesc": "sleek sparkling crystal-sky-blue transparent water bottle with bold royal-blue cap and crisp pale water-wave band (NO text)",
+      "legacyIds": [
+        "fe:droplet"
+      ]
+    },
+    {
+      "sheet": 14,
+      "row": 2,
+      "col": 4,
+      "id": "kb:apfelsaft",
+      "label": "Apfelsaft",
+      "category": "getraenke",
+      "emoji": "🧃",
+      "keywords": "apfelsaft apfelsaft apfelschorle saft",
+      "promptDesc": "tall clean drink carton glowing warm golden-amber with green screw cap and big bold red apple emblem (NO text)",
+      "legacyIds": [
+        "fe:beverage-box"
+      ]
+    },
+    {
+      "sheet": 14,
+      "row": 3,
+      "col": 0,
+      "id": "kb:orangensaft",
+      "label": "Orangensaft",
+      "category": "getraenke",
+      "emoji": "🧃",
+      "keywords": "orangensaft orangensaft osaft multivitamin saft",
+      "promptDesc": "tall clean bright sunny-orange drink carton with orange cap and big bold glossy citrus orange half emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 14,
+      "row": 3,
+      "col": 1,
+      "id": "kb:smoothie",
+      "label": "Smoothie",
+      "category": "getraenke",
+      "emoji": "🥤",
+      "keywords": "smoothie smoothie fruchtsaft",
+      "promptDesc": "cute chubby clear wide-mouth bottle brimming with vibrant glowing berry-magenta smoothie and cheerful green leaf cap",
+      "legacyIds": []
+    },
+    {
+      "sheet": 14,
+      "row": 3,
+      "col": 2,
+      "id": "kb:cola",
+      "label": "Cola / Limo",
+      "category": "getraenke",
+      "emoji": "🥤",
+      "keywords": "cola / limo cola fanta sprite limo limonade spezi mezomix",
+      "promptDesc": "classic sleek curved crimson-red soda can with sparkling condensation drops and crisp white fizz wave (NO text)",
+      "legacyIds": [
+        "fe:cup-with-straw"
+      ]
+    },
+    {
+      "sheet": 14,
+      "row": 3,
+      "col": 3,
+      "id": "kb:eistee",
+      "label": "Eistee",
+      "category": "getraenke",
+      "emoji": "🧊",
+      "keywords": "eistee eistee iced tea pfirsicheistee",
+      "promptDesc": "tall chilled golden-amber iced-tea glass bottle with sunny-yellow cap and crisp sliced lemon + mint leaf emblem (NO text)",
+      "legacyIds": [
+        "fi:bev-iced-tea"
+      ]
+    },
+    {
+      "sheet": 14,
+      "row": 3,
+      "col": 4,
+      "id": "kb:energy-drink",
+      "label": "Energy-Drink",
+      "category": "getraenke",
+      "emoji": "⚡",
+      "keywords": "energy-drink energy energydrink red bull",
+      "promptDesc": "slim tall metallic electric cobalt-blue and silver energy can featuring bold glowing golden lightning bolt emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 14,
+      "row": 4,
+      "col": 0,
+      "id": "kb:kaffee",
+      "label": "Kaffeebohnen / Kaffee",
+      "category": "getraenke",
+      "emoji": "☕",
+      "keywords": "kaffeebohnen / kaffee kaffee kaffeebohnen filterkaffee espresso",
+      "promptDesc": "plump warm espresso-brown standing foil coffee bag with gold valve badge and two bold roasted coffee beans emblem (NO text)",
+      "legacyIds": [
+        "fi:coffee",
+        "fi:bev-black-coffee"
+      ]
+    },
+    {
+      "sheet": 14,
+      "row": 4,
+      "col": 1,
+      "id": "kb:kaffeekapseln",
+      "label": "Kaffeekapseln",
+      "category": "getraenke",
+      "emoji": "☕",
+      "keywords": "kaffeekapseln kaffeekapseln kapseln kaffeepads pads",
+      "promptDesc": "trio of shiny jewel-toned metallic aluminum espresso pods in deep espresso-gold, emerald-green, and vibrant crimson-red",
+      "legacyIds": []
+    },
+    {
+      "sheet": 14,
+      "row": 4,
+      "col": 2,
+      "id": "kb:tee",
+      "label": "Tee / Teebeutel",
+      "category": "getraenke",
+      "emoji": "🍵",
+      "keywords": "tee / teebeutel tee kräutertee früchtetee schwarzer tee kamillentee pfefferminztee",
+      "promptDesc": "cozy pastel-cream tea box beside crisp square paper tea bag dangling tiny emerald herb tag",
+      "legacyIds": [
+        "fi:bev-black-tea",
+        "fe:teacup-without-handle"
+      ]
+    },
+    {
+      "sheet": 14,
+      "row": 4,
+      "col": 3,
+      "id": "kb:matcha",
+      "label": "Matcha / Grüntee",
+      "category": "getraenke",
+      "emoji": "🍵",
+      "keywords": "matcha / grüntee matcha grüntee grüner tee",
+      "promptDesc": "cute matte ceramic bowl filled with vivid luminous jade-green frothy matcha tea alongside tiny bamboo whisk",
+      "legacyIds": [
+        "fi:bev-green-tea",
+        "fi:bev-matcha-latte"
+      ]
+    },
+    {
+      "sheet": 14,
+      "row": 4,
+      "col": 4,
+      "id": "kb:bier",
+      "label": "Bier",
+      "category": "getraenke",
+      "emoji": "🍺",
+      "keywords": "bier bier pils weizen radler alkoholfrei",
+      "promptDesc": "classic plump amber-brown glass beer bottle with shiny gold crown cap and clean golden wheat-barley emblem (NO text)",
+      "legacyIds": [
+        "fe:beer-mug"
+      ]
+    },
+    {
+      "sheet": 15,
+      "row": 0,
+      "col": 0,
+      "id": "kb:rotwein",
+      "label": "Rotwein",
+      "category": "getraenke",
+      "emoji": "🍷",
+      "keywords": "rotwein rotwein wein glühwein",
+      "promptDesc": "classic sleek deep obsidian-green wine bottle with ruby-crimson foil capsule and rich burgundy grape emblem (NO text)",
+      "legacyIds": [
+        "fe:wine-glass"
+      ]
+    },
+    {
+      "sheet": 15,
+      "row": 0,
+      "col": 1,
+      "id": "kb:weisswein",
+      "label": "Weißwein",
+      "category": "getraenke",
+      "emoji": "🥂",
+      "keywords": "weißwein weißwein weisswein wein rosé",
+      "promptDesc": "tall slender translucent pale emerald wine bottle glowing soft pale straw-gold with crisp silver foil capsule (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 0,
+      "col": 2,
+      "id": "kb:sekt",
+      "label": "Sekt / Prosecco",
+      "category": "getraenke",
+      "emoji": "🍾",
+      "keywords": "sekt / prosecco sekt prosecco champagner",
+      "promptDesc": "plump proud dark-green sparkling champagne bottle with gleaming gold foil top and tiny golden celebration bubbles",
+      "legacyIds": [
+        "fe:bottle-with-popping-cork"
+      ]
+    },
+    {
+      "sheet": 15,
+      "row": 0,
+      "col": 3,
+      "id": "kb:spirituose",
+      "label": "Spirituose / Gin",
+      "category": "getraenke",
+      "emoji": "🍸",
+      "keywords": "spirituose / gin gin rum wodka whisky likör schnaps",
+      "promptDesc": "stylish chunky crystal-clear square glass spirits bottle filled with turquoise-tinted botanical spirit and warm wood stopper",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 0,
+      "col": 4,
+      "id": "kb:sirup",
+      "label": "Sirup / Aperitif",
+      "category": "getraenke",
+      "emoji": "🍹",
+      "keywords": "sirup / aperitif sirup holundersirup aperol grenadine",
+      "promptDesc": "sleek slender glass bottle glowing bright glowing sunset-coral aperitif orange with bright golden cap",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 1,
+      "col": 0,
+      "id": "kb:handseife",
+      "label": "Handseife",
+      "category": "drogerie",
+      "emoji": "🧴",
+      "keywords": "handseife seife handseife flüssigseife",
+      "promptDesc": "plump rounded translucent pearl-aqua liquid hand soap bottle topped with crisp matte white pump dispenser",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 1,
+      "col": 1,
+      "id": "kb:duschgel",
+      "label": "Duschgel",
+      "category": "drogerie",
+      "emoji": "🧴",
+      "keywords": "duschgel duschgel dusche bodywash",
+      "promptDesc": "sleek curvy ocean-turquoise flip-cap shower gel bottle featuring crisp bright white splash-drop emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 1,
+      "col": 2,
+      "id": "kb:shampoo",
+      "label": "Shampoo",
+      "category": "drogerie",
+      "emoji": "🧴",
+      "keywords": "shampoo shampoo spülung haarkur haarspray haargel",
+      "promptDesc": "tall elegant soft coral-rose hair shampoo bottle with brushed silver cap and simple glossy golden shine-drop emblem (NO text)",
+      "legacyIds": [
+        "fe:lotion-bottle"
+      ]
+    },
+    {
+      "sheet": 15,
+      "row": 1,
+      "col": 3,
+      "id": "kb:zahnpasta",
+      "label": "Zahnpasta",
+      "category": "drogerie",
+      "emoji": "🪥",
+      "keywords": "zahnpasta zahnpasta zahncreme mundspülung",
+      "promptDesc": "classic glossy crisp white-and-mint toothpaste tube standing angled with vivid turquoise-and-red stripe wave (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 1,
+      "col": 4,
+      "id": "kb:zahnbuerste",
+      "label": "Zahnbürste",
+      "category": "drogerie",
+      "emoji": "🪥",
+      "keywords": "zahnbürste zahnbürste zahnbürstenkopf zahnseide",
+      "promptDesc": "sleek diagonal modern electric-teal toothbrush featuring crisp snowy-white-and-sky-blue tufted bristles",
+      "legacyIds": [
+        "fe:toothbrush"
+      ]
+    },
+    {
+      "sheet": 15,
+      "row": 2,
+      "col": 0,
+      "id": "kb:deo",
+      "label": "Deo",
+      "category": "drogerie",
+      "emoji": "🧴",
+      "keywords": "deo deo deodorant antitranspirant",
+      "promptDesc": "sleek slim matte midnight-blue aerosol spray deodorant bottle with crisp icy-silver nozzle cap (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 2,
+      "col": 1,
+      "id": "kb:creme",
+      "label": "Creme / Lotion",
+      "category": "drogerie",
+      "emoji": "🧴",
+      "keywords": "creme / lotion creme gesichtscreme bodylotion handcreme nivea",
+      "promptDesc": "iconic low round matte royal-blue aluminum skin cream tin jar with crisp white circular bevel rim (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 2,
+      "col": 2,
+      "id": "kb:sonnencreme",
+      "label": "Sonnencreme",
+      "category": "drogerie",
+      "emoji": "☀️",
+      "keywords": "sonnencreme sonnencreme sonnenmilch sonnenschutz",
+      "promptDesc": "plump sunny bright amber-yellow upside-down flip-top sunscreen bottle with cheerful bold radiant sun emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 2,
+      "col": 3,
+      "id": "kb:rasierer",
+      "label": "Rasierer",
+      "category": "drogerie",
+      "emoji": "🪒",
+      "keywords": "rasierer rasierer rasierklingen rasierschaum",
+      "promptDesc": "sleek ergonomic charcoal-and-bright-emerald cartridge safety razor angled cleanly",
+      "legacyIds": [
+        "fe:razor"
+      ]
+    },
+    {
+      "sheet": 15,
+      "row": 2,
+      "col": 4,
+      "id": "kb:wattepads",
+      "label": "Wattepads",
+      "category": "drogerie",
+      "emoji": "☁️",
+      "keywords": "wattepads wattepads wattestäbchen abschminktücher",
+      "promptDesc": "tidy neat stacked cylinder of fluffy pure snowy-white soft quilted cotton makeup pads with soft lavender ribbon tie",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 3,
+      "col": 0,
+      "id": "kb:taschentuecher",
+      "label": "Taschentücher",
+      "category": "drogerie",
+      "emoji": "🧻",
+      "keywords": "taschentücher taschentücher tempo kosmetiktücher",
+      "promptDesc": "compact cute rounded pastel sky-blue tissue box with two fluffy white crisp paper tissues fluttering cleanly out top",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 3,
+      "col": 1,
+      "id": "kb:damenhygiene",
+      "label": "Damenhygiene",
+      "category": "drogerie",
+      "emoji": "🌸",
+      "keywords": "damenhygiene tampons binden slipeinlagen hygiene",
+      "promptDesc": "compact soft pastel-blush-pink hygiene pack featuring delicate crisp white blossom emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 3,
+      "col": 2,
+      "id": "kb:pflaster",
+      "label": "Pflaster / Verband",
+      "category": "drogerie",
+      "emoji": "🩹",
+      "keywords": "pflaster / verband pflaster verband verbandsmaterial desinfektion",
+      "promptDesc": "single plump classic warm-sand adhesive bandage strip angled diagonally showing crisp white center pad",
+      "legacyIds": [
+        "fe:adhesive-bandage"
+      ]
+    },
+    {
+      "sheet": 15,
+      "row": 3,
+      "col": 3,
+      "id": "kb:vitamine",
+      "label": "Vitamine / Tabletten",
+      "category": "drogerie",
+      "emoji": "💊",
+      "keywords": "vitamine / tabletten vitamine tabletten magnesium ibuprofen medizin",
+      "promptDesc": "neat cheerful two-tone glossy coral-red and pure snowy-white medicine capsule pair next to small orange vitamin tablet",
+      "legacyIds": [
+        "fe:pill"
+      ]
+    },
+    {
+      "sheet": 15,
+      "row": 3,
+      "col": 4,
+      "id": "kb:lippenbalsam",
+      "label": "Lippenbalsam",
+      "category": "drogerie",
+      "emoji": "💄",
+      "keywords": "lippenbalsam lippenbalsam labello lippenpflege",
+      "promptDesc": "cute chunky royal-blue bullet-shaped lip balm stick twisted open showing creamy pearl-white balm dome",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 4,
+      "col": 0,
+      "id": "kb:windeln",
+      "label": "Windeln",
+      "category": "drogerie",
+      "emoji": "👶",
+      "keywords": "windeln windel windeln pampers",
+      "promptDesc": "single plump crisp folded snowy-white baby diaper with soft sky-blue waist tabs and tiny yellow star dot",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 4,
+      "col": 1,
+      "id": "kb:feuchttuecher",
+      "label": "Feuchttücher",
+      "category": "drogerie",
+      "emoji": "👶",
+      "keywords": "feuchttücher feuchttücher babytücher",
+      "promptDesc": "soft pastel mint-green rectangular baby wipes pack with crisp white snap flip lid and tiny water-drop emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 4,
+      "col": 2,
+      "id": "kb:babybrei",
+      "label": "Babybrei",
+      "category": "drogerie",
+      "emoji": "🍼",
+      "keywords": "babybrei babybrei gläschen babynahrung",
+      "promptDesc": "cute stout mini clear glass baby food jar glowing warm sunny carrot-orange with bright sky-blue metal lid (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 4,
+      "col": 3,
+      "id": "kb:babymilch",
+      "label": "Babymilchpulver",
+      "category": "drogerie",
+      "emoji": "🍼",
+      "keywords": "babymilchpulver babymilch pre-milch milchpulver",
+      "promptDesc": "plump soft pastel sky-blue cylindrical formula tin with crisp white rim and tiny golden baby-moon emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 15,
+      "row": 4,
+      "col": 4,
+      "id": "kb:babyflasche",
+      "label": "Babyflasche",
+      "category": "drogerie",
+      "emoji": "🍼",
+      "keywords": "babyflasche babyflasche schnuller fläschchen",
+      "promptDesc": "cute rounded clear baby milk bottle filled with snowy warm milk topped with pastel coral ring and golden silicone nipple",
+      "legacyIds": [
+        "fe:baby-bottle"
+      ]
+    },
+    {
+      "sheet": 16,
+      "row": 0,
+      "col": 0,
+      "id": "kb:toilettenpapier",
+      "label": "Toilettenpapier",
+      "category": "haushalt",
+      "emoji": "🧻",
+      "keywords": "toilettenpapier toilettenpapier klopapier wc-papier",
+      "promptDesc": "single plump snowy-white soft quilted toilet paper roll showing neat brown inner cardboard tube and gently unfurled end",
+      "legacyIds": [
+        "fe:roll-of-paper"
+      ]
+    },
+    {
+      "sheet": 16,
+      "row": 0,
+      "col": 1,
+      "id": "kb:kuechenrolle",
+      "label": "Küchenrolle",
+      "category": "haushalt",
+      "emoji": "🧻",
+      "keywords": "küchenrolle küchenrolle zewa haushaltstuch",
+      "promptDesc": "tall crisp snowy-white embossed kitchen paper towel roll with subtle bright sky-blue wave edge pattern",
+      "legacyIds": []
+    },
+    {
+      "sheet": 16,
+      "row": 0,
+      "col": 2,
+      "id": "kb:spuelmittel",
+      "label": "Spülmittel",
+      "category": "haushalt",
+      "emoji": "🫧",
+      "keywords": "spülmittel spülmittel spüli spulmittel",
+      "promptDesc": "plump bright emerald-green glossy dish soap squeeze bottle with crisp yellow pull cap and playful sparkling soap bubbles",
+      "legacyIds": []
+    },
+    {
+      "sheet": 16,
+      "row": 0,
+      "col": 3,
+      "id": "kb:spuelmaschinentabs",
+      "label": "Spülmaschinentabs",
+      "category": "haushalt",
+      "emoji": "🫧",
+      "keywords": "spülmaschinentabs spülmaschinentabs spülmaschinentab geschirrspültabs pods",
+      "promptDesc": "iconic crisp rounded rectangular three-chamber dishwasher pod tablet (icy cyan, emerald green, bold ruby-red center ball)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 16,
+      "row": 0,
+      "col": 4,
+      "id": "kb:klarspueler",
+      "label": "Klarspüler / Spülsalz",
+      "category": "haushalt",
+      "emoji": "✨",
+      "keywords": "klarspüler / spülsalz klarspüler geschirrspülsalz spülmaschinensalz",
+      "promptDesc": "sleek sparkling cobalt-sapphire-blue angled rinse-aid bottle with crisp silver diamond-shine emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 16,
+      "row": 1,
+      "col": 0,
+      "id": "kb:waschmittel",
+      "label": "Waschmittel",
+      "category": "haushalt",
+      "emoji": "🧺",
+      "keywords": "waschmittel waschmittel vollwaschmittel colorwaschmittel feinwaschmittel",
+      "promptDesc": "sturdy bold royal-blue laundry detergent jug with big side loop handle, bright red measuring cap, white swirl emblem (NO text)",
+      "legacyIds": [],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 16,
+      "row": 1,
+      "col": 1,
+      "id": "kb:weichspueler",
+      "label": "Weichspüler",
+      "category": "haushalt",
+      "emoji": "🌸",
+      "keywords": "weichspüler weichspüler hygienespüler fleckentferner",
+      "promptDesc": "curvy plump soft pastel-lavender fabric softener bottle topped with pearl-white cap and large white fluffy flower emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 16,
+      "row": 1,
+      "col": 2,
+      "id": "kb:allzweckreiniger",
+      "label": "Allzweck-/Glasreiniger",
+      "category": "haushalt",
+      "emoji": "🫧",
+      "keywords": "allzweck-/glasreiniger reiniger allzweckreiniger glasreiniger badreiniger essigreiniger putzmittel",
+      "promptDesc": "sleek translucent electric-cyan trigger-spray glass cleaner bottle with crisp white spray-gun nozzle head (NO text)",
+      "legacyIds": [],
+      "punchInnerWhite": true
+    },
+    {
+      "sheet": 16,
+      "row": 1,
+      "col": 3,
+      "id": "kb:wc-reiniger",
+      "label": "WC-Reiniger",
+      "category": "haushalt",
+      "emoji": "🚽",
+      "keywords": "wc-reiniger wc-reiniger wc-stein wc ente abflussreiniger entkalker",
+      "promptDesc": "iconic bright canary-yellow angled duck-neck toilet cleaner bottle with bright red safety cap (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 16,
+      "row": 1,
+      "col": 4,
+      "id": "kb:schwamm",
+      "label": "Schwamm / Lappen",
+      "category": "haushalt",
+      "emoji": "🧽",
+      "keywords": "schwamm / lappen schwamm schwammtuch putzlappen mikrofasertuch",
+      "promptDesc": "plump classic bright sunny-yellow porous foam cleaning sponge topped with crisp forest-green abrasive scrub pad",
+      "legacyIds": [
+        "fe:sponge"
+      ]
+    },
+    {
+      "sheet": 16,
+      "row": 2,
+      "col": 0,
+      "id": "kb:muellbeutel",
+      "label": "Müllbeutel",
+      "category": "haushalt",
+      "emoji": "🗑️",
+      "keywords": "müllbeutel müllbeutel müllsack mülltüte",
+      "promptDesc": "neat rolled cylinder of glossy deep slate-grey heavy-duty trash bags tied with bright crimson drawstring ribbon",
+      "legacyIds": []
+    },
+    {
+      "sheet": 16,
+      "row": 2,
+      "col": 1,
+      "id": "kb:alufolie",
+      "label": "Alufolie / Frischhaltefolie",
+      "category": "haushalt",
+      "emoji": "🧻",
+      "keywords": "alufolie / frischhaltefolie alufolie frischhaltefolie",
+      "promptDesc": "sleek gleaming metallic chrome-silver aluminum foil roll peeking out of slender crisp sky-blue rectangular dispenser box (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 16,
+      "row": 2,
+      "col": 2,
+      "id": "kb:backpapier",
+      "label": "Backpapier",
+      "category": "haushalt",
+      "emoji": "🧻",
+      "keywords": "backpapier backpapier butterbrotpapier",
+      "promptDesc": "sleek warm toasted-parchment tan baking paper roll partly unrolled showing crisp wavy matte sheet",
+      "legacyIds": []
+    },
+    {
+      "sheet": 16,
+      "row": 2,
+      "col": 3,
+      "id": "kb:gefrierbeutel",
+      "label": "Gefrierbeutel",
+      "category": "haushalt",
+      "emoji": "🧊",
+      "keywords": "gefrierbeutel gefrierbeutel zipperbeutel frischhaltebeutel",
+      "promptDesc": "clean transparent zipper freezer bag with bold glowing royal-blue interlocking seal rail and crisp snowflake corner",
+      "legacyIds": []
+    },
+    {
+      "sheet": 16,
+      "row": 2,
+      "col": 4,
+      "id": "kb:katzenfutter",
+      "label": "Katzenfutter",
+      "category": "haushalt",
+      "emoji": "🐱",
+      "keywords": "katzenfutter katzenfutter katzenleckerli",
+      "promptDesc": "plump coral-pink metallic cat food pouch/tin can featuring bold cute crisp white cat-face silhouette emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 16,
+      "row": 3,
+      "col": 0,
+      "id": "kb:katzenstreu",
+      "label": "Katzenstreu",
+      "category": "haushalt",
+      "emoji": "🐱",
+      "keywords": "katzenstreu katzenstreu",
+      "promptDesc": "heavy sturdy sandy-beige standing sack with bright turquoise handle stripe and crisp white paw-print emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 16,
+      "row": 3,
+      "col": 1,
+      "id": "kb:hundefutter",
+      "label": "Hundefutter",
+      "category": "haushalt",
+      "emoji": "🐶",
+      "keywords": "hundefutter hundefutter hundeleckerli",
+      "promptDesc": "plump warm caramel-amber dog food tin can featuring bold crisp white bone emblem (NO text)",
+      "legacyIds": []
+    },
+    {
+      "sheet": 16,
+      "row": 3,
+      "col": 2,
+      "id": "kb:hundeleckerli",
+      "label": "Hundeleckerli",
+      "category": "haushalt",
+      "emoji": "🦴",
+      "keywords": "hundeleckerli hundeleckerli kauknochen knochen",
+      "promptDesc": "classic plump creamy-golden oven-baked dog biscuit bone snack angled playfully",
+      "legacyIds": [
+        "fe:bone"
+      ]
+    },
+    {
+      "sheet": 16,
+      "row": 3,
+      "col": 3,
+      "id": "kb:blumen",
+      "label": "Blumen / Pflanze",
+      "category": "haushalt",
+      "emoji": "💐",
+      "keywords": "blumen / pflanze blumen blumenstrauß pflanze topfpflanze rosen tulpen",
+      "promptDesc": "cheerful compact rounded bouquet of three vivid tulips (coral-red, sunny-yellow, soft-pink) in crisp kraft cone wrap",
+      "legacyIds": [
+        "fe:bouquet"
+      ]
+    },
+    {
+      "sheet": 16,
+      "row": 3,
+      "col": 4,
+      "id": "kb:kerze",
+      "label": "Kerze / Teelichter",
+      "category": "haushalt",
+      "emoji": "🕯️",
+      "keywords": "kerze / teelichter kerze kerzen teelichter duftkerze",
+      "promptDesc": "plump smooth warm cream wax pillar candle with bright glowing amber-yellow flame and cozy soft glass holder",
+      "legacyIds": [
+        "fe:candle"
+      ]
+    },
+    {
+      "sheet": 16,
+      "row": 4,
+      "col": 0,
+      "id": "kb:batterien",
+      "label": "Batterien",
+      "category": "haushalt",
+      "emoji": "🔋",
+      "keywords": "batterien batterie batterien aa aaa akku",
+      "promptDesc": "pair of plump crisp copper-gold-and-black cylindrical AA batteries standing side by side with shiny metallic tips",
+      "legacyIds": [
+        "fe:battery"
+      ]
+    },
+    {
+      "sheet": 16,
+      "row": 4,
+      "col": 1,
+      "id": "kb:gluehbirne",
+      "label": "Glühbirne / LED",
+      "category": "haushalt",
+      "emoji": "💡",
+      "keywords": "glühbirne / led glühbirne led lampe leuchtmittel",
+      "promptDesc": "classic plump glowing warm sunny-yellow pear-shaped light bulb with crisp silver screw base",
+      "legacyIds": [
+        "fe:light-bulb"
+      ]
+    },
+    {
+      "sheet": 16,
+      "row": 4,
+      "col": 2,
+      "id": "kb:grillkohle",
+      "label": "Grillkohle / Feuer",
+      "category": "haushalt",
+      "emoji": "🔥",
+      "keywords": "grillkohle / feuer grillkohle grillanzünder feuerzeug streichhölzer",
+      "promptDesc": "cute plump bright coral-flame icon rising over two dark matte charcoal briquettes with crisp rim highlights",
+      "legacyIds": [
+        "fe:fire"
+      ]
+    },
+    {
+      "sheet": 16,
+      "row": 4,
+      "col": 3,
+      "id": "kb:geschenk",
+      "label": "Geschenk / Paket",
+      "category": "haushalt",
+      "emoji": "🎁",
+      "keywords": "geschenk / paket geschenk paket gutschein karte büro sonstiges",
+      "promptDesc": "plump neat sunny warm-cream gift box wrapped crisply with vibrant emerald-green satin ribbon bow matching Korbly accent",
+      "legacyIds": [
+        "fe:wrapped-gift",
+        "fe:package"
+      ]
+    },
+    {
+      "sheet": 16,
+      "row": 4,
+      "col": 4,
+      "id": "kb:korbly-fallback",
+      "label": "Einkaufskorb",
+      "category": "haushalt",
+      "emoji": "🛒",
+      "keywords": "einkaufskorb einkauf einkaufskorb korb sonstiges allgemeines",
+      "promptDesc": "cute plump creamy-white Korbly shopping basket with green leaf peeking inside matching the app icon style",
+      "legacyIds": [
+        "fe:shopping-cart",
+        "fe:shopping-bags"
+      ]
+    }
+  ]
+}

@@ -951,16 +951,16 @@ export function resolveItemVisual(
   if (override) {
     if (isIconId(override)) {
       const entry = getIconEntry(override);
-      return { icon: entry?.emoji ?? categoryFallback, iconId: override };
+      return { icon: entry?.emoji ?? categoryFallback, iconId: entry?.id ?? override };
     }
     return { icon: override };
   }
 
   const icon = resolveItemIcon(itemName, categoryFallback);
-  const specificId = matchSpecificIconId(normalized);
+  const specificId = matchSpecificIconId(rawLower) ?? matchSpecificIconId(normalized);
   if (specificId) {
     const entry = getIconEntry(specificId);
-    return { icon: entry?.emoji ?? icon, iconId: specificId };
+    return { icon: entry?.emoji ?? icon, iconId: entry?.id ?? specificId };
   }
   return { icon };
 }

@@ -44,11 +44,11 @@ export function IconPicker({
         title={entry.label}
         aria-label={entry.label}
         onClick={() => onSelect({ emoji: entry.emoji, iconId: entry.id })}
-        className={`flex h-10 items-center justify-center rounded-lg transition hover:bg-white dark:hover:bg-slate-700 ${
+        className={`flex h-11 items-center justify-center rounded-xl transition hover:bg-white dark:hover:bg-slate-700 ${
           isSelected ? 'bg-indigo-100 ring-2 ring-indigo-500 dark:bg-indigo-950' : ''
         }`}
       >
-        <IconGlyph entry={entry} sizePx={28} />
+        <IconGlyph entry={entry} sizePx={32} />
       </button>
     );
   };
@@ -64,7 +64,7 @@ export function IconPicker({
             setQuery(e.target.value);
             setVisible(PAGE);
           }}
-          placeholder={`${ICON_REGISTRY.length} Symbole durchsuchen (z. B. Pilz, Blumenkohl, Käse)…`}
+          placeholder={`${ICON_REGISTRY.length} Korbly-Symbole suchen (z. B. Drachenfrucht, Sahne, Pilz)…`}
           aria-label="Symbol suchen"
           className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-2 pl-8 text-xs dark:border-slate-700 dark:bg-slate-900"
         />
@@ -75,7 +75,7 @@ export function IconPicker({
           <div className="mb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
             Passend zu „{itemName}“
           </div>
-          <div className="grid grid-cols-8 gap-1">{suggestions.map(renderButton)}</div>
+          <div className="grid grid-cols-7 gap-1">{suggestions.map(renderButton)}</div>
         </div>
       )}
 
@@ -99,10 +99,10 @@ export function IconPicker({
         ))}
       </div>
 
-      <div className="grid max-h-52 grid-cols-8 gap-1 overflow-y-auto pr-1" data-testid="icon-grid">
+      <div className="grid max-h-56 grid-cols-7 gap-1 overflow-y-auto pr-1" data-testid="icon-grid">
         {results.slice(0, visible).map(renderButton)}
         {results.length === 0 && (
-          <div className="col-span-8 py-4 text-center text-xs text-slate-500">
+          <div className="col-span-7 py-4 text-center text-xs text-slate-500">
             Kein Symbol gefunden.
           </div>
         )}

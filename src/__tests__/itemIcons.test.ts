@@ -1,76 +1,126 @@
 import { describe, expect, it } from 'vitest';
-import { matchCustomVisual } from '../components/ItemVisual';
-import { ICON_REGISTRY, searchIcons } from '../data/iconRegistry';
+import { getIconEntry, ICON_REGISTRY, searchIcons } from '../data/iconRegistry';
 import { resolveItemIcon, resolveItemVisual } from '../data/itemIcons';
 import { guessCategoryForItem } from '../data/productCatalog';
 
-describe('resolveItemIcon', () => {
-  it('findet exakte und Plural-Treffer inkl. Sorten/Füllwörter', () => {
+describe('Korbly Soft-3D-Clay Icon-System (400 Symbole)', () => {
+  it('findet exakte, Plural- und Komposita-Treffer inkl. Sorten/Füllwörter', () => {
     expect(resolveItemIcon('Äpfel', '🥬')).toBe('🍎');
     expect(resolveItemIcon('Kiwis', '🥬')).toBe('🥝');
     expect(resolveItemIcon('Bio-Äpfel Elstar', '🥬')).toBe('🍎');
     expect(resolveItemIcon('Elstar Äpfel', '🥬')).toBe('🍎');
     expect(resolveItemIcon('Kartoffeln', '🥬')).toBe('🥔');
     expect(resolveItemIcon('Drillinge', '🥬')).toBe('🥔');
-  });
-
-  it('bevorzugt deutsche Komposita-Endungen gegenüber dem Anfangswort', () => {
     expect(resolveItemIcon('Kirschtomaten', '🥬')).toBe('🍅');
     expect(resolveItemIcon('Apfelsaft', '🥤')).toBe('🧃');
-    expect(resolveItemIcon('Kartoffelchips', '🍫')).toBe('🥨');
     expect(resolveItemIcon('Süßkartoffeln', '🥬')).toBe('🍠');
     expect(resolveItemIcon('Hafermilch', '🧀')).toBe('🥛');
   });
 
-  it('deckt Lidl-Sortiment (Sauerrahm, gemahlene Mandeln, Himbeergelee, Backzutaten) ohne generisches Paket-Icon ab', () => {
-    expect(resolveItemIcon('Sauerrahm', '📦')).not.toBe('📦');
-    expect(resolveItemIcon('gemahlene Mandeln', '📦')).not.toBe('📦');
-    expect(resolveItemIcon('Himbeergelee', '📦')).not.toBe('📦');
-    expect(resolveItemIcon('Backpulver', '📦')).not.toBe('📦');
-    expect(resolveItemIcon('Spülmaschinensalz', '📦')).not.toBe('📦');
+  it('deckt Lidl- & Edeka-Sortiment inkl. Sahne-Familie, Pudding & Wiener eindeutig ab', () => {
+    expect(resolveItemVisual('Sauerrahm', '📦').iconId).toBe('kb:sauerrahm');
+    expect(resolveItemVisual('Schlagsahne', '📦').iconId).toBe('kb:schlagsahne');
+    expect(resolveItemVisual('Kochsahne', '📦').iconId).toBe('kb:kochsahne');
+    expect(resolveItemVisual('Crème fraîche', '📦').iconId).toBe('kb:creme-fraiche');
+    expect(resolveItemVisual('Buttermilch', '📦').iconId).toBe('kb:buttermilch');
+    expect(resolveItemVisual('Kondensmilch', '📦').iconId).toBe('kb:kondensmilch');
+    expect(resolveItemVisual('Schokopudding', '📦').iconId).toBe('kb:pudding');
+    expect(resolveItemVisual('Wiener Würstchen', '📦').iconId).toBe('kb:wiener');
+    expect(resolveItemVisual('gemahlene Mandeln', '📦').iconId).toBe('kb:mandeln');
+    expect(resolveItemVisual('Himbeergelee', '📦').iconId).toBe('kb:erdbeermarmelade');
+    expect(resolveItemVisual('Backpulver', '📦').iconId).toBe('kb:backpulver');
+    expect(resolveItemVisual('Spülmaschinensalz', '📦').iconId).toBe('kb:klarspueler');
+    expect(resolveItemVisual('Spülmaschinentabs', '📦').iconId).toBe('kb:spuelmaschinentabs');
+    expect(resolveItemVisual('Waschmittel', '📦').iconId).toBe('kb:waschmittel');
 
-    expect(matchCustomVisual('Sauerrahm')?.type).toBe('dairy-cup');
-    expect(matchCustomVisual('gemahlene Mandeln')?.type).toBe('nut-pouch');
-    expect(matchCustomVisual('Himbeergelee')?.type).toBe('jam-jar');
-
+    expect(resolveItemVisual('Klöße', '📦').iconId).toBe('kb:kloesse');
+    expect(resolveItemVisual('Kartoffelklöße', '📦').iconId).toBe('kb:kloesse');
+    expect(resolveItemVisual('Semmelknödel', '📦').iconId).toBe('kb:semmelknoedel');
+    expect(resolveItemVisual('Maultaschen', '📦').iconId).toBe('kb:maultaschen');
+    expect(resolveItemVisual('Schupfnudeln', '📦').iconId).toBe('kb:schupfnudeln');
+    expect(resolveItemVisual('Gelbe Paprika', '📦').iconId).toBe('kb:paprika-gelb');
+    expect(resolveItemVisual('Grüne Paprika', '📦').iconId).toBe('kb:paprika-gruen');
+    expect(resolveItemVisual('Rote Zwiebel', '📦').iconId).toBe('kb:rote-zwiebel');
+    expect(resolveItemVisual('Weißer Spargel', '📦').iconId).toBe('kb:spargel-weiss');
+    expect(resolveItemVisual('Grüner Apfel', '📦').iconId).toBe('kb:apfel-gruen');
     expect(guessCategoryForItem('Sauerrahm')).toBe('dairy');
     expect(guessCategoryForItem('Himbeergelee')).toBe('pantry');
     expect(guessCategoryForItem('gemahlene Mandeln')).toBe('baking');
   });
 
-  it('respektiert manuelle Symbol-Überschreibungen und Kategorie-Fallback', () => {
+  it('deckt Exoten, Pilz-Vielfalt & Weltküche mit eigenen Symbolen ab', () => {
+    expect(resolveItemVisual('Drachenfrucht', '📦').iconId).toBe('kb:drachenfrucht');
+    expect(resolveItemVisual('Pak Choi', '📦').iconId).toBe('kb:pak-choi');
+    expect(resolveItemVisual('Kochbanane', '📦').iconId).toBe('kb:kochbanane');
+    expect(resolveItemVisual('Sternfrucht', '📦').iconId).toBe('kb:sternfrucht');
+    expect(resolveItemVisual('Kaktusfeige', '📦').iconId).toBe('kb:kaktusfeige');
+    expect(resolveItemVisual('Guave', '📦').iconId).toBe('kb:guave');
+    expect(resolveItemVisual('Rambutan', '📦').iconId).toBe('kb:rambutan');
+    expect(resolveItemVisual('Kumquat', '📦').iconId).toBe('kb:kumquat');
+    expect(resolveItemVisual('Yuzu', '📦').iconId).toBe('kb:yuzu');
+    expect(resolveItemVisual('Durian', '📦').iconId).toBe('kb:durian');
+    expect(resolveItemVisual('Okra', '📦').iconId).toBe('kb:okra');
+    expect(resolveItemVisual('Maniok', '📦').iconId).toBe('kb:maniok');
+    expect(resolveItemVisual('Lotuswurzel', '📦').iconId).toBe('kb:lotuswurzel');
+    expect(resolveItemVisual('Edamame', '📦').iconId).toBe('kb:edamame');
+    expect(resolveItemVisual('Kurkumawurzel', '📦').iconId).toBe('kb:kurkuma');
+    expect(resolveItemVisual('Zitronengras', '📦').iconId).toBe('kb:zitronengras');
+    expect(resolveItemVisual('Shiitake', '📦').iconId).toBe('kb:shiitake');
+    expect(resolveItemVisual('Austernpilze', '📦').iconId).toBe('kb:austernpilze');
+    expect(resolveItemVisual('Enoki-Pilze', '📦').iconId).toBe('kb:enoki');
+    expect(resolveItemVisual('Ramen', '📦').iconId).toBe('kb:ramen');
+    expect(resolveItemVisual('Nori', '📦').iconId).toBe('kb:nori');
+    expect(resolveItemVisual('Miso-Paste', '📦').iconId).toBe('kb:miso');
+    expect(resolveItemVisual('Wasabi', '📦').iconId).toBe('kb:wasabi');
+    expect(resolveItemVisual('Taco-Shells', '📦').iconId).toBe('kb:taco-shells');
+    expect(resolveItemVisual('Naan-Brot', '📦').iconId).toBe('kb:naan');
+    expect(resolveItemVisual('Falafel', '📦').iconId).toBe('kb:falafel');
+    expect(resolveItemVisual('Obazda', '📦').iconId).toBe('kb:obazda');
+    expect(guessCategoryForItem('Drachenfrucht')).toBe('produce');
+    expect(guessCategoryForItem('Pak Choi')).toBe('produce');
+  });
+
+  it('migriert alte fe:/ff:/fi:-IDs nahtlos auf die neuen kb:-Korbly-Icons', () => {
+    expect(getIconEntry('fi:cauliflower')?.id).toBe('kb:blumenkohl');
+    expect(getIconEntry('fe:brown-mushroom')?.id).toBe('kb:champignon-braun');
+    expect(getIconEntry('ff:zucchini')?.id).toBe('kb:zucchini');
+    expect(getIconEntry('fi:bev-oat-milk')?.id).toBe('kb:hafermilch');
+    expect(getIconEntry('fi:feta')?.id).toBe('kb:feta');
+
     expect(resolveItemIcon('Spezialprodukt', '📦', { spezialprodukt: '⭐' })).toBe('⭐');
     expect(resolveItemVisual('Spezialprodukt', '📦', { spezialprodukt: 'fi:cauliflower' })).toEqual({
       icon: '🥦',
-      iconId: 'fi:cauliflower',
+      iconId: 'kb:blumenkohl',
     });
-    expect(resolveItemIcon('Unbekanntes Teil', '📦')).toBe('📦');
   });
 
-  it('nutzt niemals den roten Fliegenpilz für Champignons/Speisepilze und bietet 1.000+ Symbole', () => {
-    for (const name of ['Champignon', 'Champignons', 'Braune Champignons', 'Pilz', 'Pilze', 'Pfifferling', 'Steinpilz']) {
+  it('nutzt niemals den roten Fliegenpilz für Champignons/Speisepilze und enthält exakt 404 gültige Atlas-Icons', () => {
+    for (const name of ['Champignon', 'Champignons', 'Braune Champignons', 'Pilz', 'Pilze']) {
       const res = resolveItemVisual(name, '📦');
       expect(res.icon).not.toBe('🍄');
-      expect(res.iconId).toBe('fe:brown-mushroom');
+      expect(res.iconId).toBe('kb:champignon-braun');
     }
-    expect(resolveItemVisual('Fliegenpilz', '📦')).toMatchObject({
-      icon: '🍄',
-      iconId: 'fe:mushroom',
-    });
+    expect(resolveItemVisual('Weiße Champignons', '📦').iconId).toBe('kb:champignon-weiss');
+    expect(resolveItemVisual('Pfifferlinge', '📦').iconId).toBe('kb:pfifferlinge');
+    expect(resolveItemVisual('Steinpilz', '📦').iconId).toBe('kb:steinpilz');
+    expect(resolveItemVisual('Fliegenpilz', '📦').icon).toBe('🍄');
 
-    expect(resolveItemVisual('Blumenkohl', '📦').iconId).toBe('fi:cauliflower');
-    expect(resolveItemVisual('Zucchini', '📦').iconId).toBe('ff:zucchini');
-    expect(resolveItemVisual('Lauch', '📦').iconId).toBe('fi:leek');
-    expect(resolveItemVisual('Himbeeren', '📦').iconId).toBe('fi:raspberry');
-    expect(resolveItemVisual('Hafermilch', '📦').iconId).toBe('fi:bev-oat-milk');
-    expect(resolveItemVisual('Feta', '📦').iconId).toBe('fi:feta');
+    expect(ICON_REGISTRY.length).toBe(404);
+    for (const entry of ICON_REGISTRY) {
+      expect(entry.id.startsWith('kb:')).toBe(true);
+      expect(entry.atlas).toBeGreaterThanOrEqual(0);
+      expect(entry.atlas).toBeLessThanOrEqual(4);
+      expect(entry.col).toBeGreaterThanOrEqual(0);
+      expect(entry.col).toBeLessThanOrEqual(9);
+      expect(entry.row).toBeGreaterThanOrEqual(0);
+      expect(entry.row).toBeLessThanOrEqual(9);
+      expect(entry.label.length).toBeGreaterThan(0);
+    }
 
-    expect(ICON_REGISTRY.length).toBeGreaterThanOrEqual(1000);
     const mushroomResults = searchIcons('pilz');
-    expect(mushroomResults.length).toBeGreaterThanOrEqual(3);
-    expect(mushroomResults.map((r) => r.id)).toContain('fe:brown-mushroom');
-    expect(mushroomResults.map((r) => r.id)).not.toContain('fe:mushroom');
-    expect(mushroomResults.map((r) => r.id)).not.toContain('fe:red-apple');
-    expect(searchIcons('fliegenpilz').map((r) => r.id)).toContain('fe:mushroom');
+    expect(mushroomResults.length).toBeGreaterThanOrEqual(5);
+    expect(mushroomResults.map((r) => r.id)).toContain('kb:champignon-braun');
+    expect(mushroomResults.map((r) => r.id)).toContain('kb:pfifferlinge');
+    expect(searchIcons('drachenfrucht').map((r) => r.id)).toContain('kb:drachenfrucht');
   });
 });

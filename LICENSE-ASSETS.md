@@ -1,16 +1,15 @@
-# Drittanbieter-Grafiken & Lizenzen (Icons)
+# Grafik-Assets & Lizenzen (Icons)
 
-Korbly bindet folgende kostenlose, lokal gebündelte (100 % offline nutzbare) Vektor-Symbol-Datenbanken ein:
+Korbly verwendet **404 eigens gestaltete Soft-3D-Clay-Produktsymbole**, die 100 % lokal und offline als kompakte WebP-Sprite-Atlanten gebündelt sind:
 
-1. **Microsoft Fluent Emoji (Flat)** (`public/icons-db/sprite-fluent.svg`, 226 Symbole)
-   - Quelle: https://github.com/microsoft/fluentui-emoji (via `@iconify-json/fluent-emoji-flat`)
-   - Lizenz: **MIT License** — Copyright (c) Microsoft Corporation
+- `public/icons-db/korbly-atlas-0.webp` (100 Symbole)
+- `public/icons-db/korbly-atlas-1.webp` (100 Symbole)
+- `public/icons-db/korbly-atlas-2.webp` (100 Symbole)
+- `public/icons-db/korbly-atlas-3.webp` (100 Symbole)
+- `public/icons-db/korbly-atlas-4.webp` (4 Symbole: Klöße, Semmelknödel, Maultaschen, Schupfnudeln)
 
-2. **Iconito Free Food** (`public/icons-db/sprite-iconito.svg`, 120 farbige Lebensmittelsymbole)
-   - Quelle: https://github.com/iconi-to/free-food
-   - Lizenz: **MIT License** — Copyright (c) 2026 Iconito (https://iconi.to)
+Stilreferenz: `assets/icon-master.png`  
+Manifest & Build-Pipeline: `scripts/korbly-icon-manifest.json`, `scripts/build-icon-manifest.py`, `scripts/slice-korbly-icons.py`  
+Neuaufbau: `npm run icons:build`
 
-3. **Food Icon Pack** (`public/icons-db/sprite-food.svg`, 743 Zutaten-, Getränke-, Gerichte- & Küchensymbole)
-   - Quelle: https://github.com/michaelbollin/food-icons (https://foodiconpack.com)
-   - Lizenz: **Creative Commons Attribution 4.0 International (CC BY 4.0)** — Copyright (c) Michael Bollin
-   - Namensnennung: *Icons by Food Icon Pack (https://foodiconpack.com), CC BY 4.0*
+Die früheren Drittanbieter-SVG-Packs (Fluent Emoji Flat, Iconito Free Food, Food Icon Pack) wurden vollständig abgelöst; bestehende gespeicherte `fe:*`-, `ff:*`- und `fi:*`-Symbol-IDs werden über `LEGACY_ICON_ID_MAP` in `src/data/korblyIcons.generated.ts` automatisch auf die passenden neuen Korbly-Symbole migriert.

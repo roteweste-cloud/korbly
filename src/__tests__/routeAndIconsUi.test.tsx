@@ -60,11 +60,11 @@ describe('Laufweg ohne Pop-up, Einstellungen-Tab & Icon-Picker UI', () => {
 
   it('ItemVisual korrigiert gespeicherten Fliegenpilz bei Champignons automatisch zum braunen Pilz', () => {
     const { container } = render(<ItemVisual icon="🍄" name="Champignons" sizePx={32} />);
-    expect(container.querySelector('[data-icon-id="fe:brown-mushroom"]')).not.toBeNull();
+    expect(container.querySelector('[data-icon-id="kb:champignon-braun"]')).not.toBeNull();
     expect(container.querySelector('[data-icon-id="fe:mushroom"]')).toBeNull();
   });
 
-  it('IconPicker durchsucht 1.000+ Symbole und gibt Emoji + iconId zurück', () => {
+  it('IconPicker durchsucht 404 Korbly-Symbole und gibt Emoji + kb:-iconId zurück', () => {
     const onSelect = vi.fn();
     render(<IconPicker itemName="Champignons" onSelect={onSelect} />);
 
@@ -75,7 +75,7 @@ describe('Laufweg ohne Pop-up, Einstellungen-Tab & Icon-Picker UI', () => {
     fireEvent.click(btn);
     expect(onSelect).toHaveBeenCalledWith({
       emoji: '🥦',
-      iconId: 'fi:cauliflower',
+      iconId: 'kb:blumenkohl',
     });
   });
 

@@ -1,14 +1,14 @@
 {
   "name": "korbly",
   "private": true,
-  "version": "2.5.0",
+  "version": "2.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:desktop": "node -e \"process.env.VITE_BASE_PATH='./'; process.env.VITE_TARGET='desktop'; require('node:child_process').execSync('npx tsc -b && npx vite build', { stdio: 'inherit', env: process.env })\"",
     "icons:generate": "node scripts/generate-icons.mjs",
-    "icons:build": "node scripts/build-icon-assets.mjs",
+    "icons:build": "python scripts/build-icon-manifest.py && python scripts/slice-korbly-icons.py --all",
     "tauri": "tauri",
     "preview": "vite preview",
     "test": "vitest"
@@ -36,7 +36,6 @@
   "devDependencies": {
     "@capacitor/android": "^7.0.0",
     "@capacitor/cli": "^7.0.0",
-    "@iconify-json/fluent-emoji-flat": "^1.2.6",
     "@tailwindcss/vite": "^4.0.9",
     "@tauri-apps/cli": "^2.4.0",
     "@testing-library/jest-dom": "^6.6.3",
